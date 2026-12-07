@@ -1,6 +1,6 @@
 # Phase 1 results
 
-## Environment
+## Codex Cloud environment
 
 The V0 source was `12b4314157a22f0b18f1a0931a61eac363e23cce`. The V1 application
 was built from `502da0b5a19bb5c50c02a3f297dd8b292c5cd32a`. The Cloud executor
@@ -9,10 +9,39 @@ and a 16 GiB cgroup memory ceiling. App and load generator shared this allocatio
 Both apps used Eclipse Temurin 25.0.5.1+2, Gradle 9.8.0, and a 256 MiB initial and
 1 GiB maximum JVM heap. PostgreSQL 18.7 used `postgres:18-alpine` at
 `sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71`.
-The load generator was k6 v1.6.1. The selected Kaggle CPU instance has yet to be
-used for the coursework comparison.
+The load generator was k6 v1.6.1.
 
-## Local comparative run
+## Kaggle comparison
+
+The Kaggle notebook completed both builds, both smoke tests and all six measured
+repetitions using native PostgreSQL 18.7 from conda-forge. The read-heavy workload
+completed approximately 50 checked operations/s in each repetition. V0 completed
+9,001 operations and V1 completed 9,002 across their three repetitions, with no
+failed checks, dropped iterations, request timeouts or unexpected failures.
+
+| Version | Repeat | Completed | P50 (ms) | P90 (ms) | P95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V0 | 1 | 3,001 | 3.05 | 170.49 | 185.81 |
+| V0 | 2 | 3,000 | 2.31 | 167.53 | 181.40 |
+| V0 | 3 | 3,000 | 2.17 | 166.32 | 179.67 |
+| V1 | 1 | 3,001 | 2.84 | 60.70 | 171.70 |
+| V1 | 2 | 3,000 | 2.19 | 64.05 | 164.26 |
+| V1 | 3 | 3,001 | 2.19 | 59.47 | 169.34 |
+
+The median of the three run-level P95 values improved from 181.40 ms to
+169.34 ms (6.6%). P50 moved from 2.31 ms to 2.19 ms. All six runs sustained
+the configured arrival rate, so this comparison measures latency at the
+tested load. V0 and V1 used different SQL logging settings alongside the
+V1 index, so the improvement applies to the combined configuration.
+
+These figures come from the completed notebook's stdout and exclude the two
+smoke tests. The notebook reported `kronyka-results.QhqQco.tar.gz` as its
+output archive. The Kaggle hardware allocation, per-endpoint percentiles,
+P99 and PostgreSQL statement statistics require the manifests and raw data in
+that archive. The separate failed legacy cell used the Docker-backed helper
+and produced no measured samples.
+
+## Codex Cloud comparison
 
 The selected repeat used the read-heavy suite, 100,000 auctions, 80% hot-key ratio,
 50 scheduled iterations per second, 20 allocated VUs, a 30 s warm-up, and a 60 s
