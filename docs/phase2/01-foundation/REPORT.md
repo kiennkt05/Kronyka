@@ -23,6 +23,7 @@ suite, Compose service, and AOT container design. GitHub Actions tests and build
 with Temurin 25.
 
 The database and app startup steps, release status, remaining transaction races,
-and rollback procedure are in the [handoff](HANDOFF.md). The benchmark evidence
-was gathered on the managed Cloud executor. Run the [shared protocol](../BENCHMARK_PROTOCOL.md)
-on the selected Kaggle CPU allocation for the coursework record.
+and rollback procedure are in the [handoff](HANDOFF.md). Both the Cloud and Kaggle
+comparisons are documented in [Results](RESULTS.md). On Kaggle, the median run-level
+read-heavy P95 went from 181.40 ms to 169.34 ms at about 50 checked operations per
+second. The [shared protocol](../BENCHMARK_PROTOCOL.md) covers reproduction.
