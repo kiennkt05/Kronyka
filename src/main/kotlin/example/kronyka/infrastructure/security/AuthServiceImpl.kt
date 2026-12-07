@@ -1,10 +1,9 @@
 package example.kronyka.infrastructure.security
 
-import example.kronyka.domain.model.AppException
+import example.kronyka.domain.model.AuthException
 import example.kronyka.domain.model.User
 import example.kronyka.domain.repository.UserRepository
 import example.kronyka.domain.service.AuthService
-import example.kronyka.presentation.dto.ErrorCode
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 
@@ -23,7 +22,7 @@ class AuthServiceImpl(
         require(trimmedFullName.isNotBlank()) { "Full name cannot be blank" }
 
         if (userRepository.existsByUsername(trimmedUsername)) {
-            throw AppException(ErrorCode.USER_ALREADY_EXISTS, "Username '$trimmedUsername' is already taken")
+            throw AuthException.UsernameTaken(trimmedUsername)
         }
 
         val passwordHash = passwordEncoder.encode(password)
@@ -43,10 +42,10 @@ class AuthServiceImpl(
         require(password.isNotBlank()) { "Password cannot be blank" }
 
         val user = userRepository.findByUsername(trimmedUsername)
-            ?: throw AppException(ErrorCode.INVALID_CREDENTIALS)
+            ?: throw AuthException.InvalidCredentials()
 
         if (!passwordEncoder.matches(password, user.passwordHash)) {
-            throw AppException(ErrorCode.INVALID_CREDENTIALS)
+            throw AuthException.InvalidCredentials()
         }
 
         return user

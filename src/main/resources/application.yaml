@@ -13,8 +13,8 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:kronyka_secret}
     driver-class-name: org.postgresql.Driver
   exposed:
-    generate-ddl: true
-    show-sql: true
+    generate-ddl: ${KRONYKA_GENERATE_DDL:true}
+    show-sql: false
 
 jwt:
   secret: ${JWT_SECRET:kronyka-default-super-secret-hmac-sha256-key-32-chars-minimum!}
