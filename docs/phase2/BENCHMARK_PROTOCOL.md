@@ -6,31 +6,38 @@ For the coursework comparison, select a Kaggle CPU notebook and record its actua
 allocation. Record resource limits and the budget shared by the app, database, load
 generator, and monitoring. Give each later architecture the same aggregate budget.
 
-## Build the applications
+## Run on Kaggle without Docker
 
-Install Eclipse Temurin 25, Docker, k6 v1.6.1, Python 3, and Git. The Gradle wrapper
-pins 9.8.0. On Kaggle, use a CPU session with internet enabled for dependencies and
-verify that Docker is available before scheduling runs. The scripts can be run in a
-notebook shell cell or on an equivalent Linux host with Docker.
+Create an x86-64 CPU notebook, enable internet, and attach the Git bundle for the
+Phase 1 branch as a private dataset. Paste this into a notebook cell.
 
-For an x86-64 Kaggle CPU notebook, start in `/kaggle/working` and provision the
-same tool releases in a shell cell.
-
-```sh
+```bash
+%%bash
+set -euo pipefail
 cd /kaggle/working
-docker info --format '{{.ServerVersion}}'
-mkdir -p tools/jdk tools/k6
-curl -fL 'https://api.adoptium.net/v3/binary/version/jdk-25.0.5.1%2B2/linux/x64/jdk/hotspot/normal/eclipse' \
-  -o tools/temurin25.tar.gz
-tar -xzf tools/temurin25.tar.gz -C tools/jdk --strip-components=1
-curl -fL https://github.com/grafana/k6/releases/download/v1.6.1/k6-v1.6.1-linux-amd64.tar.gz \
-  -o tools/k6.tar.gz
-tar -xzf tools/k6.tar.gz -C tools/k6 --strip-components=1
-export JAVA_HOME=/kaggle/working/tools/jdk K6_BIN=/kaggle/working/tools/k6/k6
+bundle=$(find /kaggle/input -type f -name 'kronyka-phase1-kaggle.bundle' -print -quit)
+[[ -n "$bundle" ]] || { echo 'Attach the Phase 1 Git bundle as a notebook input.'; exit 1; }
+git clone --branch phase2/01-foundation "$bundle" Kronyka
+Kronyka/src/test/k6/run_kaggle.sh
 ```
 
-In later notebook shell cells, export the same variables or source a shared
-configuration file. Keep artifacts in `/kaggle/working`.
+The script installs Temurin 25 and k6 v1.6.1 in the notebook's working directory,
+and installs PostgreSQL 18.7 in an isolated local prefix. It starts a fresh loopback-only database, builds the pinned V0
+and V1 applications, and runs smoke and three read-heavy repetitions per version.
+The comparison uses the same database installation, JVM heap, fixture counts,
+and rate for both versions. The run manifest records the native PostgreSQL build
+and collation. Treat this as a separate comparison from the Cloud Docker runs.
+
+Download `kronyka-results.*.tar.gz` from the notebook output. It contains the
+latency CSV, raw k6 samples, manifests, PostgreSQL statistics and server logs.
+If a run fails, the script saves the available artifacts with the exit code.
+To rerun within the same session, execute `Kronyka/src/test/k6/run_kaggle.sh`
+from `/kaggle/working` again.
+
+## Build the applications for a Docker run
+
+Install Eclipse Temurin 25, Docker, k6 v1.6.1, Python 3, and Git. The Gradle wrapper
+pins 9.8.0. Confirm Docker is running before using the steps below.
 
 From the Phase 2 checkout, build the exact baseline in a separate checkout.
 

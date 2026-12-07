@@ -33,7 +33,7 @@ export DURATION=${DURATION:-60s}
 export LOAD_MODEL=${LOAD_MODEL:-vus}
 export DATASET_SIZE=${DATASET_SIZE:-1000}
 export VUS=${VUS:-20}
-db_container=${BENCHMARK_DB_CONTAINER:-kronyka-phase1-benchmark}
+db="$here/seed/benchmark-db.sh"
 if [[ $scenario == mixed || $scenario == write-heavy ]]; then
   export FIXTURE_VUS=${MAX_VUS:-$VUS}
 else
@@ -60,8 +60,7 @@ trap cleanup EXIT
     "${APP_PROFILE:-unrecorded}" "${APP_SQL_LOGGING:-unrecorded}" "${APP_DB_POOL_SIZE:-10}" \
     "${APP_SETTLEMENT_DELAY_MS:-5000}" "${APP_SETTLEMENT_BATCH_SIZE:-50}"
   printf 'seed_sha256=%s\n' "$(sha256sum "$here/seed/reset.sql" | cut -d' ' -f1)"
-  printf 'postgres_image=%s\n' "$(docker image inspect "$(docker inspect --format '{{.Image}}' "$db_container")" \
-    --format '{{json .RepoDigests}}')"
+  "$db" metadata
   printf 'cpu_limit=%s\nmemory_limit=%s\n' \
     "$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || true)" "$(cat /sys/fs/cgroup/memory.max 2>/dev/null || true)"
   uname -srmo
@@ -71,7 +70,7 @@ trap cleanup EXIT
 } > "$result_dir/manifest.txt" 2>&1
 
 curl --noproxy '*' -fsS --max-time 10 "$health_url" > "$result_dir/health.json"
-"$here/seed/benchmark-db.sh" reset > "$result_dir/seed.log"
+"$db" reset > "$result_dir/seed.log"
 # The exact list total detects a runner pointed at an unrelated database before writes begin.
 actual=$(curl --noproxy '*' -fsS --max-time 10 "$BASE_URL/api/auctions?size=1" | python3 -c \
   'import json, sys; payload = json.load(sys.stdin); assert payload["code"] == 1000; print(payload["result"]["total"])')
@@ -87,15 +86,15 @@ if ((warmup > 0)); then
   printf 'warmup_exit_code=%s\n' "$warmup_status" >> "$result_dir/manifest.txt"
   # A threshold breach is data. An initialization or execution error still blocks measurement.
   if ((warmup_status != 0 && warmup_status != 99)); then exit "$warmup_status"; fi
-  "$here/seed/benchmark-db.sh" reset >> "$result_dir/seed.log"
+  "$db" reset >> "$result_dir/seed.log"
 fi
 
-docker stats --no-stream --format '{{json .}}' "$db_container" > "$result_dir/postgres-before.json"
+"$db" stats > "$result_dir/postgres-before.json"
 status=0
 "$k6" run --quiet --summary-export "$result_dir/summary.json" \
   --out "json=$result_dir/raw.json.gz" "$here/scenarios/$scenario.js" 2>&1 | tee "$result_dir/k6.log" || status=$?
-docker stats --no-stream --format '{{json .}}' "$db_container" > "$result_dir/postgres-after.json" || true
-"$here/seed/benchmark-db.sh" psql --csv -c \
+"$db" stats > "$result_dir/postgres-after.json" || true
+"$db" psql --csv -c \
   'SELECT calls, total_exec_time, mean_exec_time, rows, shared_blks_hit, shared_blks_read, query
    FROM pg_stat_statements WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
    ORDER BY total_exec_time DESC LIMIT 40' > "$result_dir/pg-stat-statements.csv" || true
