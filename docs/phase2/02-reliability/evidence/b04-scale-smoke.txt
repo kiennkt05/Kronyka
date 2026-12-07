@@ -1,0 +1,40 @@
+Two-instance deployment smoke and failover check (B04/B05 draft)
+================================================================
+Application code : v0.0.3 (12b4314) application code + branch phase2/02-reliability deployment files
+                   (the draft use-case boundary is not wired, so runtime behaviour is V0)
+Image            : kronyka-app:local sha256:467cfdc34ea497fd14737cc024e36f24d80bf635498e979ed97dbe6841152af9 (built from Containerfile)
+Gateway          : nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+Database         : postgres:18-alpine from compose.yaml (18.7 at the time of the run)
+Command          : docker compose -f compose.yaml -f compose.scale.yaml -p kronyka-scale up -d --build --wait
+                   (JWT_SECRET, POSTGRES_PASSWORD set to throwaway local values, KRONYKA_GATEWAY_PORT=18080)
+Host             : Windows 11, Docker Desktop 29.8.0, no CPU/RAM calibration (defaults: 1 CPU / 1 GiB per instance)
+Recorded         : 2026-12-08
+Not a benchmark  : single sequential client (curl), about 2 requests/s; no concurrent load.
+
+Instance configuration (read from the running containers)
+app   settlement=true  pool=5   (scheduler thread starts the pool: 'scheduling-1')
+app-2 settlement=false pool=5
+
+Run 1: graceful stop (SIGTERM) of app-2
+== Kronyka two-instance check | gateway=http://localhost:18080 project=kronyka-scale service=app-2 mode=stop
+setup: user=scale1796676596743 auction=443e2322-aaa9-4326-a133-d7575eec502d
+spread: requests=40 non200=0 upstreams: 172.22.0.3:8080=20 172.22.0.4:8080=20 
+outage: service=app-2 mode=stop requests=29 errors=0 last_error_after_ms=-1
+recovery: healthy_after_ms=12852 instances_serving_after=2
+== PASS
+
+Run 2: crash (SIGKILL) of app-2
+== Kronyka two-instance check | gateway=http://localhost:18080 project=kronyka-scale service=app-2 mode=kill
+setup: user=scale1796676653904 auction=e17c73de-52b6-4d26-b887-8873be9f1ffc
+spread: requests=40 non200=0 upstreams: 172.22.0.3:8080=20 172.22.0.4:8080=20 
+outage: service=app-2 mode=kill requests=24 errors=0 last_error_after_ms=-1
+recovery: healthy_after_ms=12729 instances_serving_after=2
+== PASS
+
+Reading
+- Both instances served reads of an auction written through the gateway (shared database).
+- While app-2 was down, every probed GET succeeded: Nginx moved requests that could not reach app-2 to app.
+  Requests in flight at the moment of a crash, and POST requests that already reached the instance, are not
+  retried by Nginx; this run had no such requests, so their failure rate is still to be measured under load (B05).
+- app-2 became healthy again about 13 s after restart and received traffic again.
+- Stopping `app` instead would also stop Vickrey settlement until it restarts (dedicated-worker mode).

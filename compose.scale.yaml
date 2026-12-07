@@ -1,0 +1,96 @@
+# Two-instance deployment overlay (Phase 2 / B04). Use together with compose.yaml:
+#
+#   docker compose -f compose.yaml -f compose.scale.yaml -p kronyka-scale up -d --build --wait
+#
+# Topology: client -> nginx (only exposed port) -> app + app-2 -> one shared PostgreSQL 18.
+# Required in the environment or an untracked .env file: JWT_SECRET and POSTGRES_PASSWORD
+# (the same values reach every instance; never commit them). See docs/phase2/02-reliability/DEPLOYMENT-SCALE.md.
+#
+# Worker mode shipped at this stage: dedicated settlement worker. Only `app` runs the Vickrey
+# settlement scheduler; `app-2` serves requests only. V0 evidence shows that concurrent workers
+# settle the same auction more than once, so both workers must not run until the B03 fix lands.
+# This mode has no automatic settlement failover: if `app` is down, settlement waits until it restarts.
+
+services:
+  postgres:
+    container_name: !reset null
+    # The database is reachable only inside the Compose network in this mode.
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for the scale deployment}
+
+  app:
+    image: kronyka-app:${KRONYKA_IMAGE_TAG:-local}
+    container_name: !reset null
+    ports: !reset []
+    environment: &app-environment
+      SERVER_PORT: "8080"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-kronyka}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-kronyka}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for the scale deployment}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (identical for every instance) for the scale deployment}
+      JWT_EXPIRATION: "${JWT_EXPIRATION:-86400}"
+      # Aggregate pool = instances x this value. Default 5 + 5 keeps the single-instance total of 10.
+      SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "${KRONYKA_POOL_SIZE_PER_INSTANCE:-5}"
+      KRONYKA_AUCTION_SETTLEMENT_ENABLED: "true"
+      KRONYKA_AUCTION_SETTLEMENT_FIXED_DELAY_MS: "${KRONYKA_AUCTION_SETTLEMENT_FIXED_DELAY_MS:-5000}"
+      KRONYKA_AUCTION_SETTLEMENT_BATCH_SIZE: "${KRONYKA_AUCTION_SETTLEMENT_BATCH_SIZE:-50}"
+    deploy:
+      resources:
+        limits:
+          # Per-instance share of the benchmark budget; set from BENCHMARK_PROTOCOL.md so that
+          # the two instances together use the same CPU/RAM as the single-instance run.
+          cpus: "${KRONYKA_APP_CPUS:-1.0}"
+          memory: "${KRONYKA_APP_MEMORY:-1g}"
+
+  app-2:
+    image: kronyka-app:${KRONYKA_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: Containerfile
+    restart: unless-stopped
+    environment:
+      <<: *app-environment
+      KRONYKA_AUCTION_SETTLEMENT_ENABLED: "${KRONYKA_APP2_SETTLEMENT_ENABLED:-false}"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 25s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "${KRONYKA_APP_CPUS:-1.0}"
+          memory: "${KRONYKA_APP_MEMORY:-1g}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      # No migration tool exists at V0: each instance creates missing tables at startup. Starting
+      # app-2 only after app is healthy keeps that schema step single-writer. Replace with the
+      # controlled migration step once the team's migration tool is in place.
+      app:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    restart: unless-stopped
+    volumes:
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "${KRONYKA_GATEWAY_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/gateway-health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "${KRONYKA_GATEWAY_CPUS:-0.25}"
+          memory: "${KRONYKA_GATEWAY_MEMORY:-64m}"
+    depends_on:
+      app:
+        condition: service_healthy
+      app-2:
+        condition: service_healthy

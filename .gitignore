@@ -38,3 +38,6 @@ out/
 
 ### Kotlin ###
 .kotlin
+
+### Local secrets (compose.scale.yaml reads JWT_SECRET / POSTGRES_PASSWORD from .env) ###
+.env
