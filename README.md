@@ -127,6 +127,10 @@ docker compose up -d postgres
 
 ## 6. Performance Benchmarking & Load Testing (Phase 1 Baseline)
 
+The historical run below used the legacy workload. For the corrected coursework
+suite and the pinned V0/V1 comparison, see the [Phase 2 benchmark protocol](docs/phase2/BENCHMARK_PROTOCOL.md)
+and [Phase 1 results](docs/phase2/01-foundation/RESULTS.md).
+
 ### 6.1. Test Environment Specification
 - **Hardware & Host**: Kaggle Cloud Container - 4 vCPUs, 30 GB RAM.
 - **Runtimes & Stack**: Eclipse Temurin OpenJDK 25 (Java 25 with Virtual Threads enabled), Spring Boot 4.1.1, PostgreSQL 18.

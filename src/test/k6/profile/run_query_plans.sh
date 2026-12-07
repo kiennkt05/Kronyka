@@ -30,3 +30,12 @@ for size in 1000 10000 100000; do
   done
   "$db" psql -c 'DROP INDEX public.idx_auction_created_id, public.idx_auction_pending_candidate'
 done
+
+export DATASET_SIZE=1000 FIXTURE_VUS=1
+"$db" reset > "$out/bid-seed.log"
+for count in 100 1000 10000; do
+  "$db" psql -v bids="$count" < "$here/top-two-fixtures.sql" >> "$out/bid-seed.log"
+  for repetition in 1 2 3; do
+    "$db" psql < "$here/top-two.sql" > "$out/bids-$count-$repetition.log"
+  done
+done
