@@ -24,6 +24,8 @@ with Temurin 25.
 
 The database and app startup steps, release status, remaining transaction races,
 and rollback procedure are in the [handoff](HANDOFF.md). Both the Cloud and Kaggle
-comparisons are documented in [Results](RESULTS.md). On Kaggle, the median run-level
-read-heavy P95 went from 181.40 ms to 169.34 ms at about 50 checked operations per
-second. The [shared protocol](../BENCHMARK_PROTOCOL.md) covers reproduction.
+comparisons are documented in [Results](RESULTS.md). The Kaggle archive confirms
+a shared allocation of 4 vCPUs and 30 GiB. At about 50 checked operations per
+second, median run-level read-heavy P95 went from 181.40 ms to 169.34 ms, and
+auction-list P99 went from 276.11 ms to 191.25 ms. The [shared protocol](../BENCHMARK_PROTOCOL.md)
+covers reproduction.

@@ -13,33 +13,67 @@ The load generator was k6 v1.6.1.
 
 ## Kaggle comparison
 
-The Kaggle notebook completed both builds, both smoke tests and all six measured
-repetitions using native PostgreSQL 18.7 from conda-forge. The read-heavy workload
-completed approximately 50 checked operations/s in each repetition. V0 completed
-9,001 operations and V1 completed 9,002 across their three repetitions, with no
-failed checks, dropped iterations, request timeouts or unexpected failures.
+The run manifests record an Intel Xeon at 2.20 GHz with four logical CPUs, a
+4-vCPU cgroup quota and a shared 30 GiB memory ceiling. The notebook ran native
+PostgreSQL 18.7 from conda-forge (build `h11d9da8_3`, collation `C`), Temurin
+25.0.5.1+2 and k6 v1.6.1. The V0 application came from
+`12b4314157a22f0b18f1a0931a61eac363e23cce`. The V1 application and the benchmark
+harness used `ab2d64b20e27f430ee470e44790ce6ab18206a8d`.
 
-| Version | Repeat | Completed | P50 (ms) | P90 (ms) | P95 (ms) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| V0 | 1 | 3,001 | 3.05 | 170.49 | 185.81 |
-| V0 | 2 | 3,000 | 2.31 | 167.53 | 181.40 |
-| V0 | 3 | 3,000 | 2.17 | 166.32 | 179.67 |
-| V1 | 1 | 3,001 | 2.84 | 60.70 | 171.70 |
-| V1 | 2 | 3,000 | 2.19 | 64.05 | 164.26 |
-| V1 | 3 | 3,001 | 2.19 | 59.47 | 169.34 |
+All six read-heavy repetitions used 100,000 auctions, an 80% hot-key ratio,
+20 allocated VUs, a 30 s warm-up, a 60 s measurement and a fixed arrival rate
+of 50 operations/s. The seed file checksum matched the harness commit and was
+identical across repetitions. Both smoke tests and all six warm-ups and measured
+runs exited successfully. V0 completed 9,001 measured operations, and V1
+completed 9,002, with zero failed checks, dropped iterations, request timeouts
+or unexpected failures.
 
-The median of the three run-level P95 values improved from 181.40 ms to
-169.34 ms (6.6%). P50 moved from 2.31 ms to 2.19 ms. All six runs sustained
-the configured arrival rate, so this comparison measures latency at the
-tested load. V0 and V1 used different SQL logging settings alongside the
-V1 index, so the improvement applies to the combined configuration.
+The following percentiles are from the raw k6 work-phase samples. The latency
+CSV and counters reproduced exactly from those samples.
 
-These figures come from the completed notebook's stdout and exclude the two
-smoke tests. The notebook reported `kronyka-results.QhqQco.tar.gz` as its
-output archive. The Kaggle hardware allocation, per-endpoint percentiles,
-P99 and PostgreSQL statement statistics require the manifests and raw data in
-that archive. The separate failed legacy cell used the Docker-backed helper
-and produced no measured samples.
+| Version | Repeat | Completed | P50 (ms) | P90 (ms) | P95 (ms) | P99 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| V0 | 1 | 3,001 | 3.059 | 170.499 | 185.810 | 242.680 |
+| V0 | 2 | 3,000 | 2.316 | 167.532 | 181.401 | 217.952 |
+| V0 | 3 | 3,000 | 2.170 | 166.322 | 179.678 | 202.176 |
+| V1 | 1 | 3,001 | 2.849 | 60.707 | 171.704 | 189.400 |
+| V1 | 2 | 3,000 | 2.190 | 64.060 | 164.261 | 180.323 |
+| V1 | 3 | 3,001 | 2.191 | 59.477 | 169.341 | 181.984 |
+
+Each table value below is the median of the three run-level percentiles in milliseconds.
+
+| Workload / endpoint | V0 P50 | V1 P50 | V0 P95 | V1 P95 | V0 P99 | V1 P99 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| All measured reads | 2.316 | 2.191 | 181.401 | 169.341 | 217.952 | 181.984 |
+| Auction list | 92.266 | 26.978 | 204.463 | 179.520 | 276.111 | 191.248 |
+| Auction detail | 2.237 | 2.085 | 3.306 | 2.701 | 7.663 | 5.944 |
+| Dutch price | 2.152 | 2.089 | 2.674 | 2.485 | 5.490 | 3.146 |
+
+Overall P95 decreased by 6.6%, overall P99 by 16.5%, and auction-list P99 by
+30.7%. All six runs sustained the configured arrival rate, so the comparison
+measures latency at that load. The measured improvement applies to V1 with
+both the pagination index and quieter SQL logging.
+
+The PostgreSQL statement timings below are the medians of the three per-run
+mean execution times from `pg_stat_statements`, in milliseconds.
+
+| Database query | V0 ms | V1 ms |
+| --- | ---: | ---: |
+| Unfiltered first-page data | 29.591 | 0.054 |
+| Unfiltered deep-page data | 78.609 | 17.580 |
+| Filtered deep-page data | 142.701 | 136.927 |
+| Filtered exact count | 40.923 | 27.671 |
+| Unfiltered exact count | 10.084 | 9.189 |
+
+Filtered deep pagination remained the most expensive statement by execution
+time. PostgreSQL reported zero shared block reads for these five query shapes
+in every measured run.
+
+The source archive is `kronyka-results.QhqQco.tar.gz` with SHA-256
+`00f3659a94283607a4d638700339f5e802e3efd3ea690c32ccbb7135979a6e6e`.
+It contains the manifests, raw points, summaries and database snapshots for
+the eight runs. The separate failed legacy Docker cell is outside the measured
+comparison.
 
 ## Codex Cloud comparison
 
