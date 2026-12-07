@@ -1,0 +1,61 @@
+# V2 handoff to Member 3 — draft
+
+> Status: **draft skeleton**. Sections marked *pending* are completed when V2 is tagged. Member 3 must be
+> able to start from this file without an oral handover.
+
+## Release
+
+- V2 tag / commit: *pending* (`phase2-v2`)
+- Base: *pending* (`phase2-v1`)
+
+## Build, test, start
+
+```bash
+./gradlew test          # H2 suite (PostgreSQL suite skipped)
+./gradlew bootJar
+
+# PostgreSQL race suite (see deploy/postgres-test/README.md)
+docker compose -f deploy/postgres-test/compose.yaml up -d --wait
+KRONYKA_PG_TEST_URL=jdbc:postgresql://localhost:55432/kronyka_test ./gradlew test --tests 'example.kronyka.integration.postgres.*'
+
+# Two instances behind Nginx (see DEPLOYMENT-SCALE.md); JWT_SECRET and POSTGRES_PASSWORD required
+docker compose -f compose.yaml -f compose.scale.yaml -p kronyka-scale up -d --build --wait
+bash deploy/scale-test/failover-check.sh
+```
+
+On Windows PowerShell use `.\gradlew.bat`; set variables with `$env:NAME = 'value'`.
+
+## Configuration and worker mode
+
+| Setting | Value | Notes |
+|---|---|---|
+| Settlement worker | `app` only (dedicated) | *pending*: switch to all instances after the B03 fix is verified |
+| Pool per instance | `KRONYKA_POOL_SIZE_PER_INSTANCE` (default 5) | keep the total equal to the single-instance budget |
+| Resource limits | `KRONYKA_APP_CPUS`, `KRONYKA_APP_MEMORY` | *pending* calibration from BENCHMARK_PROTOCOL.md |
+| Secrets | `JWT_SECRET`, `POSTGRES_PASSWORD` | same value on every instance, never committed |
+
+Redis must be added in a separate overlay file (Member 3), not in `compose.scale.yaml`.
+
+## Migrations
+
+*Pending* the team's migration tool. Currently each instance creates missing tables at startup;
+`app-2` starts after `app` is healthy so only one instance performs that step.
+
+## Notification integration
+
+See [NOTIFICATION-CONTRACT.md](NOTIFICATION-CONTRACT.md): port, payload, coverage (HTTP and scheduler
+writes), after-commit timing, best-effort failure semantics, and the time-based changes that never produce
+a notification. *Pending*: wiring into the controller and scheduler on V1, final answers to the open
+questions.
+
+## Known limitations
+
+- PostgreSQL is a single point of failure; two application instances are not full high availability.
+- Dedicated-worker mode: no automatic settlement failover.
+- Notifications are best-effort and can be lost on a crash between commit and publication.
+- *Pending*: limitations found during B05.
+
+## Results
+
+- Before-fix race evidence on V0: [RESULTS.md](RESULTS.md), [evidence/](evidence/)
+- *Pending*: V1 rerun, after-fix results, V1 / V2-single / V2-dual benchmarks.

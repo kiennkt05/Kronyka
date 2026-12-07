@@ -1,0 +1,90 @@
+# Phase 2 / Stage 2 (V2) — Transaction and multi-instance reliability: report
+
+> Status: **draft**. Records the work done before V1 (independent of the other workstreams) and what
+> remains. Final numbers and conclusions come after integration with V1.
+
+## 1. Scope
+
+Make auction writes safe under concurrency and across two application instances, without changing the
+12 REST endpoints, the auction rules, `Long` money or domain purity. Provide Member 3 with a
+committed-change notification for cache invalidation. Plan: `B01`–`B06`.
+
+## 2. Status
+
+| Task | Done before V1 | Remaining (needs V1 or team input) |
+|---|---|---|
+| B01 PostgreSQL tests | Disposable PostgreSQL 18.7 suite, 9 Vickrey + Dutch race scenarios, before-fix evidence on V0 | Rerun on clean V1, record V1 SHA |
+| B02 Transaction boundary | `AuctionUseCases` port, transactional adapter, database clock, tests (not wired) | Row locks, re-checks, bid read-back, controller/scheduler wiring on V1 |
+| B03 Settlement | Design (ADR-004); dedicated-worker deployment | Safe terminal transition, no-op duplicates, metrics |
+| B04 Two instances | `compose.scale.yaml`, Nginx, local smoke and failover check | Resource calibration, migration step |
+| B05 Verification | External failover/recovery script | Load tests, worker crash, full regression on integrated V2 |
+| B06 Benchmark and handoff | Notification publisher, contract draft, ADR drafts | Benchmarks V1/V2-single/V2-dual, final handoff, `phase2-v2` tag |
+
+## 3. Findings at V0
+
+All Vickrey invariants targeted by the race suite are violated on PostgreSQL, deterministically; the Dutch
+optimistic lock holds (100 concurrent buyers: exactly one purchase, 99 expected 409 conflicts). Details,
+schedules and raw output: [RESULTS.md](RESULTS.md).
+
+Root causes:
+
+1. Check-then-act without locks: each Vickrey write reads state, decides, then writes; under `read committed`
+   another transaction can change the state in between.
+2. Settlement has no transaction and overwrites the whole auction row with a generic upsert; `version`
+   never changes for Vickrey auctions, so nothing detects a concurrent change.
+3. The bid response is built from the in-memory candidate, not from the stored row.
+
+## 4. Design
+
+### Current (V0) and target write path
+
+```mermaid
+flowchart LR
+    subgraph V0
+        H0[Controller @Transactional] --> S0[Domain services]
+        W0[Scheduler, no transaction] --> S0
+        S0 --> R0[Repositories: each call may commit alone]
+    end
+    subgraph Target V2
+        H[Controller] --> U[AuctionUseCases]
+        W[Scheduler] --> U
+        U --> T[One transaction per write]
+        T --> L[Lock auction row, re-read, re-check deadline with DB clock]
+        L --> D[Pure domain rules]
+        D --> P[(PostgreSQL)]
+        T -. after commit .-> N[AuctionChangePublisher]
+    end
+```
+
+### Example: commit versus cancel, target behaviour
+
+```mermaid
+sequenceDiagram
+    participant C as Commit (bidder)
+    participant DB as PostgreSQL
+    participant X as Cancel (seller)
+    C->>DB: SELECT auction FOR SHARE
+    X->>DB: SELECT auction FOR UPDATE (waits)
+    C->>DB: check phase (DB clock), insert bid, COMMIT
+    DB-->>X: lock granted
+    X->>DB: re-read: 1 commitment, reject (409)
+```
+
+Decisions and alternatives: [ADR-003](../adr/ADR-003-transaction-boundary.md) (boundary, locks, clock) and
+[ADR-004](../adr/ADR-004-settlement-coordination.md) (settlement workers). Deployment:
+[DEPLOYMENT-SCALE.md](DEPLOYMENT-SCALE.md). Notification: [NOTIFICATION-CONTRACT.md](NOTIFICATION-CONTRACT.md).
+
+## 5. Open team questions
+
+1. Documented status for a Dutch purchase on a non-active auction: `AGENTS.md` says 409, OpenAPI and code
+   say 400 (only `SOLD` gives 409). The race suite also shows a losing seller gets 400 for a concurrent change.
+2. Whether Vickrey writes increment `auction.version` (visible in the API; used by the notification contract).
+3. How the official benchmark runs the two-instance topology on Kaggle, where Docker is not available.
+4. Who reruns V1 for the V1/V2 comparison (team plan: Member 1; work plan: Member 2).
+5. Migration tool and the controlled migration step (V0 creates the schema at startup).
+
+## 6. Limitations (current)
+
+- Nothing in this report is a benchmark result yet.
+- The two-instance deployment shares one PostgreSQL: the database remains a single point of failure.
+- Dedicated-worker mode has no automatic settlement failover.
