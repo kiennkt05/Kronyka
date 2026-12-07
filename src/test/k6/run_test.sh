@@ -81,7 +81,12 @@ if [[ $actual != $((DATASET_SIZE + 2 * FIXTURE_VUS)) ]]; then
 fi
 
 if ((warmup > 0)); then
-  DURATION="${warmup}s" "$k6" run --quiet "$here/scenarios/$scenario.js" > "$result_dir/warmup.log" 2>&1
+  warmup_status=0
+  DURATION="${warmup}s" "$k6" run --quiet "$here/scenarios/$scenario.js" > "$result_dir/warmup.log" 2>&1 ||
+    warmup_status=$?
+  printf 'warmup_exit_code=%s\n' "$warmup_status" >> "$result_dir/manifest.txt"
+  # A threshold breach is data. An initialization or execution error still blocks measurement.
+  if ((warmup_status != 0 && warmup_status != 99)); then exit "$warmup_status"; fi
   "$here/seed/benchmark-db.sh" reset >> "$result_dir/seed.log"
 fi
 

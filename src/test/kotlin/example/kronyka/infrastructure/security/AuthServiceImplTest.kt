@@ -108,12 +108,14 @@ class AuthServiceImplTest {
     }
 
     @Test
-    fun `login rejects an incorrect password`() = runBlocking {
-        authService.register(
-            username = "charlie",
-            password = "CorrectPassword123@",
-            fullName = "Charlie Brown"
-        )
+    fun `login rejects an incorrect password`() {
+        runBlocking {
+            authService.register(
+                username = "charlie",
+                password = "CorrectPassword123@",
+                fullName = "Charlie Brown"
+            )
+        }
 
         assertThrows<AuthException.InvalidCredentials> {
             runBlocking {
