@@ -1,6 +1,10 @@
- package example.kronyka.presentation.controller
+package example.kronyka.presentation.controller
 
 import com.jayway.jsonpath.JsonPath
+import example.kronyka.domain.model.User
+import example.kronyka.infrastructure.security.JwtTokenProvider
+import kotlin.time.Clock
+import kotlin.uuid.Uuid
 import org.hamcrest.Matchers.containsString
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -19,6 +23,21 @@ class AuthControllerTest {
 
     @Autowired
     private lateinit var mockMvc: MockMvc
+
+    @Autowired
+    private lateinit var tokenProvider: JwtTokenProvider
+
+    @Test
+    fun `me returns 404 when the authenticated user no longer exists`() {
+        val absentUser = User(Uuid.random(), "absent_api_user", "unused", "Absent User", Clock.System.now())
+        val token = tokenProvider.generateToken(absentUser)
+
+        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer $token"))
+            .andExpect(status().isNotFound)
+            .andExpect(jsonPath("$.code").value(1003))
+            .andExpect(jsonPath("$.message").value("User not found"))
+            .andExpect(jsonPath("$.result").doesNotExist())
+    }
 
     @Test
     fun `register and login flow works successfully`() {
@@ -177,6 +196,7 @@ class AuthControllerTest {
         )
             .andExpect(status().isUnauthorized)
             .andExpect(jsonPath("$.code").value(1002))
+            .andExpect(jsonPath("$.message").value("Invalid username or password"))
             .andExpect(jsonPath("$.result").doesNotExist())
     }
 

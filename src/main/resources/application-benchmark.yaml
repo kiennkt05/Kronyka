@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: ${BENCHMARK_DB_POOL_SIZE:10}
+      connection-timeout: ${BENCHMARK_DB_POOL_TIMEOUT_MS:30000}
+  exposed:
+    generate-ddl: false
+    show-sql: ${BENCHMARK_SQL_LOGGING:false}
+
+management:
+  server:
+    address: 127.0.0.1
+    port: ${BENCHMARK_MANAGEMENT_PORT:9091}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
