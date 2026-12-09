@@ -29,7 +29,8 @@ On Windows PowerShell use `.\gradlew.bat`; set variables with `$env:NAME = 'valu
 
 | Setting | Value | Notes |
 |---|---|---|
-| Settlement worker | `app` only (dedicated) | *pending*: switch to all instances after the B03 fix is verified |
+| Settlement worker | every instance (`KRONYKA_APP2_SETTLEMENT_ENABLED`, default `true`) | duplicates are counted no-ops; `false` restores the dedicated-worker mode |
+| Settlement metrics | `kronyka.settlement.*` (backlog, oldest age, attempts by outcome, retries, lag) | exposed at `/actuator/metrics` in the `benchmark` profile |
 | Pool per instance | `KRONYKA_POOL_SIZE_PER_INSTANCE` (default 5) | keep the total equal to the single-instance budget |
 | Resource limits | `KRONYKA_APP_CPUS`, `KRONYKA_APP_MEMORY` | *pending* calibration from BENCHMARK_PROTOCOL.md |
 | Secrets | `JWT_SECRET`, `POSTGRES_PASSWORD` | same value on every instance, never committed |
@@ -51,7 +52,9 @@ questions.
 ## Known limitations
 
 - PostgreSQL is a single point of failure; two application instances are not full high availability.
-- Dedicated-worker mode: no automatic settlement failover.
+- Settlement workers on every instance select the same oldest due auctions, so the second worker mostly
+  waits on row locks and records no-ops; `SKIP LOCKED` claims are deferred until measurements need them.
+- Dedicated-worker fallback (`KRONYKA_APP2_SETTLEMENT_ENABLED=false`): no automatic settlement failover.
 - Notifications are best-effort and can be lost on a crash between commit and publication.
 - *Pending*: limitations found during B05.
 

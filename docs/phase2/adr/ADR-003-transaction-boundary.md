@@ -1,7 +1,7 @@
 # ADR-003: Shared transaction boundary and per-auction locking for auction writes
 
 **Date**: 2026-12-08
-**Status**: accepted, implemented in `1624a50` (B02) and verified by the PostgreSQL race suite (69 of 69 runs pass)
+**Status**: accepted, implemented in `1624a50` (B02) and verified by the PostgreSQL race suite (68 of 68 runs pass after B02; 72 of 72 after B03)
 **Deciders**: Member 2 (V2 reliability); to be reviewed by the team
 
 ## Context

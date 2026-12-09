@@ -14,8 +14,8 @@ committed-change notification for cache invalidation. Plan: `B01`–`B06`.
 | Task | Done before V1 | Remaining (needs V1 or team input) |
 |---|---|---|
 | B01 PostgreSQL tests | Disposable PostgreSQL 18.7 suite, 9 Vickrey + Dutch race scenarios, before-fix evidence on V0; V1 intake check, merge of V1 (`64f0d0a`) and rerun on clean V1: all races reproduce unchanged | Run the PostgreSQL suite in CI once it passes after the B02/B03 fixes (CI patch to Member 1, who owns CI); re-merge if `phase2-v1` is tagged on a different commit |
-| B02 Transaction boundary | Race suite reworked after an independent review; row locks (`FOR SHARE` / `FOR UPDATE`), database-clock deadlines after the lock, stored-bid read-back, controller and scheduler wired through `AuctionUseCases`; race suite 69/69 pass | Notification contract renames after Member 3 confirms (B06) |
-| B03 Settlement | Design (ADR-004); dedicated-worker deployment | Safe terminal transition, no-op duplicates, metrics |
+| B02 Transaction boundary | Race suite reworked after an independent review; row locks (`FOR SHARE` / `FOR UPDATE`), database-clock deadlines after the lock, stored-bid read-back, controller and scheduler wired through `AuctionUseCases`; race suite 68/68 pass | Notification contract renames after Member 3 confirms (B06) |
+| B03 Settlement | Idempotent settlement (`SettlementAttempt`: settled or a counted no-op), due auctions selected with the database clock, deterministic tie-break, `kronyka.settlement.*` metrics, scheduler on every instance; 3 concurrent scheduler instances: each of 20 auctions settled once, 0 errors | Two-instance scale smoke not rerun since B03; backlog/lag measured under load in B05 |
 | B04 Two instances | `compose.scale.yaml`, Nginx, local smoke and failover check | Resource calibration, migration step |
 | B05 Verification | External failover/recovery script | Load tests, worker crash, full regression on integrated V2 |
 | B06 Benchmark and handoff | Notification publisher, contract draft, ADR drafts | Benchmarks V1/V2-single/V2-dual, final handoff, `phase2-v2` tag |

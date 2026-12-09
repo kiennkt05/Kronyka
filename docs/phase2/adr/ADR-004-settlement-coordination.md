@@ -1,7 +1,7 @@
 # ADR-004: Settlement coordination across application instances
 
 **Date**: 2026-12-08
-**Status**: proposed (dedicated-worker mode deployed in the B04 overlay; safe transition to be implemented on accepted V1)
+**Status**: accepted, implemented in B03: steps 1, 2, 4 and 6 done (schedulers on every instance since the race suite passes); step 5 (`SKIP LOCKED`) not needed yet
 **Deciders**: Member 2 (V2 reliability); to be reviewed by the team
 
 ## Context

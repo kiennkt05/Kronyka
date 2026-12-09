@@ -34,7 +34,7 @@ No bid amounts, hashes, salts, bidder identities, tokens or credentials are incl
 | First commit or recommit | HTTP | `BID_COMMITTED` (changes `total_commitments`) | null |
 | Reveal | HTTP | `BID_REVEALED` | null |
 | Dutch purchase | HTTP | `DUTCH_PURCHASED` | stored version (incremented) |
-| Vickrey settlement | scheduler | `VICKREY_SETTLED` | null |
+| Vickrey settlement | scheduler | `VICKREY_SETTLED`, only from the attempt that wrote the settlement (a duplicate or late attempt is a no-op and announces nothing) | null |
 
 **Not covered, because no write happens:** a Vickrey auction moving from commit to reveal to expired,
 a Dutch auction expiring, and the falling Dutch price. Responses compute these from the current time at

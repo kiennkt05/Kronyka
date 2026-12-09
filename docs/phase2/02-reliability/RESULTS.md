@@ -101,7 +101,7 @@ fail some correct ones. Changes, one commit each (`dd522d9` to `9485849`):
 | JVM clock vs database clock | Deadlines set and awaited with the database clock; skew checked (< 200 ms) |
 | Evidence script mixed errors with violations | FAILED vs ERROR, git revision, warnings for skips |
 
-Before-fix run of the reworked suite on unfixed V1: 69 runs, 41 failed (every Vickrey scenario, every run;
+Before-fix run of the reworked suite on unfixed V1: 68 runs, 43 failed (every Vickrey scenario, every run;
 free-running commit vs cancel: 200 of 200 iterations both succeeded), 0 errors; Dutch 19/19 and
 "different bidders do not block" 3/3 pass. Raw output: [evidence/v1-reworked-suite-run.txt](evidence/v1-reworked-suite-run.txt).
 
@@ -128,9 +128,31 @@ All 272 tests pass with PostgreSQL enabled; `bootJar` builds. A test whose compe
 lock takes about 3 s per run (the harness holds the first operation that long before releasing it).
 Raw output: [evidence/b02-after-locking-run.txt](evidence/b02-after-locking-run.txt).
 
-Known limits: settlement of an already settled auction still fails with a domain error instead of a
-safe no-op, and the scheduler still selects due auctions with the JVM clock (both B03). Dutch prices are
-still computed with the JVM clock; the Dutch purchase relies on its version check, not on a lock.
+Known limits after B02: settlement of an already settled auction still failed with a domain error instead
+of a safe no-op, and the scheduler still selected due auctions with the JVM clock (both fixed in B03). Dutch
+prices are still computed with the JVM clock; the Dutch purchase relies on its version check, not on a lock.
+
+### After B03 (2026-12-09)
+
+Fix (ADR-004): a worker settles through `AuctionUseCases.settleVickreyAuction`, which returns a
+`SettlementAttempt`: `Settled` (this attempt wrote the transition) or a no-op (`AlreadySettled`,
+`AlreadyCancelled`, `NotDue`). No-ops write nothing and announce nothing. The scheduler selects due auctions
+with the database clock, retries failed auctions on its next run, and records `kronyka.settlement.*`
+metrics. Equal bids committed at the same instant are ordered by bid id, so the winner never depends on
+read order. Both instances of the scale overlay now run the scheduler.
+
+| Test | Result |
+|---|---|
+| `SettlementWorkerRaceTest`: 3 scheduler instances started at once on 20 due auctions (3 runs) | every run: 20 settled, 40 counted no-ops, 0 errors, one committed write per auction |
+| `SettlementWorkerRaceTest`: repeat and early attempts | repeat = `AlreadySettled` with the stored result, early = `NotDue`, no write; lag measured 10 min + ~10 ms for a deadline 10 min old |
+| `ConcurrentSettlementTest` (6 runs) | one committed write; exactly one worker reports `Settled`, the others `AlreadySettled` |
+| `VickreyCancelSettlementRaceTest` (6 runs) | one committed write; a settlement that loses to a cancel reports `AlreadyCancelled` |
+| Domain: `VickreySettleIfDueSpec`; unit: `AuctionWriteWiringTest` (metrics, retries); adapter: no event on a duplicate | pass |
+
+All 281 tests pass with PostgreSQL enabled; `bootJar` builds. Race suite: 72 runs, 0 failed.
+Raw output: [evidence/b03-settlement-run.txt](evidence/b03-settlement-run.txt).
+
+Not measured yet: backlog and lag under load and the two-instance scale smoke with both schedulers (B05).
 
 ## 4. Benchmarks (V1, V2-single, V2-dual)
 
