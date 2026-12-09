@@ -11,7 +11,6 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.RepeatedTest
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
@@ -30,7 +29,7 @@ class VickreyRevealSettlementRaceTest : PostgresRaceTestBase() {
         val seller = fixtures.user()
         val earlyBidder = fixtures.user()
         val lateRevealer = fixtures.user()
-        val now = Clock.System.now()
+        val now = dbNow()
         val revealEnd = now + 1500.milliseconds
         val auction = fixtures.vickreyAuction(seller, commitEndTime = now - 10.minutes, revealEndTime = revealEnd)
         fixtures.revealedBid(auction.id, earlyBidder, amount = 150_000, salt = "x")
@@ -44,7 +43,7 @@ class VickreyRevealSettlementRaceTest : PostgresRaceTestBase() {
         val outcome = Race.interleave(
             first = { revealPath.revealBid(auction.id, lateRevealer, actualBid = 300_000, secretSalt = "y") },
             pause = pause,
-            beforeSecond = { Race.waitUntilAfter(revealEnd) },
+            beforeSecond = { waitUntilDatabasePasses(revealEnd) },
             second = { schedulerPath.settleAsScheduler(auction.id) },
         )
 

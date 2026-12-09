@@ -6,6 +6,7 @@ import example.kronyka.domain.model.DutchAuction
 import example.kronyka.domain.model.SettlementResult
 import example.kronyka.domain.model.VickreyBid
 import example.kronyka.presentation.advice.GlobalExceptionHandler
+import org.springframework.dao.DataIntegrityViolationException
 import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -93,6 +94,8 @@ object Race {
             pause.release()
             val firstResult = firstFuture.get(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS)
             val secondResult = secondFuture.get(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS)
+            // A harness problem, not an invariant violation: the test lost control of the schedule.
+            check(!pause.releasedByTimeout) { "Harness error: pause '${pause.name}' was released by its own timeout" }
             return RaceOutcome(firstResult, secondResult, !secondFinishedWhileFirstHeld)
         } finally {
             pause.release()
@@ -118,10 +121,13 @@ object Race {
         }
     }
 
-    /** Busy-waits (in 10 ms steps) until the application clock has passed [instant] by [margin]. */
-    fun waitUntilAfter(instant: Instant, margin: Duration = 200.milliseconds) {
+    /**
+     * Waits (in 10 ms steps) until [clock] has passed [instant] by [margin]. Tests pass the database
+     * clock, because deadlines are judged by the database clock.
+     */
+    fun waitUntilAfter(instant: Instant, clock: () -> Instant, margin: Duration = 200.milliseconds) {
         val target = instant + margin
-        while (Clock.System.now() < target) {
+        while (clock() < target) {
             Thread.sleep(10)
         }
     }
@@ -129,9 +135,12 @@ object Race {
 
 private val exceptionHandler = GlobalExceptionHandler()
 
-/** HTTP status the existing GlobalExceptionHandler would return for this failure, if it is a domain exception. */
-fun Throwable.httpStatus(): Int? =
-    (this as? AuctionException)?.let { exceptionHandler.handleAuctionException(it).statusCode.value() }
+/** HTTP status the existing GlobalExceptionHandler would return for this failure, if it maps it. */
+fun Throwable.httpStatus(): Int? = when (this) {
+    is AuctionException -> exceptionHandler.handleAuctionException(this).statusCode.value()
+    is DataIntegrityViolationException -> exceptionHandler.handleDataIntegrityViolation(this).statusCode.value()
+    else -> null
+}
 
 fun Result<*>.describe(): String = fold(
     onSuccess = { "OK(${summarize(it)})" },

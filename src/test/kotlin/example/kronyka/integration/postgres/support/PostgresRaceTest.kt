@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExecutionCondition
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.api.extension.ExtensionContext
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.context.annotation.Import
 import org.springframework.test.context.ActiveProfiles
 import java.net.URI
 
@@ -31,6 +32,7 @@ import java.net.URI
     ],
 )
 @ActiveProfiles("postgres")
+@Import(HookedRepositoriesConfiguration::class)
 @EnabledIfEnvironmentVariable(named = "KRONYKA_PG_TEST_URL", matches = ".+")
 @ExtendWith(PostgresTestDatabaseGuard::class)
 @Tag("postgres")

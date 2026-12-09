@@ -11,7 +11,6 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.RepeatedTest
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
@@ -28,7 +27,7 @@ class VickreyRecommitRevealRaceTest : PostgresRaceTestBase() {
     fun `reveal lands while a recommit that started before the deadline is paused`() {
         val seller = fixtures.user()
         val bidder = fixtures.user()
-        val now = Clock.System.now()
+        val now = dbNow()
         val commitEnd = now + 1500.milliseconds
         val auction = fixtures.vickreyAuction(seller, commitEndTime = commitEnd, revealEndTime = now + 10.minutes)
         fixtures.committedBid(auction.id, bidder, amount = 200_000, salt = "s1", lockupDeposit = 300_000)
@@ -41,7 +40,7 @@ class VickreyRecommitRevealRaceTest : PostgresRaceTestBase() {
         val outcome = Race.interleave(
             first = { recommitPath.commitBid(auction.id, bidder, blindHash(250_000, "s2"), 300_000) },
             pause = pause,
-            beforeSecond = { Race.waitUntilAfter(commitEnd) },
+            beforeSecond = { waitUntilDatabasePasses(commitEnd) },
             second = { revealPath.revealBid(auction.id, bidder, actualBid = 200_000, secretSalt = "s1") },
         )
 

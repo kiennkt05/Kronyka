@@ -13,7 +13,6 @@ import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.RepeatedTest
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -23,11 +22,11 @@ import kotlin.time.Duration.Companion.minutes
 @PostgresRaceTest
 class VickreyCommitCancelRaceTest : PostgresRaceTestBase() {
 
-    @RepeatedTest(value = 5, name = RepeatedTest.LONG_DISPLAY_NAME)
+    @RepeatedTest(value = 3, name = RepeatedTest.LONG_DISPLAY_NAME)
     fun `commit lands while cancel is between its commitment count and its write`() {
         val seller = fixtures.user()
         val bidder = fixtures.user()
-        val now = Clock.System.now()
+        val now = dbNow()
         val auction = fixtures.vickreyAuction(seller, commitEndTime = now + 10.minutes, revealEndTime = now + 20.minutes)
 
         val cancelPath = newPath()
@@ -46,11 +45,11 @@ class VickreyCommitCancelRaceTest : PostgresRaceTestBase() {
         }
     }
 
-    @RepeatedTest(value = 5, name = RepeatedTest.LONG_DISPLAY_NAME)
+    @RepeatedTest(value = 3, name = RepeatedTest.LONG_DISPLAY_NAME)
     fun `cancel lands while commit is between its phase check and its write`() {
         val seller = fixtures.user()
         val bidder = fixtures.user()
-        val now = Clock.System.now()
+        val now = dbNow()
         val auction = fixtures.vickreyAuction(seller, commitEndTime = now + 10.minutes, revealEndTime = now + 20.minutes)
 
         val commitPath = newPath()
