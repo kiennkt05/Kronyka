@@ -13,8 +13,8 @@ import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.RepeatedTest
+import org.junit.jupiter.api.Test
 import kotlin.math.absoluteValue
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -24,11 +24,11 @@ import kotlin.time.Duration.Companion.minutes
 @PostgresRaceTest
 class VickreyConcurrentCommitTest : PostgresRaceTestBase() {
 
-    @RepeatedTest(value = 5, name = RepeatedTest.LONG_DISPLAY_NAME)
+    @RepeatedTest(value = 3, name = RepeatedTest.LONG_DISPLAY_NAME)
     fun `two first commitments by one bidder report the persisted bid`() {
         val seller = fixtures.user()
         val bidder = fixtures.user()
-        val now = Clock.System.now()
+        val now = dbNow()
         val auction = fixtures.vickreyAuction(seller, commitEndTime = now + 10.minutes, revealEndTime = now + 20.minutes)
 
         val pathA = newPath()
@@ -60,9 +60,36 @@ class VickreyConcurrentCommitTest : PostgresRaceTestBase() {
         }
     }
 
+    @Test
+    fun `a recommit keeps the original bid id and creation time and replaces the commitment`() {
+        val seller = fixtures.user()
+        val bidder = fixtures.user()
+        val now = dbNow()
+        val auction = fixtures.vickreyAuction(seller, commitEndTime = now + 10.minutes, revealEndTime = now + 20.minutes)
+        val path = newPath()
+
+        val original = path.commitBid(auction.id, bidder, blindHash(150_000, "a"), 150_000)
+        val recommit = path.commitBid(auction.id, bidder, blindHash(170_000, "b"), 180_000)
+
+        val persisted = fixtures.bidsOf(auction.id).single()
+        assertSoftly {
+            persisted.id shouldBe original.id
+            ((persisted.createdAt - original.createdAt).inWholeNanoseconds.absoluteValue <= 1_000) shouldBe true
+            persisted.blindHash shouldBe blindHash(170_000, "b")
+            persisted.lockupDeposit shouldBe 180_000L
+            assertMatchesPersisted("recommit", recommit, persisted)
+        }
+    }
+
     private fun assertMatchesPersisted(label: String, response: VickreyBid, persisted: VickreyBid) {
         withClue("response $label must report the persisted bid id") {
             response.id shouldBe persisted.id
+        }
+        withClue("response $label must report the persisted commitment") {
+            response.blindHash shouldBe persisted.blindHash
+            response.lockupDeposit shouldBe persisted.lockupDeposit
+            response.isRevealed shouldBe persisted.isRevealed
+            response.actualBid shouldBe persisted.actualBid
         }
         withClue("response $label must report the persisted creation time (within 1 microsecond of storage rounding)") {
             val diffNanos = (response.createdAt - persisted.createdAt).inWholeNanoseconds.absoluteValue

@@ -132,10 +132,16 @@ class DutchMultiInstanceRaceTest : PostgresRaceTestBase() {
             }
             if (buy.isSuccess) {
                 final.status shouldBe AuctionStatus.SOLD
+                withClue("current API contract (open team question): a seller who loses to a buyer gets 400") {
+                    cancel.exceptionOrNull()?.httpStatus() shouldBe 400
+                }
             }
             if (cancel.isSuccess) {
                 final.status shouldBe AuctionStatus.CANCELLED
                 final.winnerId shouldBe null
+                withClue("a buyer who loses to a cancel gets 409 Conflict") {
+                    buy.exceptionOrNull()?.httpStatus() shouldBe 409
+                }
             }
             final.version shouldBe 1L
         }
