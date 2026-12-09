@@ -7,7 +7,7 @@
 flowchart TD
     C[Client / k6] --> N[Nginx gateway<br/>only exposed port]
     N --> A1[app<br/>serves requests + settlement scheduler]
-    N --> A2[app-2<br/>serves requests only]
+    N --> A2[app-2<br/>serves requests + settlement scheduler]
     A1 --> PG[(Shared PostgreSQL 18)]
     A2 --> PG
 ```
@@ -37,21 +37,28 @@ The one-instance setup still starts with `docker compose up -d --build`.
 | Secrets | defaults in the file | `JWT_SECRET` and `POSTGRES_PASSWORD` are required; startup fails without them |
 | Connection pool | Hikari default (10) | `KRONYKA_POOL_SIZE_PER_INSTANCE` (default 5) per instance, same total of 10 |
 | CPU / memory | unlimited | `KRONYKA_APP_CPUS` / `KRONYKA_APP_MEMORY` per instance, `KRONYKA_GATEWAY_CPUS` / `KRONYKA_GATEWAY_MEMORY` for Nginx |
-| Settlement | scheduler on | scheduler on `app` only (`KRONYKA_APP2_SETTLEMENT_ENABLED=false`) |
+| Settlement | scheduler on | scheduler on both instances (`KRONYKA_APP2_SETTLEMENT_ENABLED=false` for a dedicated worker) |
 | Schema creation | at startup | `app-2` starts only after `app` is healthy, so tables are created by one instance |
 
-## Worker mode shipped: dedicated settlement worker
+## Worker mode shipped: scheduler on every instance (B03)
 
-Only `app` runs the Vickrey settlement scheduler. The V0 race evidence (RESULTS.md, scenarios 8 and 9)
-shows that concurrent workers settle the same auction more than once, so both schedulers must not run
-until the B03 settlement fix is merged and verified.
+Before B03 only `app` ran the settlement scheduler, because concurrent workers settled the same auction
+more than once (RESULTS.md section 1, scenarios 8 and 9). Since B03 both instances run it:
 
-Limits of this mode, to be stated in the report:
+- Each auction is settled in its own short transaction with its row locked (`FOR UPDATE`); a worker that
+  arrives second sees the stored state and records a no-op (`kronyka.settlement.attempts{outcome=already_settled}`).
+- Verified by `SettlementWorkerRaceTest`: three scheduler instances started at the same moment on 20 due
+  auctions write each settlement exactly once, with no errors (RESULTS.md section 3).
+- Settlement continues while either instance is down. A worker that dies mid-settlement rolls back its
+  transaction, releases the lock, and the auction stays due for the next run of either instance.
 
-- No automatic settlement failover. If `app` is down, expired auctions wait until it restarts; requests are
-  still served by `app-2`.
-- Recovery: restart `app` (`docker compose -p kronyka-scale start app`). Settlement resumes with the
-  oldest expired auctions first; no manual step is needed.
+Trade-off: both workers select the same oldest due auctions, so the second one mostly waits on locks and
+records no-ops. That costs lock waits, not correctness; `FOR UPDATE SKIP LOCKED` claims are deferred until
+backlog measurements show the workers waiting on each other (ADR-004).
+
+Dedicated-worker fallback: set `KRONYKA_APP2_SETTLEMENT_ENABLED=false`. Then there is no settlement
+failover: if `app` is down, expired auctions wait until it restarts (`docker compose -p kronyka-scale start app`);
+settlement then resumes with the oldest expired auctions first, no manual step needed.
 
 ## Gateway behaviour when an instance is down
 

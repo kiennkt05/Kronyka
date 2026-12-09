@@ -6,10 +6,10 @@
 # Required in the environment or an untracked .env file: JWT_SECRET and POSTGRES_PASSWORD
 # (the same values reach every instance; never commit them). See docs/phase2/02-reliability/DEPLOYMENT-SCALE.md.
 #
-# Worker mode shipped at this stage: dedicated settlement worker. Only `app` runs the Vickrey
-# settlement scheduler; `app-2` serves requests only. V0 evidence shows that concurrent workers
-# settle the same auction more than once, so both workers must not run until the B03 fix lands.
-# This mode has no automatic settlement failover: if `app` is down, settlement waits until it restarts.
+# Worker mode (B03, ADR-004): both instances run the Vickrey settlement scheduler. Each auction is
+# settled in its own transaction with its row locked, and a duplicate attempt is a counted no-op, so
+# concurrent workers are safe (PostgreSQL race suite: SettlementWorkerRaceTest) and settlement continues
+# while one instance is down. KRONYKA_APP2_SETTLEMENT_ENABLED=false restores the dedicated-worker mode.
 
 services:
   postgres:
@@ -51,7 +51,7 @@ services:
     restart: unless-stopped
     environment:
       <<: *app-environment
-      KRONYKA_AUCTION_SETTLEMENT_ENABLED: "${KRONYKA_APP2_SETTLEMENT_ENABLED:-false}"
+      KRONYKA_AUCTION_SETTLEMENT_ENABLED: "${KRONYKA_APP2_SETTLEMENT_ENABLED:-true}"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
       interval: 10s
