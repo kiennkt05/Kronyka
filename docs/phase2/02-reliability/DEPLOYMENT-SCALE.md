@@ -1,10 +1,13 @@
 # Two-instance deployment (B04)
 
-> Status: **draft**, tested locally (see [`evidence/b04-scale-smoke.txt`](evidence/b04-scale-smoke.txt)).
-> Resource limits still have to be calibrated against `docs/phase2/BENCHMARK_PROTOCOL.md`.
+> Status: reworked on V1 + B02 + B03 and tested locally, default and `benchmark` profiles
+> ([`evidence/b04-v1-scale-smoke.txt`](evidence/b04-v1-scale-smoke.txt); the V0 draft run is in
+> [`evidence/b04-scale-smoke.txt`](evidence/b04-scale-smoke.txt)). Not a benchmark: no load was applied.
 
 ```mermaid
 flowchart TD
+    M[migrate<br/>one-shot: db/migrations via psql] --> A1
+    M --> A2
     C[Client / k6] --> N[Nginx gateway<br/>only exposed port]
     N --> A1[app<br/>serves requests + settlement scheduler]
     N --> A2[app-2<br/>serves requests + settlement scheduler]
@@ -23,6 +26,10 @@ export POSTGRES_PASSWORD='<database password>'
 
 docker compose -f compose.yaml -f compose.scale.yaml -p kronyka-scale up -d --build --wait
 bash deploy/scale-test/failover-check.sh          # load spread, failover and recovery check
+KRONYKA_FAILOVER_SERVICE=app KRONYKA_FAILOVER_MODE=kill bash deploy/scale-test/failover-check.sh
+
+# Benchmark profile (actuator on 127.0.0.1:9091 inside each container, metrics need a bearer token)
+SPRING_PROFILES_ACTIVE=benchmark docker compose -f compose.yaml -f compose.scale.yaml -p kronyka-scale up -d --wait
 docker compose -p kronyka-scale down              # add -v to also delete the database volume
 ```
 
@@ -35,10 +42,30 @@ The one-instance setup still starts with `docker compose up -d --build`.
 | Entry point | `app` on host port 8080 | Nginx on `KRONYKA_GATEWAY_PORT` (default 8080); apps and database have no host port |
 | Container names | fixed (`kronyka-app`, `kronyka-postgres`) | removed, so the project can run next to other Compose projects |
 | Secrets | defaults in the file | `JWT_SECRET` and `POSTGRES_PASSWORD` are required; startup fails without them |
-| Connection pool | Hikari default (10) | `KRONYKA_POOL_SIZE_PER_INSTANCE` (default 5) per instance, same total of 10 |
-| CPU / memory | unlimited | `KRONYKA_APP_CPUS` / `KRONYKA_APP_MEMORY` per instance, `KRONYKA_GATEWAY_CPUS` / `KRONYKA_GATEWAY_MEMORY` for Nginx |
+| Connection pool | Hikari default (10) | `KRONYKA_POOL_SIZE_PER_INSTANCE` (default 5) per instance, same total of 10; also overrides `BENCHMARK_DB_POOL_SIZE` |
+| CPU / memory | unlimited | per instance `KRONYKA_APP_CPUS` (1.0), `KRONYKA_APP_MEMORY` (768m); Nginx `KRONYKA_GATEWAY_CPUS` / `KRONYKA_GATEWAY_MEMORY` |
+| JVM | image default: heap = 75 % of the container memory, collector chosen by the JVM | fixed heap `KRONYKA_APP_HEAP_MIN` / `KRONYKA_APP_HEAP_MAX` (128m / 512m) and G1 pinned |
+| Spring profile | none | `SPRING_PROFILES_ACTIVE` passes through (default none); `benchmark` works |
+| Health check | `/actuator/health` on 8080 | `/actuator/health/readiness` on 8080, then on 9091 (benchmark profile) |
 | Settlement | scheduler on | scheduler on both instances (`KRONYKA_APP2_SETTLEMENT_ENABLED=false` for a dedicated worker) |
-| Schema creation | at startup | `app-2` starts only after `app` is healthy, so tables are created by one instance |
+| Schema creation | Exposed at startup (`KRONYKA_GENERATE_DDL=true`) | one-shot `migrate` service applies `db/migrations` before the instances start; both instances run with `KRONYKA_GENERATE_DDL=false` and start in parallel |
+
+## Schema step
+
+`deploy/scale/apply-migrations.sh` runs in the `migrate` service (psql from `postgres:18-alpine`) once
+PostgreSQL is healthy; `app` and `app-2` wait for it to exit successfully. It follows the V1 handoff
+(`docs/phase2/01-foundation/HANDOFF.md`): plain SQL files, one migration process at a time.
+
+- The migration files are not written to run twice, so the script applies each one only when what it
+  creates is missing: `001_baseline` when `public.auction` does not exist (a V0 database created by
+  Exposed already has the schema), `002_auction_pagination` when `idx_auction_created_id` does not exist.
+- An invalid index left by a failed `CREATE INDEX CONCURRENTLY` stops the step with a message; remove it
+  with `db/rollback/002_auction_pagination.sql` and start again.
+- Every `up`, and every `docker compose start` of an instance, re-runs the step; it then only reads the
+  catalog and changes nothing.
+- A new migration file (003 and later) needs its own check in the script.
+- The H2-based AOT training in `Containerfile` is unchanged: it keeps the default Exposed schema creation,
+  and the trained cache starts without warnings with schema creation off, the fixed heap and G1.
 
 ## Worker mode shipped: scheduler on every instance (B03)
 
@@ -70,14 +97,25 @@ settlement then resumes with the oldest expired auctions first, no manual step n
 
 ## Resource budget for benchmarks
 
-Comparisons with V1 must use the same total CPU and memory. Example: if the V1 run gave the application
-2 CPUs and 2 GiB, run V2-dual with `KRONYKA_APP_CPUS=1.0` and `KRONYKA_APP_MEMORY=1g`, and count the
-Nginx allowance in the total. The final values come from `BENCHMARK_PROTOCOL.md` (Member 1). How the
-official benchmark environment runs this topology (Kaggle without Docker) is an open team question.
+`BENCHMARK_PROTOCOL.md` asks for the same aggregate budget in every architecture. The V1 runs use one JVM
+with `-Xms256m -Xmx1024m` and a pool of 10, so the defaults split that in two:
+
+| Per instance | Default | Two instances together | Single instance (V1 protocol) |
+|---|---|---|---|
+| Heap | `-Xms128m -Xmx512m` | 256m / 1024m | `-Xms256m -Xmx1024m` |
+| Pool | 5 | 10 | 10 |
+| Container memory | 768m (heap + about 250 MiB outside the heap; about 200 MiB used after start) | 1.5 GiB | no container limit |
+| CPU | 1.0 | 2.0 | the run's allocation |
+
+For a V2-single / V2-dual pair in Docker, give the single instance the total (for example 2 CPUs) and each
+dual instance half (`KRONYKA_APP_CPUS=1.0`), and count the Nginx allowance (0.25 CPU, 64 MiB) in the dual
+total. G1 is pinned because with 1 CPU and less than 1792 MiB the JVM would choose the Serial collector,
+while the single-instance runs use G1.
+
+The official comparison runs on Kaggle without Docker, where this file does not apply: running two JARs
+and Nginx there is an open team question (B06).
 
 ## Open items
 
-- Replace the "start app-2 after app" schema step with the team's controlled migration step once a
-  migration tool is chosen; the same applies to the H2-based AOT training in `Containerfile`.
-- Switch to coordinated workers on both instances after the B03 fix, then update this page.
-- Calibrate resource limits and pool sizes from the benchmark protocol.
+- Kaggle (no Docker): how V2-dual is started for the official benchmark (team decision, B06).
+- Behaviour under concurrent load and a worker crash during settlement (B05).

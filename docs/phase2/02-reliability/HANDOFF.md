@@ -30,17 +30,21 @@ On Windows PowerShell use `.\gradlew.bat`; set variables with `$env:NAME = 'valu
 | Setting | Value | Notes |
 |---|---|---|
 | Settlement worker | every instance (`KRONYKA_APP2_SETTLEMENT_ENABLED`, default `true`) | duplicates are counted no-ops; `false` restores the dedicated-worker mode |
-| Settlement metrics | `kronyka.settlement.*` (backlog, oldest age, attempts by outcome, retries, lag) | exposed at `/actuator/metrics` in the `benchmark` profile |
+| Settlement metrics | `kronyka.settlement.*` (backlog, oldest age, attempts by outcome, retries, lag) | `benchmark` profile: `/actuator/metrics` on 127.0.0.1:9091 inside each container, bearer token required |
 | Pool per instance | `KRONYKA_POOL_SIZE_PER_INSTANCE` (default 5) | keep the total equal to the single-instance budget |
-| Resource limits | `KRONYKA_APP_CPUS`, `KRONYKA_APP_MEMORY` | *pending* calibration from BENCHMARK_PROTOCOL.md |
+| Resource limits | `KRONYKA_APP_CPUS` (1.0), `KRONYKA_APP_MEMORY` (768m), heap `KRONYKA_APP_HEAP_MIN/MAX` (128m/512m), G1 | half of the V1 benchmark budget per instance; see DEPLOYMENT-SCALE.md |
+| Spring profile | `SPRING_PROFILES_ACTIVE` (default none) | `benchmark` supported; health checks try 8080, then 9091 |
+| Health contract | `/actuator/health/readiness` per instance; `/gateway-health` on Nginx | apps and database have no host port |
 | Secrets | `JWT_SECRET`, `POSTGRES_PASSWORD` | same value on every instance, never committed |
 
 Redis must be added in a separate overlay file (Member 3), not in `compose.scale.yaml`.
 
 ## Migrations
 
-*Pending* the team's migration tool. Currently each instance creates missing tables at startup;
-`app-2` starts after `app` is healthy so only one instance performs that step.
+V1 convention: plain SQL in `db/migrations`, applied with psql. In the two-instance deployment the
+one-shot `migrate` service (`deploy/scale/apply-migrations.sh`) applies what is missing before either
+instance starts, and both instances run with `KRONYKA_GENERATE_DDL=false`. A new migration needs its own
+check in that script (DEPLOYMENT-SCALE.md, "Schema step"). Redis needs no migration.
 
 ## Notification integration
 

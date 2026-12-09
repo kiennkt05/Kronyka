@@ -152,7 +152,23 @@ read order. Both instances of the scale overlay now run the scheduler.
 All 281 tests pass with PostgreSQL enabled; `bootJar` builds. Race suite: 72 runs, 0 failed.
 Raw output: [evidence/b03-settlement-run.txt](evidence/b03-settlement-run.txt).
 
-Not measured yet: backlog and lag under load and the two-instance scale smoke with both schedulers (B05).
+Not measured yet: backlog and lag under load (B05).
+
+### B04 rework on V1 (2026-12-09)
+
+The two-instance deployment was built on V0. On V1 it now applies `db/migrations` in a one-shot step
+before the instances start (both run with `KRONYKA_GENERATE_DDL=false`, so it has V1's pagination index),
+starts in the `benchmark` profile, and splits the V1 benchmark budget between the instances.
+
+| Check | Result |
+|---|---|
+| First start, empty database | 001 and 002 applied once; both instances healthy in parallel; index valid |
+| Restart and every instance recovery | migration step re-ran 9 times, applied nothing |
+| Failover, default profile: stop and kill of `app-2`, then of `app` | 4 runs, 0 errors while an instance was down, healthy again after 12.7–13.1 s, both serve traffic |
+| Benchmark profile: kill `app`, stop `app-2` | 2 runs, 0 errors, recovery 12.9 s; pool 5, heap 512 MiB, G1 on each instance |
+
+Single sequential client, not a load test. Raw output:
+[evidence/b04-v1-scale-smoke.txt](evidence/b04-v1-scale-smoke.txt).
 
 ## 4. Benchmarks (V1, V2-single, V2-dual)
 

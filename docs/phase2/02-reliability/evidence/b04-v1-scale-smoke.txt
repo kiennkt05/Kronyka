@@ -1,0 +1,108 @@
+Two-instance deployment on V1 + B02 + B03 (B04 rework)
+=======================================================
+Application code : branch phase2/02-reliability at f646590 (V1 merged, B02 locking, B03 settlement)
+Deployment files : compose.scale.yaml, deploy/scale/apply-migrations.sh, deploy/nginx/nginx.conf as committed with this file
+Image            : kronyka-app:local sha256:d530813e20b63e49300331af6463c3256dffa9957ec8cf43cb674b7ebe74032a (built from Containerfile)
+Gateway          : nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+Database         : postgres:18-alpine from compose.yaml, PostgreSQL 18.7; fresh volume
+Command          : docker compose -f compose.yaml -f compose.scale.yaml -p kronyka-scale up -d --build --wait
+                   JWT_SECRET and POSTGRES_PASSWORD set to random throwaway values (not recorded), KRONYKA_GATEWAY_PORT=18080,
+                   other settings at their defaults (per instance: 1 CPU, 768 MiB, heap -Xms128m -Xmx512m, pool 5)
+Host             : Windows 11, Docker Desktop 29.8.0 (Docker 29.8.0)
+Recorded         : 2026-12-09
+Not a benchmark  : single sequential client (curl), about 2 requests/s; no concurrent load.
+
+1. First start on an empty database
+-----------------------------------
+up --wait: exit 0 after 105 s (includes the image build). Order: postgres healthy -> migrate exited 0 ->
+app and app-2 started in parallel, both healthy -> nginx healthy.
+migrate log:
+  CREATE TABLE (x3), CREATE INDEX (x2)
+  001_baseline: applied
+  CREATE INDEX
+  002_auction_pagination: applied
+Schema after start: tables auction users vickreybid; idx_auction_created_id valid=true
+Instances (read from the containers):
+  app   KRONYKA_GENERATE_DDL=false pool=5 settlement=true profile=default
+  app-2 KRONYKA_GENERATE_DDL=false pool=5 settlement=true profile=default
+  both: "Started KronykaApplicationKt in ~6.3 seconds", no AOT cache warning, readiness {"status":"UP"} on 8080
+Memory after start (docker stats): app 202.6 MiB / 768 MiB, app-2 199.3 MiB / 768 MiB, nginx 36.5 MiB / 64 MiB
+
+2. Failover and recovery, default profile (deploy/scale-test/failover-check.sh)
+------------------------------------------------------------------------------
+These four runs used the heap settings above before -XX:+UseG1GC was pinned (the JVM chose the Serial collector).
+Run: stop of app-2
+== Kronyka two-instance check | gateway=http://localhost:18080 project=kronyka-scale service=app-2 mode=stop
+setup: user=scale1796818145959 auction=35c8abd9-5a96-43f2-bfb5-a9b7803c0d8a
+spread: requests=40 non200=0 upstreams: 172.18.0.4:8080=20 172.18.0.3:8080=20 
+outage: service=app-2 mode=stop requests=28 errors=0 last_error_after_ms=-1
+recovery: healthy_after_ms=13070 instances_serving_after=2
+== PASS
+exit=0
+
+Run: kill of app-2
+== Kronyka two-instance check | gateway=http://localhost:18080 project=kronyka-scale service=app-2 mode=kill
+setup: user=scale1796818199749 auction=1e7e6922-3d9a-4f83-b15a-4de5c0b13cc1
+spread: requests=40 non200=0 upstreams: 172.18.0.4:8080=20 172.18.0.3:8080=20 
+outage: service=app-2 mode=kill requests=24 errors=0 last_error_after_ms=-1
+recovery: healthy_after_ms=12729 instances_serving_after=2
+== PASS
+exit=0
+
+Run: stop of app
+== Kronyka two-instance check | gateway=http://localhost:18080 project=kronyka-scale service=app mode=stop
+setup: user=scale1796818251390 auction=785e4a58-63d9-47c6-a3b0-b9d2159debf8
+spread: requests=40 non200=0 upstreams: 172.18.0.4:8080=20 172.18.0.3:8080=20 
+outage: service=app mode=stop requests=28 errors=0 last_error_after_ms=-1
+recovery: healthy_after_ms=13080 instances_serving_after=2
+== PASS
+exit=0
+
+Run: kill of app
+== Kronyka two-instance check | gateway=http://localhost:18080 project=kronyka-scale service=app mode=kill
+setup: user=scale1796818301828 auction=a41d1e43-e11a-4d4f-ba2d-f351b0cff76e
+spread: requests=40 non200=0 upstreams: 172.18.0.4:8080=20 172.18.0.3:8080=20 
+outage: service=app mode=kill requests=22 errors=0 last_error_after_ms=-1
+recovery: healthy_after_ms=13051 instances_serving_after=2
+== PASS
+exit=0
+
+Each recovery (`docker compose start <instance>`) also re-ran the migrate service; every re-run printed
+"001_baseline: schema present, skipped" and "002_auction_pagination: index present, skipped".
+
+3. Second start on the same database
+------------------------------------
+migrate log: 001_baseline: schema present, skipped / 002_auction_pagination: index present, skipped
+(18 skip lines in the migrate log by the end of the session: 9 runs after the first, none applied anything).
+
+4. Benchmark profile (SPRING_PROFILES_ACTIVE=benchmark), G1 pinned
+------------------------------------------------------------------
+Before the B04 rework this mode could not start: the health check called 8080, the benchmark profile moves
+the actuator to 127.0.0.1:9091, and the profile disables schema creation.
+up --wait: exit 0 after 17 s; app and app-2 healthy.
+Health check: 8080 -> {"code":9999,"message":"No static resource actuator/health/readiness ..."}, 9091 -> {"status":"UP"}
+JVM: Picked up JAVA_TOOL_OPTIONS: -XX:+UseContainerSupport -XX:+ExitOnOutOfMemoryError -XX:+UseG1GC -Xms128m -Xmx512m
+Metrics on 127.0.0.1:9091 (bearer token required), both instances:
+  hikaricp.connections.max = 5.0   (the environment variable overrides BENCHMARK_DB_POOL_SIZE, default 10)
+  jvm.memory.max{area=heap} = 536870912 bytes (512 MiB), pools G1 Old Gen / G1 Survivor Space / G1 Eden Space
+  kronyka.settlement.backlog = 0.0
+Through the gateway: /actuator/health -> HTTP 500 (actuator is not on the public port in this profile; the
+application answers unknown paths with 500, an existing V0/V1 behaviour).
+
+Run: kill of app (benchmark profile)
+== Kronyka two-instance check | gateway=http://localhost:18080 project=kronyka-scale service=app mode=kill
+setup: user=scale1796818474400 auction=56d575f4-8535-4661-a196-4d800bd01358
+spread: requests=40 non200=0 upstreams: 172.18.0.4:8080=20 172.18.0.3:8080=20 
+outage: service=app mode=kill requests=23 errors=0 last_error_after_ms=-1
+recovery: healthy_after_ms=12860 instances_serving_after=2
+== PASS
+exit=0
+
+Run: stop of app-2 (benchmark profile)
+== Kronyka two-instance check | gateway=http://localhost:18080 project=kronyka-scale service=app-2 mode=stop
+setup: user=scale1796818522719 auction=6c7e93fb-a5dd-42e5-9504-7ee13a904162
+spread: requests=40 non200=0 upstreams: 172.18.0.4:8080=20 172.18.0.3:8080=20 
+outage: service=app-2 mode=stop requests=28 errors=0 last_error_after_ms=-1
+recovery: healthy_after_ms=12852 instances_serving_after=2
+== PASS
+exit=0
