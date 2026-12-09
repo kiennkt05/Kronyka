@@ -1,5 +1,6 @@
 package example.kronyka.domain.service
 
+import example.kronyka.domain.model.SettlementAttempt
 import example.kronyka.domain.model.Auction
 import example.kronyka.domain.model.DutchAuction
 import example.kronyka.domain.model.SettlementResult
@@ -45,5 +46,9 @@ interface AuctionUseCases {
 
     fun buyDutchAuction(auctionId: Uuid, buyerId: Uuid): DutchAuction
 
-    fun settleVickreyAuction(auctionId: Uuid): SettlementResult
+    /**
+     * Idempotent settlement for workers: settles a due auction, or reports a no-op when it is already
+     * settled, cancelled or not due yet (ADR-004). A change is announced only when this call settled it.
+     */
+    fun settleVickreyAuction(auctionId: Uuid): SettlementAttempt
 }

@@ -1,5 +1,6 @@
 package example.kronyka.domain.repository
 
+import example.kronyka.domain.model.SettlementBacklog
 import example.kronyka.domain.model.Auction
 import example.kronyka.domain.model.AuctionPage
 import example.kronyka.domain.model.AuctionType
@@ -46,6 +47,11 @@ class FakeAuctionRepository : AuctionRepository {
             .filter { it.status != AuctionStatus.SETTLED && it.status != AuctionStatus.CANCELLED && it.revealEndTime <= beforeTime }
             .sortedBy { it.revealEndTime }
             .take(limit)
+
+    override fun findSettlementBacklog(beforeTime: Instant): SettlementBacklog {
+        val due = findExpiredUnsettledVickreyAuctions(beforeTime, Int.MAX_VALUE)
+        return SettlementBacklog(due.size.toLong(), due.minOfOrNull { it.revealEndTime })
+    }
 
     fun clear() {
         auctions.clear()

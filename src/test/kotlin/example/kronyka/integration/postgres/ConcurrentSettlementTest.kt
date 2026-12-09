@@ -2,6 +2,7 @@ package example.kronyka.integration.postgres
 
 import example.kronyka.domain.model.AuctionException
 import example.kronyka.domain.model.AuctionStatus
+import example.kronyka.domain.model.SettlementAttempt
 import example.kronyka.integration.postgres.support.Pause
 import example.kronyka.integration.postgres.support.PostgresRaceTest
 import example.kronyka.integration.postgres.support.PostgresRaceTestBase
@@ -84,7 +85,9 @@ class ConcurrentSettlementTest : PostgresRaceTestBase() {
             final.status shouldBe AuctionStatus.SETTLED
             final.winnerId shouldBe expectedWinner
             final.finalPrice shouldBe 150_000L
-            withClue("at least one worker must report the settlement") { results.any { it.isSuccess } shouldBe true }
+            withClue("exactly one worker must report that it wrote the settlement") {
+                results.count { it.getOrNull() is SettlementAttempt.Settled } shouldBe 1
+            }
             results.mapNotNull { it.exceptionOrNull() }.forEach { failure ->
                 withClue("a losing worker may only fail with a domain error, got ${failure::class.simpleName}: ${failure.message}") {
                     (failure is AuctionException) shouldBe true

@@ -1,5 +1,6 @@
 package example.kronyka.domain.repository
 
+import example.kronyka.domain.model.SettlementBacklog
 import example.kronyka.domain.model.Auction
 import example.kronyka.domain.model.AuctionPage
 import example.kronyka.domain.model.AuctionStatus
@@ -27,6 +28,9 @@ interface AuctionRepository {
     fun findAll(type: AuctionType?, status: AuctionStatus?, offset: Long, limit: Int): AuctionPage
     fun save(auction: Auction)
     fun findExpiredUnsettledVickreyAuctions(beforeTime: Instant, limit: Int = 50): List<VickreyAuction>
+
+    /** Count and oldest reveal deadline of the auctions [findExpiredUnsettledVickreyAuctions] selects, without a limit. */
+    fun findSettlementBacklog(beforeTime: Instant): SettlementBacklog
     fun tryCompleteDutchPurchase(
         auctionId: Uuid,
         buyerId: Uuid,

@@ -1,6 +1,7 @@
 package example.kronyka.integration.postgres
 
 import example.kronyka.domain.model.AuctionStatus
+import example.kronyka.domain.model.SettlementAttempt
 import example.kronyka.integration.postgres.support.Pause
 import example.kronyka.integration.postgres.support.PostgresRaceTest
 import example.kronyka.integration.postgres.support.PostgresRaceTestBase
@@ -98,8 +99,15 @@ class VickreyCancelSettlementRaceTest : PostgresRaceTestBase() {
             if (cancel.isSuccess) {
                 withClue("a successful cancel must be the persisted outcome") { final.status shouldBe AuctionStatus.CANCELLED }
             }
-            if (settle.isSuccess) {
-                withClue("a successful settlement must be the persisted outcome") { final.status shouldBe AuctionStatus.SETTLED }
+            if (settle.getOrNull() is SettlementAttempt.Settled) {
+                withClue("a settlement that reports writing the result must be the persisted outcome") {
+                    final.status shouldBe AuctionStatus.SETTLED
+                }
+            }
+            if (final.status == AuctionStatus.CANCELLED && settle.isSuccess) {
+                withClue("a settlement that finds the auction cancelled must report a no-op") {
+                    settle.getOrNull() shouldBe SettlementAttempt.AlreadyCancelled(auctionId)
+                }
             }
         }
     }

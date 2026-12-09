@@ -6,6 +6,7 @@ import example.kronyka.domain.service.AuctionUseCases
 import example.kronyka.domain.service.DutchAuctionService
 import example.kronyka.domain.service.VickreyAuctionService
 import example.kronyka.infrastructure.event.LoggingAuctionChangePublisher
+import example.kronyka.infrastructure.time.DatabaseTimeSource
 import example.kronyka.infrastructure.transaction.AfterCommitPublisher
 import example.kronyka.infrastructure.transaction.TransactionalAuctionUseCases
 import org.springframework.context.annotation.Bean
@@ -25,6 +26,11 @@ class AuctionUseCaseConfig {
      */
     @Bean
     fun auctionChangePublisher(): AuctionChangePublisher = LoggingAuctionChangePublisher()
+
+    /** Database time for code without an open transaction (the settlement scheduler's due-auction query). */
+    @Bean
+    fun databaseTimeSource(transactionManager: PlatformTransactionManager): DatabaseTimeSource =
+        DatabaseTimeSource(TransactionTemplate(transactionManager).apply { isReadOnly = true })
 
     @Bean
     fun auctionUseCases(

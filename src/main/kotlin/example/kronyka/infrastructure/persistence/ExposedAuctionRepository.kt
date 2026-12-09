@@ -1,5 +1,9 @@
 package example.kronyka.infrastructure.persistence
 
+import example.kronyka.domain.model.SettlementBacklog
+import org.jetbrains.exposed.v1.core.Op
+import org.jetbrains.exposed.v1.core.count
+import org.jetbrains.exposed.v1.core.min
 import example.kronyka.domain.model.Auction
 import example.kronyka.domain.model.AuctionPage
 import example.kronyka.domain.model.AuctionStatus
@@ -14,6 +18,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.core.notInList
 import org.jetbrains.exposed.v1.core.or
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.upsert
@@ -221,12 +226,21 @@ class ExposedAuctionRepository : AuctionRepository {
 
     @Transactional(readOnly = true)
     override fun findExpiredUnsettledVickreyAuctions(beforeTime: Instant, limit: Int): List<VickreyAuction> =
-        AuctionTable.selectAll().where {
-            (AuctionTable.type eq AuctionType.VICKREY) and
-            (AuctionTable.status notInList listOf(AuctionStatus.SETTLED, AuctionStatus.CANCELLED)) and
-            (AuctionTable.revealEndTime lessEq beforeTime)
-        }
+        AuctionTable.selectAll().where { dueForSettlement(beforeTime) }
             .orderBy(AuctionTable.revealEndTime, SortOrder.ASC)
             .limit(limit)
             .map { it.toDomain() as VickreyAuction }
+
+    @Transactional(readOnly = true)
+    override fun findSettlementBacklog(beforeTime: Instant): SettlementBacklog {
+        val count = AuctionTable.id.count()
+        val oldest = AuctionTable.revealEndTime.min()
+        val row = AuctionTable.select(count, oldest).where { dueForSettlement(beforeTime) }.single()
+        return SettlementBacklog(count = row[count], oldestDeadline = row[oldest])
+    }
+
+    private fun dueForSettlement(beforeTime: Instant): Op<Boolean> =
+        (AuctionTable.type eq AuctionType.VICKREY) and
+            (AuctionTable.status notInList listOf(AuctionStatus.SETTLED, AuctionStatus.CANCELLED)) and
+            (AuctionTable.revealEndTime lessEq beforeTime)
 }

@@ -5,7 +5,7 @@ import example.kronyka.domain.event.AuctionChangeType
 import example.kronyka.domain.model.Auction
 import example.kronyka.domain.model.AuctionType
 import example.kronyka.domain.model.DutchAuction
-import example.kronyka.domain.model.SettlementResult
+import example.kronyka.domain.model.SettlementAttempt
 import example.kronyka.domain.model.VickreyAuction
 import example.kronyka.domain.model.VickreyBid
 import example.kronyka.domain.service.AuctionService
@@ -89,16 +89,21 @@ class TransactionalAuctionUseCases(
         change = { AuctionChange(it.id, AuctionType.DUTCH, AuctionChangeType.DUTCH_PURCHASED, it.version) },
     )
 
-    override fun settleVickreyAuction(auctionId: Uuid): SettlementResult = write(
-        operation = { vickreyAuctionService.settleAuction(auctionId) },
-        change = { AuctionChange(it.auctionId, AuctionType.VICKREY, AuctionChangeType.VICKREY_SETTLED, auctionVersion = null) },
+    override fun settleVickreyAuction(auctionId: Uuid): SettlementAttempt = write(
+        operation = { vickreyAuctionService.settleIfDue(auctionId) },
+        // A no-op changed nothing, so there is nothing to announce.
+        change = { attempt ->
+            (attempt as? SettlementAttempt.Settled)?.let {
+                AuctionChange(it.auctionId, AuctionType.VICKREY, AuctionChangeType.VICKREY_SETTLED, auctionVersion = null)
+            }
+        },
     )
 
-    private fun <T : Any> write(operation: () -> T, change: (T) -> AuctionChange): T =
+    private fun <T : Any> write(operation: () -> T, change: (T) -> AuctionChange?): T =
         checkNotNull(
             transactions.execute {
                 val result = operation()
-                changes.publishAfterCommit(change(result))
+                change(result)?.let(changes::publishAfterCommit)
                 result
             }
         ) { "Transaction callback returned no result" }

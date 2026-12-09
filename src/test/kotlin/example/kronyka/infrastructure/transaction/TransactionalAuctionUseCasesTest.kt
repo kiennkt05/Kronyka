@@ -1,5 +1,7 @@
 package example.kronyka.infrastructure.transaction
 
+import io.kotest.matchers.types.shouldBeInstanceOf
+import example.kronyka.domain.model.SettlementAttempt
 import org.springframework.transaction.IllegalTransactionStateException
 import example.kronyka.domain.event.AuctionChange
 import example.kronyka.domain.event.AuctionChangePublisher
@@ -139,7 +141,9 @@ class TransactionalAuctionUseCasesTest {
         storedBid(revealing.id, bidder, amount = 150_000, salt = "salt")
         useCases.revealBid(revealing.id, bidder, 150_000, "salt")
         val expired = storedVickrey(seller, commitEnd = now - 2.hours, revealEnd = now - 1.hours)
-        useCases.settleVickreyAuction(expired.id)
+        useCases.settleVickreyAuction(expired.id).shouldBeInstanceOf<SettlementAttempt.Settled>()
+        // A duplicate settlement is a no-op: it changes nothing, so it announces nothing (B06 contract).
+        useCases.settleVickreyAuction(expired.id).shouldBeInstanceOf<SettlementAttempt.AlreadySettled>()
 
         publisher.changes.map { it.auctionId to it.type } shouldBe listOf(
             sold.id to AuctionChangeType.CREATED,

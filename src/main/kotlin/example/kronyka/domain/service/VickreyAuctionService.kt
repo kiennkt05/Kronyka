@@ -30,6 +30,8 @@ fun calculateSettlement(
         .sortedWith(
             compareByDescending<VickreyBid> { it.actualBid }
                 .thenBy { it.createdAt }
+                // Equal bids committed at the same instant: the bid id (UUIDv7) still gives one fixed order.
+                .thenBy { it.id.toString() }
         )
 
     if (qualifyingBids.isEmpty())
@@ -174,12 +176,39 @@ class VickreyAuctionService(
         return newBid
     }
 
+    /**
+     * Settles the auction or reports why it does not need to (ADR-004). Unlike [settleAuction], a
+     * duplicate or late attempt is a [SettlementAttempt] no-op, not an exception, so workers can repeat
+     * it safely. Must run inside one transaction.
+     */
+    fun settleIfDue(auctionId: Uuid): SettlementAttempt {
+        // Exclusive lock: no commit, reveal, cancel or other settlement of this auction runs meanwhile.
+        val auction = asVickrey(auctionRepository.findByIdForUpdate(auctionId))
+        return when (auction.status) {
+            AuctionStatus.SETTLED -> SettlementAttempt.AlreadySettled(
+                SettlementResult(auction.winnerId, auction.id, auction.finalPrice, auction.secondBidderId)
+            )
+            AuctionStatus.CANCELLED -> SettlementAttempt.AlreadyCancelled(auction.id)
+            else -> {
+                val currentTime = deadlineClock.now()
+                if (currentTime < auction.revealEndTime) {
+                    SettlementAttempt.NotDue(auction.id, auction.revealEndTime)
+                } else {
+                    SettlementAttempt.Settled(writeSettlement(auction), lag = currentTime - auction.revealEndTime)
+                }
+            }
+        }
+    }
+
     fun settleAuction(auctionId: Uuid): SettlementResult {
         // Exclusive lock: no commit, reveal, cancel or other settlement of this auction runs meanwhile.
         val auction = asVickrey(auctionRepository.findByIdForUpdate(auctionId))
         val currentTime = deadlineClock.now()
         auction.ensureSettlePhase(currentTime)
+        return writeSettlement(auction)
+    }
 
+    private fun writeSettlement(auction: VickreyAuction): SettlementResult {
         val bids = bidRepository.findAllRevealedBidsByAuctionId(auction.id)
         val results = calculateSettlement(
             reservePrice = auction.reservePrice,

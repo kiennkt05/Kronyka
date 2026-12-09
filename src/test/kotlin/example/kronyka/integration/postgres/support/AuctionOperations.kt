@@ -5,7 +5,8 @@ import example.kronyka.domain.model.AuctionPage
 import example.kronyka.domain.model.AuctionStatus
 import example.kronyka.domain.model.AuctionType
 import example.kronyka.domain.model.DutchAuction
-import example.kronyka.domain.model.SettlementResult
+import example.kronyka.domain.model.SettlementAttempt
+import example.kronyka.domain.model.SettlementBacklog
 import example.kronyka.domain.model.VickreyAuction
 import example.kronyka.domain.model.VickreyBid
 import example.kronyka.domain.repository.AuctionRepository
@@ -78,6 +79,8 @@ class HookedAuctionRepository(private val delegate: AuctionRepository) : Auction
     override fun findExpiredUnsettledVickreyAuctions(beforeTime: Instant, limit: Int): List<VickreyAuction> =
         delegate.findExpiredUnsettledVickreyAuctions(beforeTime, limit)
 
+    override fun findSettlementBacklog(beforeTime: Instant): SettlementBacklog = delegate.findSettlementBacklog(beforeTime)
+
     override fun tryCompleteDutchPurchase(
         auctionId: Uuid,
         buyerId: Uuid,
@@ -146,6 +149,6 @@ class AuctionOperations(private val useCases: AuctionUseCases) {
     fun buyDutch(auctionId: Uuid, buyerId: Uuid): DutchAuction =
         RepositoryHooks.boundTo(hooks) { useCases.buyDutchAuction(auctionId, buyerId) }
 
-    fun settleAsScheduler(auctionId: Uuid): SettlementResult =
+    fun settleAsScheduler(auctionId: Uuid): SettlementAttempt =
         RepositoryHooks.boundTo(hooks) { useCases.settleVickreyAuction(auctionId) }
 }
