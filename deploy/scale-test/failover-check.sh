@@ -12,7 +12,7 @@
 # Settings (environment):
 #   KRONYKA_GATEWAY_URL       gateway base URL            (default http://localhost:${KRONYKA_GATEWAY_PORT:-8080})
 #   KRONYKA_SCALE_PROJECT     Compose project name         (default kronyka-scale)
-#   KRONYKA_FAILOVER_SERVICE  instance to take down        (default app-2; app also stops settlement, see compose.scale.yaml)
+#   KRONYKA_FAILOVER_SERVICE  instance to take down: app or app-2 (default app-2; both run the settlement scheduler)
 #   KRONYKA_FAILOVER_MODE     stop (SIGTERM) or kill (SIGKILL)   (default stop)
 #   KRONYKA_OUTAGE_SECONDS    how long to probe while it is down (default 15)
 #   KRONYKA_SPREAD_REQUESTS   requests in the load-spread phase  (default 40)
