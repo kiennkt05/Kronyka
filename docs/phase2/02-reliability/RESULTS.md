@@ -86,7 +86,51 @@ before-fix baseline for V2.
 
 ## 3. After-fix results
 
-Pending (B02/B03).
+### Race suite reworked after the independent review (2026-12-09)
+
+An independent review of the race suite (before any fix) found that it would pass some wrong fixes and
+fail some correct ones. Changes, one commit each (`dd522d9` to `9485849`):
+
+| Review finding | Change |
+|---|---|
+| A fix that only re-checks before writing (no lock) passed | Pause points after an uncommitted write (`UncommittedWriteRaceTest`); free-running commit vs cancel, 200 iterations |
+| "Exactly one worker succeeds" failed a correct idempotent settlement | Outcomes judged from the database: a trigger records every committed terminal write; "settled once" = one write |
+| Harness built services by hand; real wiring untested | Races call the application's beans (since B02: the `AuctionUseCases` bean); `AuctionWriteWiringTest` checks controller and scheduler delegation |
+| Agreed rules untested | Deadline after a lock wait; different bidders do not block; first lock wins (cancel vs settlement) |
+| Database safety check too late and bypassable | URL guard before Spring starts; datasource pinned against `SPRING_DATASOURCE_*` |
+| JVM clock vs database clock | Deadlines set and awaited with the database clock; skew checked (< 200 ms) |
+| Evidence script mixed errors with violations | FAILED vs ERROR, git revision, warnings for skips |
+
+Before-fix run of the reworked suite on unfixed V1: 69 runs, 41 failed (every Vickrey scenario, every run;
+free-running commit vs cancel: 200 of 200 iterations both succeeded), 0 errors; Dutch 19/19 and
+"different bidders do not block" 3/3 pass. Raw output: [evidence/v1-reworked-suite-run.txt](evidence/v1-reworked-suite-run.txt).
+
+### After B02 (2026-12-09, commit `1624a50`)
+
+Fix: commit and reveal hold the auction with `FOR SHARE` and then the bid row with `FOR UPDATE`; cancel and
+settlement hold the auction with `FOR UPDATE`; deadlines are read from the database clock after the locks;
+every write runs in one transaction behind `AuctionUseCases` (ADR-003).
+
+| Test class | Runs | V1 (reworked suite) | After B02 |
+|---|---|---|---|
+| VickreyCommitCancelRaceTest | 6 | 6 failed | pass |
+| UncommittedWriteRaceTest | 12 | 12 failed | pass |
+| AgreedConcurrencyRulesTest | 7 | 4 failed (deadline after lock wait 3/3, free-running 200/200 violations) | pass (free-running: 0 violations) |
+| VickreyConcurrentCommitTest | 4 | 3 failed | pass |
+| VickreyRecommitRevealRaceTest | 3 | 3 failed | pass |
+| VickreyRevealSettlementRaceTest | 3 | 3 failed | pass |
+| VickreyCancelSettlementRaceTest | 6 | 6 failed | pass (the operation holding the lock first wins) |
+| ConcurrentSettlementTest | 6 | 6 failed | pass (one committed write; losers fail with "already settled") |
+| DutchMultiInstanceRaceTest | 19 | pass | pass (statuses unchanged: buyer 409, seller 400) |
+| PostgresEnvironmentTest, DatabaseClockPostgresTest | 2 | pass | pass |
+
+All 272 tests pass with PostgreSQL enabled; `bootJar` builds. A test whose competing operation waits on a
+lock takes about 3 s per run (the harness holds the first operation that long before releasing it).
+Raw output: [evidence/b02-after-locking-run.txt](evidence/b02-after-locking-run.txt).
+
+Known limits: settlement of an already settled auction still fails with a domain error instead of a
+safe no-op, and the scheduler still selects due auctions with the JVM clock (both B03). Dutch prices are
+still computed with the JVM clock; the Dutch purchase relies on its version check, not on a lock.
 
 ## 4. Benchmarks (V1, V2-single, V2-dual)
 

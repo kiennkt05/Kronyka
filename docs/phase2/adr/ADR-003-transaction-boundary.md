@@ -1,7 +1,7 @@
 # ADR-003: Shared transaction boundary and per-auction locking for auction writes
 
 **Date**: 2026-12-08
-**Status**: proposed (boundary drafted and tested; locking to be implemented and verified on accepted V1)
+**Status**: accepted, implemented in `1624a50` (B02) and verified by the PostgreSQL race suite (69 of 69 runs pass)
 **Deciders**: Member 2 (V2 reliability); to be reviewed by the team
 
 ## Context
@@ -37,6 +37,13 @@ must stay free of Spring, Exposed and JDBC, and the 12-endpoint API contract mus
 5. **Bid identity:** after the bid upsert, the stored row is read back in the same transaction and
    returned, so a concurrent first commit reports the persisted id and creation time.
 6. **Dutch auctions keep their optimistic version check unchanged**; the race suite shows it holds.
+
+Implementation notes (B02): the locking repository reads require an existing transaction
+(`Propagation.MANDATORY`), so a lock can never be released early by autocommit; a service called outside
+the boundary fails instead of running unprotected. On H2 (default test suite) the shared lock falls back to
+`FOR UPDATE`. Cancel also takes the exclusive lock for Dutch auctions, in addition to the version check.
+Point 4's no-op for a losing settlement lands with B03; until then the losing worker fails with
+"already settled" or "cancelled", which the scheduler logs.
 
 ## Alternatives Considered
 
