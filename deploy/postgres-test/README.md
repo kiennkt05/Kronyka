@@ -43,7 +43,7 @@ contention test, default `100`; set `1000` for the large B05 case).
 
 ## Safety
 
-The suite deletes every row of `users`, `auction` and `vickrey_bid` before each test. It refuses to
+The suite deletes every row of `users`, `auction` and `vickreybid` before each test. It refuses to
 run unless the connected database name ends with `_test`. Never point it at a shared or real database.
 
 ## How the races are produced

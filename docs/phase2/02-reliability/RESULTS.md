@@ -1,7 +1,7 @@
 # Phase 2 / Stage 2 (V2 reliability) — results
 
-> Status: **draft**. This file currently holds the before-fix evidence collected on V0. It will be
-> extended with the V1 rerun, the after-fix results and the V1/V2 benchmark results.
+> Status: **draft**. This file holds the before-fix evidence collected on V0 and its rerun on V1.
+> It will be extended with the after-fix results and the V1/V2 benchmark results.
 
 ## 1. Before-fix race evidence on V0
 
@@ -44,10 +44,43 @@ A failed run below is a reproduced violation, not a harness error.
 - Vickrey writes never change `auction.version`; it stays 0 after settlement and cancellation.
 - All Vickrey races above are reproduced deterministically (pause points), every run.
 
-## 2. V1 rerun
+## 2. V1 rerun (before fixes)
 
-Pending: rerun the same suite on a clean `phase2-v1` before applying fixes, record the V1 SHA and
-compare with section 1. A race that no longer reproduces on V1 is recorded as such.
+### V1 intake check (2026-12-08)
+
+| Check | Result |
+|---|---|
+| V1 commit | `64f0d0a` on `main` (merge of PR #1, `phase2/01-foundation`). Tag `phase2-v1` not created yet |
+| Regression | `./gradlew test bootJar`: 190 tests, 185 passed, 5 skipped, 0 failed (matches Member 1's RESULTS.md) |
+| CI | GitHub Actions `CI` green on `64f0d0a` |
+| Compose start | healthy; `/v3/api-docs` lists the same 12 API operations |
+| Migrations | `001_baseline.sql` + `002_auction_pagination.sql` on an empty database give the schema that Exposed generates plus `idx_auction_created_id` only; the rollback script restores the Exposed schema exactly |
+| Measured commits | the SHAs quoted in Member 1's results (`502da0b`, `ab2d64b`) were rewritten to change the author e-mail; their file trees are identical to `dc508ba` and `94c9be3`, and no application file changed after them |
+| Merge into this branch | `4718804` (no conflicts; 217 tests, 197 passed, 20 skipped, 0 failed) |
+| Not reproduced | the k6/Kaggle benchmark runs (not rerun here) |
+
+### Race suite on clean V1 (2026-12-09)
+
+| Item | Value |
+|---|---|
+| Application code | `64f0d0a` (V1), unmodified: a detached checkout of `main` with only the race tests, their profile and `deploy/postgres-test/` added |
+| Test code | `src/test/kotlin/example/kronyka/integration/postgres/` from this branch at `4718804`, without `DatabaseClockPostgresTest` (it tests draft code that V1 does not contain) |
+| Database and runtime | same as section 1 |
+| Raw output | [`evidence/v1-postgres-race-run.txt`](evidence/v1-postgres-race-run.txt) |
+
+Result: **every race of section 1 reproduces on V1 in the same way.**
+
+- Scenarios 1–9 fail in every run (41 of 41 runs), with the same assertion messages and the same
+  recorded final states as on V0, after normalizing generated IDs and timestamps.
+- Scenarios 10–11 (Dutch) pass in every run (19 of 19).
+- The only difference is the free-running Dutch buy/cancel race, where either operation may win by
+  design: cancel won 6 times and buy 4 times on V1 (7 and 3 on V0). Each run still has exactly one
+  legal outcome.
+
+This matches the scope of V1: Member 1 changed authentication error mapping, configuration profiles,
+the benchmark tooling, CI and an additive pagination index, and did not change any auction write path,
+repository or the settlement scheduler. No race was fixed or introduced by V1, so section 1 is the
+before-fix baseline for V2.
 
 ## 3. After-fix results
 

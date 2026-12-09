@@ -13,7 +13,7 @@ committed-change notification for cache invalidation. Plan: `B01`–`B06`.
 
 | Task | Done before V1 | Remaining (needs V1 or team input) |
 |---|---|---|
-| B01 PostgreSQL tests | Disposable PostgreSQL 18.7 suite, 9 Vickrey + Dutch race scenarios, before-fix evidence on V0 | Rerun on clean V1, record V1 SHA |
+| B01 PostgreSQL tests | Disposable PostgreSQL 18.7 suite, 9 Vickrey + Dutch race scenarios, before-fix evidence on V0; V1 intake check, merge of V1 (`64f0d0a`) and rerun on clean V1: all races reproduce unchanged | Run the PostgreSQL suite in CI once it passes after the B02/B03 fixes (CI patch to Member 1, who owns CI); re-merge if `phase2-v1` is tagged on a different commit |
 | B02 Transaction boundary | `AuctionUseCases` port, transactional adapter, database clock, tests (not wired) | Row locks, re-checks, bid read-back, controller/scheduler wiring on V1 |
 | B03 Settlement | Design (ADR-004); dedicated-worker deployment | Safe terminal transition, no-op duplicates, metrics |
 | B04 Two instances | `compose.scale.yaml`, Nginx, local smoke and failover check | Resource calibration, migration step |
