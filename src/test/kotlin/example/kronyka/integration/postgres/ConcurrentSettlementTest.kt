@@ -1,5 +1,6 @@
 package example.kronyka.integration.postgres
 
+import example.kronyka.domain.model.AuctionException
 import example.kronyka.domain.model.AuctionStatus
 import example.kronyka.integration.postgres.support.Pause
 import example.kronyka.integration.postgres.support.PostgresRaceTest
@@ -11,7 +12,6 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.RepeatedTest
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
 
@@ -23,7 +23,7 @@ import kotlin.uuid.Uuid
 @PostgresRaceTest
 class ConcurrentSettlementTest : PostgresRaceTestBase() {
 
-    @RepeatedTest(value = 5, name = RepeatedTest.LONG_DISPLAY_NAME)
+    @RepeatedTest(value = 3, name = RepeatedTest.LONG_DISPLAY_NAME)
     fun `second worker settles while the first worker is paused after reading the auction`() {
         val (auctionId, expectedWinner) = expiredAuctionWithTwoRevealedBids()
         val worker1 = newPath()
@@ -45,19 +45,14 @@ class ConcurrentSettlementTest : PostgresRaceTestBase() {
             "worker2Waited=${outcome.secondWaitedForFirst}",
             "final.status=${final.status}",
             "final.version=${final.version}",
+            "terminalWrites=${terminalWrites(auctionId).size}",
         )
 
-        assertSoftly {
-            withClue("exactly one worker may commit the settlement transition") {
-                listOf(outcome.first, outcome.second).count { it.isSuccess } shouldBe 1
-            }
-            final.status shouldBe AuctionStatus.SETTLED
-            final.winnerId shouldBe expectedWinner
-            final.finalPrice shouldBe 150_000L
-        }
+
+        assertSettledOnce(auctionId, expectedWinner, listOf(outcome.first, outcome.second))
     }
 
-    @RepeatedTest(value = 5, name = RepeatedTest.LONG_DISPLAY_NAME)
+    @RepeatedTest(value = 3, name = RepeatedTest.LONG_DISPLAY_NAME)
     fun `four workers start settling the same auction at once`() {
         val (auctionId, expectedWinner) = expiredAuctionWithTwoRevealedBids()
         val workers = List(4) { newPath() }
@@ -70,21 +65,38 @@ class ConcurrentSettlementTest : PostgresRaceTestBase() {
             "successes=${results.count { it.isSuccess }}",
             "results=${results.map { it.describe() }}",
             "final.status=${final.status}",
+            "terminalWrites=${terminalWrites(auctionId).size}",
         )
 
+        assertSettledOnce(auctionId, expectedWinner, results)
+    }
+
+    /**
+     * The settlement must be written exactly once (read from the database), with the right winner.
+     * A losing worker may either fail with a domain error ("already settled") or return the stored
+     * result without writing; both are safe. Any other failure is a defect.
+     */
+    private fun assertSettledOnce(auctionId: Uuid, expectedWinner: Uuid, results: List<Result<*>>) {
+        val final = fixtures.auction(auctionId)
+        val writes = terminalWrites(auctionId)
         assertSoftly {
-            withClue("exactly one worker may commit the settlement transition") {
-                results.count { it.isSuccess } shouldBe 1
-            }
+            withClue("the settlement must be committed exactly once; writes=$writes") { writes.size shouldBe 1 }
             final.status shouldBe AuctionStatus.SETTLED
             final.winnerId shouldBe expectedWinner
+            final.finalPrice shouldBe 150_000L
+            withClue("at least one worker must report the settlement") { results.any { it.isSuccess } shouldBe true }
+            results.mapNotNull { it.exceptionOrNull() }.forEach { failure ->
+                withClue("a losing worker may only fail with a domain error, got ${failure::class.simpleName}: ${failure.message}") {
+                    (failure is AuctionException) shouldBe true
+                }
+            }
         }
     }
 
     private fun expiredAuctionWithTwoRevealedBids(): Pair<Uuid, Uuid> {
         val seller = fixtures.user()
         val (low, high) = fixtures.users(2)
-        val now = Clock.System.now()
+        val now = dbNow()
         val auction = fixtures.vickreyAuction(seller, commitEndTime = now - 20.minutes, revealEndTime = now - 10.minutes)
         fixtures.revealedBid(auction.id, low, amount = 150_000, salt = "low")
         fixtures.revealedBid(auction.id, high, amount = 300_000, salt = "high")

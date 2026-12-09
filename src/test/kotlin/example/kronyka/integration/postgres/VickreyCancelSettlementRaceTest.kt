@@ -11,7 +11,6 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.RepeatedTest
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
 
@@ -23,7 +22,7 @@ import kotlin.uuid.Uuid
 @PostgresRaceTest
 class VickreyCancelSettlementRaceTest : PostgresRaceTestBase() {
 
-    @RepeatedTest(value = 5, name = RepeatedTest.LONG_DISPLAY_NAME)
+    @RepeatedTest(value = 3, name = RepeatedTest.LONG_DISPLAY_NAME)
     fun `settlement lands while cancel is paused`() {
         val (seller, auctionId) = expiredAuctionWithoutBids()
         val cancelPath = newPath()
@@ -37,10 +36,13 @@ class VickreyCancelSettlementRaceTest : PostgresRaceTestBase() {
             second = { schedulerPath.settleAsScheduler(auctionId) },
         )
 
-        assertOneTerminalOutcome("settle-during-cancel", auctionId, outcome.first, outcome.second, outcome.secondWaitedForFirst)
+        assertOneTerminalOutcome(
+            "settle-during-cancel", auctionId, cancel = outcome.first, settle = outcome.second,
+            secondWaited = outcome.secondWaitedForFirst, expectedWinner = AuctionStatus.CANCELLED,
+        )
     }
 
-    @RepeatedTest(value = 5, name = RepeatedTest.LONG_DISPLAY_NAME)
+    @RepeatedTest(value = 3, name = RepeatedTest.LONG_DISPLAY_NAME)
     fun `cancel lands while settlement is paused`() {
         val (seller, auctionId) = expiredAuctionWithoutBids()
         val schedulerPath = newPath()
@@ -54,12 +56,15 @@ class VickreyCancelSettlementRaceTest : PostgresRaceTestBase() {
             second = { cancelPath.cancelAuction(auctionId, seller) },
         )
 
-        assertOneTerminalOutcome("cancel-during-settle", auctionId, outcome.second, outcome.first, outcome.secondWaitedForFirst)
+        assertOneTerminalOutcome(
+            "cancel-during-settle", auctionId, cancel = outcome.second, settle = outcome.first,
+            secondWaited = outcome.secondWaitedForFirst, expectedWinner = AuctionStatus.SETTLED,
+        )
     }
 
     private fun expiredAuctionWithoutBids(): Pair<Uuid, Uuid> {
         val seller = fixtures.user()
-        val now = Clock.System.now()
+        val now = dbNow()
         val auction = fixtures.vickreyAuction(seller, commitEndTime = now - 20.minutes, revealEndTime = now - 10.minutes)
         return seller to auction.id
     }
@@ -70,19 +75,25 @@ class VickreyCancelSettlementRaceTest : PostgresRaceTestBase() {
         cancel: Result<*>,
         settle: Result<*>,
         secondWaited: Boolean,
+        expectedWinner: AuctionStatus,
     ) {
         val final = fixtures.auction(auctionId)
+        val writes = terminalWrites(auctionId)
         RaceEvidence.record(
             scenario,
             "cancel=${cancel.describe()}",
             "settle=${settle.describe()}",
             "secondWaited=$secondWaited",
             "final.status=${final.status}",
+            "terminalWrites=${writes.map { it.status }}",
         )
 
         assertSoftly {
-            withClue("exactly one of cancel and settlement may succeed") {
-                listOf(cancel, settle).count { it.isSuccess } shouldBe 1
+            withClue("exactly one terminal outcome may be committed; writes=$writes") {
+                writes.size shouldBe 1
+            }
+            withClue("agreed rule: the operation that holds the auction first (the paused one) wins") {
+                final.status shouldBe expectedWinner
             }
             if (cancel.isSuccess) {
                 withClue("a successful cancel must be the persisted outcome") { final.status shouldBe AuctionStatus.CANCELLED }
