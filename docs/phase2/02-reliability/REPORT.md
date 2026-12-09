@@ -22,7 +22,7 @@ committed-change notification for cache invalidation. Plan: `B01`–`B06`.
 
 ## 3. Findings at V0
 
-All Vickrey invariants targeted by the race suite are violated on PostgreSQL, deterministically; the Dutch
+All Vickrey invariants targeted by the race suite are violated on PostgreSQL in every run (forced schedules); the Dutch
 optimistic lock holds (100 concurrent buyers: exactly one purchase, 99 expected 409 conflicts). Details,
 schedules and raw output: [RESULTS.md](RESULTS.md).
 

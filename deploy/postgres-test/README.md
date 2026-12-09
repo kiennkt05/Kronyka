@@ -39,29 +39,50 @@ docker compose -f deploy/postgres-test/compose.yaml down
 
 Optional variables: `KRONYKA_PG_TEST_PORT` (host port, default `55432`), `KRONYKA_PG_TEST_USER` /
 `KRONYKA_PG_TEST_PASSWORD` (default `kronyka_test`), `KRONYKA_PG_TEST_BUYERS` (buyers in the Dutch
-contention test, default `100`; set `1000` for the large B05 case).
+contention test, default `100`; set `1000` for the large B05 case), `KRONYKA_PG_RACE_ITERATIONS`
+(iterations of the free-running commit-vs-cancel race, default `200`).
 
 ## Safety
 
-The suite deletes every row of `users`, `auction` and `vickreybid` before each test. It refuses to
-run unless the connected database name ends with `_test`. Never point it at a shared or real database.
+The suite creates tables and deletes every row of `users`, `auction` and `vickreybid` before each test.
+Never point it at a shared or real database. Two checks protect against mistakes:
+
+- Before Spring starts (so before any table is created), `PostgresTestDatabaseGuard` refuses a
+  `KRONYKA_PG_TEST_URL` whose database name does not end with `_test`, or whose host is not a loopback
+  address (set `KRONYKA_PG_TEST_ALLOW_REMOTE=true` only for a disposable remote test database).
+- The datasource is set from `KRONYKA_PG_TEST_*` as inlined test properties, which take precedence over
+  `SPRING_DATASOURCE_*` environment variables; the connected database name is checked again before wiping.
+
+The suite also installs a trigger and a `race_terminal_write` table in the test database (see below).
 
 ## How the races are produced
 
-Each racing operation runs on its own thread, connection and transaction, wired like V0 production
-code (`AuctionOperations`): HTTP writes run in one Spring transaction, like the `@Transactional`
-controller methods, and settlement runs without an outer transaction, like `VickreySettlementScheduler`.
+Each racing operation runs on its own thread, connection and transaction and calls the application's
+own Spring beans (`AuctionOperations`). The repositories are wrapped by `@Primary` test decorators that
+fire pause hooks bound to the calling thread only. Until the shared transactional boundary is wired
+(B02), HTTP writes run in one Spring transaction, like the `@Transactional` controller methods, and
+settlement runs without an outer transaction, like `VickreySettlementScheduler`.
 
-A test pauses one operation at a chosen point (right after a repository read) through a hooked
-repository, runs the competing operation, and then lets the first one continue. This produces the
-same interleaving on every run instead of relying on sleeps or luck. If a fixed implementation makes
-the competing operation wait on a lock, the pause ends after 5 seconds, so the test cannot deadlock.
-Two scenarios (recommit vs reveal, reveal vs settlement) also wait for a real deadline 1.5 s after setup.
+A test pauses one operation at a chosen point, runs the competing operation, and then lets the first
+one continue. Pause points are right after a repository read (the row is locked by then if the read
+locks it) or right after a write that is not committed yet. The second kind matters: a partial fix that
+only checks again before writing, without a lock, passes a read-pause test but fails a write-pause test.
+A forced schedule is replayed identically on every repetition, so repetitions show stability, not other
+schedules. Other schedules come from the free-running tests (all operations start at once, many
+iterations, no pause). If a fixed implementation makes the competing operation wait on a lock, the test
+releases the pause after 3 seconds; a pause released by its own 5-second timeout is reported as a harness
+error. Deadline scenarios wait on the database clock, which is the clock deadlines are judged by.
+
+Outcomes are judged from the database: a trigger records every committed write of a terminal status
+(`SETTLED`, `CANCELLED`, `SOLD`) in `race_terminal_write`, so "settled exactly once" is checked as one
+committed write, whatever the losing worker returned.
 
 There is no enclosing test transaction; assertions read committed state.
 
 ## Expected results
 
-At V0, the Vickrey scenarios fail on purpose: each failure is a reproduced invariant violation and is
-the before-fix evidence (see `docs/phase2/02-reliability/RESULTS.md`). The Dutch scenarios pass. After
-the B02/B03 fixes, every scenario must pass.
+Before the B02/B03 fixes, the Vickrey scenarios fail on purpose: each FAILED run is an assertion failure
+(an invariant violation) and is the before-fix evidence (see `docs/phase2/02-reliability/RESULTS.md`).
+`collect_evidence.py` reports runs that never reached their assertions separately as ERROR. The Dutch
+scenarios and "commitments of different bidders do not wait for each other" pass. After the fixes,
+every scenario must pass.

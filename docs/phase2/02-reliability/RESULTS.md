@@ -18,7 +18,8 @@
 How to reproduce: see [`deploy/postgres-test/README.md`](../../../deploy/postgres-test/README.md).
 Each operation runs in its own connection and transaction, wired like V0 production code
 (controller-style transaction for HTTP writes, no outer transaction for the settlement scheduler).
-A failed run below is a reproduced violation, not a harness error.
+A failed run below is an assertion failure (the invariant was violated). The original evidence script
+did not separate assertion failures from harness errors; the raw reports show no errors in these runs.
 
 | # | Scenario (schedule) | Expected | Actual on V0 | Runs failed |
 |---|---|---|---|---|
@@ -42,7 +43,8 @@ A failed run below is a reproduced violation, not a harness error.
   although the cause is the same concurrent modification. This relates to the open question on the
   documented 400/409 contract (`AGENTS.md` vs OpenAPI) and is recorded, not changed.
 - Vickrey writes never change `auction.version`; it stays 0 after settlement and cancellation.
-- All Vickrey races above are reproduced deterministically (pause points), every run.
+- All Vickrey races above are reproduced in every run. The schedule is forced by pause points, so
+  repetitions replay the same interleaving: they show stability, not coverage of other schedules.
 
 ## 2. V1 rerun (before fixes)
 
