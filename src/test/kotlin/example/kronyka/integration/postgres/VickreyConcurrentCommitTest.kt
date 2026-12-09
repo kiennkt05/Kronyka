@@ -53,9 +53,12 @@ class VickreyConcurrentCommitTest : PostgresRaceTestBase() {
 
         rows shouldHaveSize 1
         val persisted = rows.single()
+        val responses = listOf("A" to outcome.first, "B" to outcome.second)
+            .mapNotNull { (label, result) -> result.getOrNull()?.let { label to it } }
         assertSoftly {
-            listOf("A" to outcome.first, "B" to outcome.second).forEach { (label, result) ->
-                result.getOrNull()?.let { response -> assertMatchesPersisted(label, response, persisted) }
+            responses.forEach { (label, response) -> assertSameBid(label, response, persisted) }
+            withClue("the last successful commitment must be reported exactly as it is stored") {
+                responses.any { (_, response) -> sameCommitment(response, persisted) } shouldBe true
             }
         }
     }
@@ -77,19 +80,21 @@ class VickreyConcurrentCommitTest : PostgresRaceTestBase() {
             ((persisted.createdAt - original.createdAt).inWholeNanoseconds.absoluteValue <= 1_000) shouldBe true
             persisted.blindHash shouldBe blindHash(170_000, "b")
             persisted.lockupDeposit shouldBe 180_000L
-            assertMatchesPersisted("recommit", recommit, persisted)
+            assertSameBid("recommit", recommit, persisted)
+            sameCommitment(recommit, persisted) shouldBe true
         }
     }
 
-    private fun assertMatchesPersisted(label: String, response: VickreyBid, persisted: VickreyBid) {
+    private fun sameCommitment(response: VickreyBid, persisted: VickreyBid): Boolean =
+        response.blindHash == persisted.blindHash &&
+            response.lockupDeposit == persisted.lockupDeposit &&
+            response.isRevealed == persisted.isRevealed &&
+            response.actualBid == persisted.actualBid
+
+    /** Each response must name the stored bid row (id, creation time); the commitment itself may since be replaced. */
+    private fun assertSameBid(label: String, response: VickreyBid, persisted: VickreyBid) {
         withClue("response $label must report the persisted bid id") {
             response.id shouldBe persisted.id
-        }
-        withClue("response $label must report the persisted commitment") {
-            response.blindHash shouldBe persisted.blindHash
-            response.lockupDeposit shouldBe persisted.lockupDeposit
-            response.isRevealed shouldBe persisted.isRevealed
-            response.actualBid shouldBe persisted.actualBid
         }
         withClue("response $label must report the persisted creation time (within 1 microsecond of storage rounding)") {
             val diffNanos = (response.createdAt - persisted.createdAt).inWholeNanoseconds.absoluteValue
