@@ -1,44 +1,101 @@
-set +e
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
 
-echo "=================================================="
-echo "1/4. CHẠY MỨC 20 VUs (1 PHÚT)"
-echo "=================================================="
-k6 run -e VUS=20 -e DURATION=1m \
-       --summary-trend-stats="min,avg,med,p(90),p(95),p(99),max" \
-       --summary-export=/kaggle/working/summary_20.json \
-       /kaggle/working/full_suite_per_api.js
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+scenario=${1:-smoke}
+case "$scenario" in
+  smoke|dutch-race|vickrey-lifecycle) warmup=0 ;;
+  mixed|auth|read-heavy|write-heavy) warmup=${WARMUP_SECONDS:-30} ;;
+  *) echo "Unknown scenario: $scenario" >&2; exit 2 ;;
+esac
+[[ $warmup =~ ^(0|[1-9][0-9]*)$ ]] || { echo 'WARMUP_SECONDS must be a non-negative integer' >&2; exit 2; }
 
-echo ">>> Nghỉ 10s giải phóng connection pool..."
-sleep 10
+export BASE_URL=${BASE_URL:-http://127.0.0.1:18080}
+health_url=${HEALTH_URL:-"$BASE_URL/actuator/health"}
+for url in "$BASE_URL" "$health_url"; do
+  if ! [[ $url =~ ^http://(127\.0\.0\.1|localhost):[0-9]+(/[^[:space:]]*)?$ ]]; then
+    echo 'Run the benchmark against a local disposable app using a loopback URL with an explicit port.' >&2
+    exit 2
+  fi
+done
+k6=${K6_BIN:-k6}
+result_dir=${OUTPUT_DIR:-"$PWD/build/benchmarks"}
+run_id=${RUN_ID:-"$(date -u +%Y%m%dT%H%M%S)-$scenario-$$"}
+[[ $run_id =~ ^[[:alnum:]_][[:alnum:]_.-]*$ ]] || { echo 'Invalid RUN_ID' >&2; exit 2; }
+mkdir -p -- "$result_dir"
+result_dir=$(cd -- "$result_dir" && pwd)/$run_id
+mkdir -- "$result_dir"
 
-echo "=================================================="
-echo "2/4. CHẠY MỨC 100 VUs (1 PHÚT)"
-echo "=================================================="
-k6 run -e VUS=100 -e DURATION=1m \
-       --summary-trend-stats="min,avg,med,p(90),p(95),p(99),max" \
-       --summary-export=/kaggle/working/summary_100.json \
-       /kaggle/working/full_suite_per_api.js
+commit=${APP_COMMIT:?Set APP_COMMIT to the commit used to build the app}
+[[ $commit =~ ^[[:xdigit:]]{40}$ ]] || { echo 'APP_COMMIT must be a full Git SHA' >&2; exit 2; }
+export DURATION=${DURATION:-60s}
+export LOAD_MODEL=${LOAD_MODEL:-vus}
+export DATASET_SIZE=${DATASET_SIZE:-1000}
+export VUS=${VUS:-20}
+db="$here/seed/benchmark-db.sh"
+if [[ $scenario == mixed || $scenario == write-heavy ]]; then
+  export FIXTURE_VUS=${MAX_VUS:-$VUS}
+else
+  export FIXTURE_VUS=0
+fi
 
-echo ">>> Nghỉ 10s giải phóng connection pool..."
-sleep 10
+cleanup() {
+  local status=$?
+  printf 'exit_code=%s\n' "$status" >> "$result_dir/manifest.txt"
+}
+trap cleanup EXIT
 
-echo "=================================================="
-echo "3/4. CHẠY MỨC 500 VUs (1 PHÚT)"
-echo "=================================================="
-k6 run -e VUS=500 -e DURATION=1m \
-       --summary-trend-stats="min,avg,med,p(90),p(95),p(99),max" \
-       --summary-export=/kaggle/working/summary_500.json \
-       /kaggle/working/full_suite_per_api.js
+{
+  printf 'run_id=%s\nscenario=%s\nstarted_at=%s\napp_commit=%s\n' "$run_id" "$scenario" "$(date -u +%FT%TZ)" "$commit"
+  printf 'tooling_commit=%s\n' "$(git -C "$here" rev-parse HEAD)"
+  printf 'base_url=%s\nhealth_url=%s\n' "$BASE_URL" "$health_url"
+  printf 'dataset_size=%s\nfixture_vus=%s\nhot_percent=%s\n' "$DATASET_SIZE" "$FIXTURE_VUS" "${HOT_PERCENT:-80}"
+  printf 'load_model=%s\nvus=%s\nmax_vus=%s\narrival_rate=%s\nramp=%s\nduration=%s\nwarmup_seconds=%s\n' \
+    "$LOAD_MODEL" "$VUS" "${MAX_VUS:-$VUS}" "${ARRIVAL_RATE:-50}" "${RAMP:-15s}" "$DURATION" "$warmup"
+  printf 'request_timeout=%s\nrace_buyers=%s\nbacklog=%s\ncommit_window_ms=%s\nreveal_window_ms=%s\nsettlement_wait_ms=%s\n' \
+    "${REQUEST_TIMEOUT:-10s}" "${RACE_BUYERS:-8}" "${BACKLOG:-1}" "${COMMIT_WINDOW_MS:-10000}" \
+    "${REVEAL_WINDOW_MS:-10000}" "${SETTLEMENT_WAIT_MS:-45000}"
+  printf 'app_profile=%s\nsql_logging=%s\ndb_pool_size=%s\nsettlement_delay_ms=%s\nsettlement_batch_size=%s\n' \
+    "${APP_PROFILE:-unrecorded}" "${APP_SQL_LOGGING:-unrecorded}" "${APP_DB_POOL_SIZE:-10}" \
+    "${APP_SETTLEMENT_DELAY_MS:-5000}" "${APP_SETTLEMENT_BATCH_SIZE:-50}"
+  printf 'seed_sha256=%s\n' "$(sha256sum "$here/seed/reset.sql" | cut -d' ' -f1)"
+  "$db" metadata
+  printf 'cpu_limit=%s\nmemory_limit=%s\n' \
+    "$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || true)" "$(cat /sys/fs/cgroup/memory.max 2>/dev/null || true)"
+  uname -srmo
+  lscpu | awk -F: '$1 == "CPU(s)" || $1 == "Model name" {print}'
+  "$k6" version
+  "${JAVA_HOME:+$JAVA_HOME/bin/}java" -version
+} > "$result_dir/manifest.txt" 2>&1
 
-echo ">>> Nghỉ 10s giải phóng connection pool..."
-sleep 10
+curl --noproxy '*' -fsS --max-time 10 "$health_url" > "$result_dir/health.json"
+"$db" reset > "$result_dir/seed.log"
+# The exact list total detects a runner pointed at an unrelated database before writes begin.
+actual=$(curl --noproxy '*' -fsS --max-time 10 "$BASE_URL/api/auctions?size=1" | python3 -c \
+  'import json, sys; payload = json.load(sys.stdin); assert payload["code"] == 1000; print(payload["result"]["total"])')
+if [[ $actual != $((DATASET_SIZE + 2 * FIXTURE_VUS)) ]]; then
+  echo 'The app does not report the expected fixture count after reset.' >&2
+  exit 1
+fi
 
-echo "=================================================="
-echo "4/4. CHẠY MỨC 1000 VUs (1 PHÚT)"
-echo "=================================================="
-k6 run -e VUS=1000 -e DURATION=1m \
-       --summary-trend-stats="min,avg,med,p(90),p(95),p(99),max" \
-       --summary-export=/kaggle/working/summary_1000.json \
-       /kaggle/working/full_suite_per_api.js
+if ((warmup > 0)); then
+  warmup_status=0
+  DURATION="${warmup}s" "$k6" run --quiet "$here/scenarios/$scenario.js" > "$result_dir/warmup.log" 2>&1 ||
+    warmup_status=$?
+  printf 'warmup_exit_code=%s\n' "$warmup_status" >> "$result_dir/manifest.txt"
+  # A threshold breach is data. An initialization or execution error still blocks measurement.
+  if ((warmup_status != 0 && warmup_status != 99)); then exit "$warmup_status"; fi
+  "$db" reset >> "$result_dir/seed.log"
+fi
 
-echo "HOÀN THÀNH TOÀN BỘ 4 MỐC KIỂM THỬ!"
+"$db" stats > "$result_dir/postgres-before.json"
+status=0
+"$k6" run --quiet --summary-export "$result_dir/summary.json" \
+  --out "json=$result_dir/raw.json.gz" "$here/scenarios/$scenario.js" 2>&1 | tee "$result_dir/k6.log" || status=$?
+"$db" stats > "$result_dir/postgres-after.json" || true
+"$db" psql --csv -c \
+  'SELECT calls, total_exec_time, mean_exec_time, rows, shared_blks_hit, shared_blks_read, query
+   FROM pg_stat_statements WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
+   ORDER BY total_exec_time DESC LIMIT 40' > "$result_dir/pg-stat-statements.csv" || true
+exit "$status"

@@ -1,10 +1,9 @@
 package example.kronyka.infrastructure.security
 
-import example.kronyka.domain.model.AppException
+import example.kronyka.domain.model.AuthException
 import example.kronyka.domain.model.User
 import example.kronyka.domain.repository.UserRepository
 import example.kronyka.domain.service.AuthService
-import example.kronyka.presentation.dto.ErrorCode
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -47,14 +46,14 @@ class AuthServiceImplTest {
     }
 
     @Test
-    fun `register throws AppException when username is taken`() = runBlocking {
+    fun `register rejects a duplicate username`() = runBlocking {
         authService.register(
             username = "alice",
             password = "Password123@",
             fullName = "Alice First"
         )
 
-        val exception = assertThrows<AppException> {
+        val exception = assertThrows<AuthException.UsernameTaken> {
             runBlocking {
                 authService.register(
                     username = "alice",
@@ -64,7 +63,6 @@ class AuthServiceImplTest {
             }
         }
 
-        assertEquals(ErrorCode.USER_ALREADY_EXISTS, exception.errorCode)
         assertTrue(exception.message!!.contains("alice"))
     }
 
@@ -98,8 +96,8 @@ class AuthServiceImplTest {
     }
 
     @Test
-    fun `login throws AppException when user not found`() {
-        val exception = assertThrows<AppException> {
+    fun `login rejects an unknown username`() {
+        assertThrows<AuthException.InvalidCredentials> {
             runBlocking {
                 authService.login(
                     username = "non_existent_user",
@@ -107,19 +105,19 @@ class AuthServiceImplTest {
                 )
             }
         }
-        assertEquals(ErrorCode.INVALID_CREDENTIALS, exception.errorCode)
-        assertEquals("Invalid username or password", exception.message)
     }
 
     @Test
-    fun `login throws AppException when password does not match`() = runBlocking {
-        authService.register(
-            username = "charlie",
-            password = "CorrectPassword123@",
-            fullName = "Charlie Brown"
-        )
+    fun `login rejects an incorrect password`() {
+        runBlocking {
+            authService.register(
+                username = "charlie",
+                password = "CorrectPassword123@",
+                fullName = "Charlie Brown"
+            )
+        }
 
-        val exception = assertThrows<AppException> {
+        assertThrows<AuthException.InvalidCredentials> {
             runBlocking {
                 authService.login(
                     username = "charlie",
@@ -127,8 +125,6 @@ class AuthServiceImplTest {
                 )
             }
         }
-        assertEquals(ErrorCode.INVALID_CREDENTIALS, exception.errorCode)
-        assertEquals("Invalid username or password", exception.message)
     }
 
     @Test
