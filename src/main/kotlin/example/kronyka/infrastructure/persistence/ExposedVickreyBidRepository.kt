@@ -10,6 +10,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.upsert
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import kotlin.uuid.Uuid
 
@@ -42,6 +43,16 @@ class ExposedVickreyBidRepository : VickreyBidRepository {
 
         return bid
     }
+
+    // A row lock taken outside a transaction would be released at once, so locking reads require one.
+    @Transactional(propagation = Propagation.MANDATORY)
+    override fun findByAuctionIdAndBidderIdForUpdate(auctionId: Uuid, bidderId: Uuid): VickreyBid? =
+        VickreyBidTable.selectAll().where {
+            (VickreyBidTable.auctionId eq auctionId) and (VickreyBidTable.bidderId eq bidderId)
+        }
+            .forUpdate(RowLock.EXCLUSIVE.option())
+            .singleOrNull()
+            ?.toDomain()
 
     @Transactional
     override fun upsert(bid: VickreyBid) {

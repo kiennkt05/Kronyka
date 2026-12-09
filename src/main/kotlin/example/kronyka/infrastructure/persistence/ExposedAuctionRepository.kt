@@ -18,6 +18,7 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.upsert
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -122,6 +123,19 @@ class ExposedAuctionRepository : AuctionRepository {
         AuctionTable.selectAll().where {
             AuctionTable.id eq id
         }
+            .singleOrNull()
+            ?.toDomain()
+
+    // A row lock taken outside a transaction would be released at once, so locking reads require one.
+    @Transactional(propagation = Propagation.MANDATORY)
+    override fun findByIdForShare(id: Uuid): Auction? = findLocked(id, RowLock.SHARED)
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    override fun findByIdForUpdate(id: Uuid): Auction? = findLocked(id, RowLock.EXCLUSIVE)
+
+    private fun findLocked(id: Uuid, lock: RowLock): Auction? =
+        AuctionTable.selectAll().where { AuctionTable.id eq id }
+            .forUpdate(lock.option())
             .singleOrNull()
             ?.toDomain()
     @Transactional

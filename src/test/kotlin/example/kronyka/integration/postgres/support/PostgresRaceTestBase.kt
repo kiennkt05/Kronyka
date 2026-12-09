@@ -3,9 +3,7 @@ package example.kronyka.integration.postgres.support
 import example.kronyka.domain.model.AuctionStatus
 import example.kronyka.domain.repository.AuctionRepository
 import example.kronyka.domain.repository.VickreyBidRepository
-import example.kronyka.domain.service.AuctionService
-import example.kronyka.domain.service.DutchAuctionService
-import example.kronyka.domain.service.VickreyAuctionService
+import example.kronyka.domain.service.AuctionUseCases
 import example.kronyka.infrastructure.persistence.tables.AuctionTable
 import example.kronyka.infrastructure.persistence.tables.UserTable
 import example.kronyka.infrastructure.persistence.tables.VickreyBidTable
@@ -52,21 +50,13 @@ abstract class PostgresRaceTestBase {
     protected lateinit var dataSource: DataSource
 
     @Autowired
-    private lateinit var auctionService: AuctionService
-
-    @Autowired
-    private lateinit var vickreyService: VickreyAuctionService
-
-    @Autowired
-    private lateinit var dutchService: DutchAuctionService
-
+    private lateinit var auctionUseCases: AuctionUseCases
     protected val tx: TransactionTemplate by lazy { TransactionTemplate(transactionManager) }
 
     protected val fixtures: RaceFixtures by lazy { RaceFixtures(tx, auctionRepository, bidRepository) }
 
     /** A new, independent request path (see [AuctionOperations]). */
-    protected fun newPath(): AuctionOperations =
-        AuctionOperations(ApplicationBeans(auctionService, vickreyService, dutchService, tx))
+    protected fun newPath(): AuctionOperations = AuctionOperations(auctionUseCases)
 
     protected fun sql(query: String): String? = tx.execute {
         TransactionManager.current().exec(query) { rs -> if (rs.next()) rs.getString(1) else null }

@@ -55,9 +55,19 @@ fun calculateSettlement(
 }
 
 
+/**
+ * Vickrey (sealed-bid, second-price) auction rules.
+ *
+ * Concurrency (ADR-003): every write method must run inside one transaction (the transactional use-case
+ * boundary). Commit and reveal hold the auction with a shared lock, then lock the bidder's bid row;
+ * settlement holds the auction with an exclusive lock. The deadline is read from [deadlineClock] only
+ * after the locks are held, so an operation that waited on a lock past the deadline is rejected.
+ * Production passes the database clock, which also gives every application node the same time.
+ */
 class VickreyAuctionService(
     private val auctionRepository: AuctionRepository,
-    private val bidRepository: VickreyBidRepository
+    private val bidRepository: VickreyBidRepository,
+    private val deadlineClock: Clock = Clock.System,
 ) {
     @OptIn(ExperimentalUuidApi::class)
     fun createVickreyAuction(
@@ -94,9 +104,11 @@ class VickreyAuctionService(
         auctionRepository.save(auction)
         return auction
     }
-    private fun getVickreyAuction(auctionId: Uuid): VickreyAuction {
-        val auction = auctionRepository.findById(auctionId)
-            ?: throw AuctionNotFoundException()
+    private fun getVickreyAuction(auctionId: Uuid): VickreyAuction =
+        asVickrey(auctionRepository.findById(auctionId))
+
+    private fun asVickrey(auction: Auction?): VickreyAuction {
+        if (auction == null) throw AuctionNotFoundException()
 
         if (auction !is VickreyAuction)
             throw InvalidAuctionTypeException()
@@ -110,13 +122,15 @@ class VickreyAuctionService(
                   blindHash: String,
                   lockupDeposit: Long
     ): VickreyBid {
-        val auction = getVickreyAuction(auctionId)
-        val currentTime = Clock.System.now()
+        // Lock order: auction (shared), then the bid row. The deadline is judged after both locks.
+        val auction = asVickrey(auctionRepository.findByIdForShare(auctionId))
+        val existingBid = bidRepository.findByAuctionIdAndBidderIdForUpdate(auctionId, bidderId)
+        val currentTime = deadlineClock.now()
         auction.ensureCommitPhase(currentTime)
 
         if (lockupDeposit < auction.reservePrice) throw InvalidDepositException()
 
-        val bid = bidRepository.findByAuctionIdAndBidderId(auctionId, bidderId)
+        val bid = existingBid
             ?.copy(blindHash = blindHash, lockupDeposit = lockupDeposit)
             ?: VickreyBid(
                 id = Uuid.generateV7(),
@@ -127,7 +141,11 @@ class VickreyAuctionService(
                 createdAt = currentTime
             )
         bidRepository.upsert(bid)
-        return bid
+        // A concurrent first commitment by the same bidder may have created the row first; the upsert then
+        // kept that row's id and creation time, so report what is actually stored.
+        return checkNotNull(bidRepository.findByAuctionIdAndBidderId(auctionId, bidderId)) {
+            "Bid of bidder $bidderId on auction $auctionId is missing right after it was written"
+        }
     }
 
     fun revealBid(auctionId: Uuid,
@@ -135,12 +153,13 @@ class VickreyAuctionService(
                   actualBid: Long,
                   secretSalt: String
     ): VickreyBid {
-        val auction = getVickreyAuction(auctionId)
-        val currentTime = Clock.System.now()
+        // Lock order: auction (shared), then the bid row. The deadline is judged after both locks.
+        val auction = asVickrey(auctionRepository.findByIdForShare(auctionId))
+        val storedBid = bidRepository.findByAuctionIdAndBidderIdForUpdate(auctionId, bidderId)
+        val currentTime = deadlineClock.now()
         auction.ensureRevealPhase(currentTime)
 
-        val bid = bidRepository.findByAuctionIdAndBidderId(auctionId, bidderId)
-            ?: throw BidNotFoundException()
+        val bid = storedBid ?: throw BidNotFoundException()
 
         if (actualBid > bid.lockupDeposit) throw RevealMismatchException()
 
@@ -156,8 +175,9 @@ class VickreyAuctionService(
     }
 
     fun settleAuction(auctionId: Uuid): SettlementResult {
-        val auction = getVickreyAuction(auctionId)
-        val currentTime = Clock.System.now()
+        // Exclusive lock: no commit, reveal, cancel or other settlement of this auction runs meanwhile.
+        val auction = asVickrey(auctionRepository.findByIdForUpdate(auctionId))
+        val currentTime = deadlineClock.now()
         auction.ensureSettlePhase(currentTime)
 
         val bids = bidRepository.findAllRevealedBidsByAuctionId(auction.id)

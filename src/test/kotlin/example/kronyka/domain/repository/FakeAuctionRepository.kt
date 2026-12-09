@@ -15,6 +15,10 @@ class FakeAuctionRepository : AuctionRepository {
 
     override fun findById(id: Uuid): Auction? = auctions[id]
 
+    override fun findByIdForShare(id: Uuid): Auction? = findById(id)
+
+    override fun findByIdForUpdate(id: Uuid): Auction? = findById(id)
+
     override fun findAll(type: AuctionType?, status: AuctionStatus?, offset: Long, limit: Int): AuctionPage {
         val now = Clock.System.now()
         val filtered = auctions.values

@@ -1,5 +1,6 @@
 package example.kronyka.infrastructure.transaction
 
+import org.springframework.transaction.IllegalTransactionStateException
 import example.kronyka.domain.event.AuctionChange
 import example.kronyka.domain.event.AuctionChangePublisher
 import example.kronyka.domain.event.AuctionChangeType
@@ -155,7 +156,7 @@ class TransactionalAuctionUseCasesTest {
     }
 
     @Test
-    fun `settlement through the adapter runs in one transaction, unlike the V0 scheduler path`() {
+    fun `settlement runs in one transaction through the adapter and is refused outside a transaction`() {
         val callSites = CopyOnWriteArrayList<String?>()
         val auctions = TransactionTrackingAuctionRepository(auctionRepository, callSites)
         val bids = TransactionTrackingBidRepository(bidRepository, callSites)
@@ -175,16 +176,16 @@ class TransactionalAuctionUseCasesTest {
         val adapterCalls = callSites.toList()
         callSites.clear()
 
-        val viaScheduler = storedVickrey(seller, commitEnd = now - 2.hours, revealEnd = now - 1.hours)
-        vickrey.settleAuction(viaScheduler.id)
-        val schedulerCalls = callSites.toList()
+        // The V0 scheduler path (service called without a transaction) is no longer possible: the locking
+        // read requires one, so the auction lock can never be released early by autocommit.
+        val withoutTransaction = storedVickrey(seller, commitEnd = now - 2.hours, revealEnd = now - 1.hours)
+        shouldThrow<IllegalTransactionStateException> { vickrey.settleAuction(withoutTransaction.id) }
 
         adapterCalls shouldHaveSize 3
         adapterCalls.toSet() shouldHaveSize 1
         adapterCalls.first().shouldNotBeNull()
-        schedulerCalls shouldHaveSize 3
-        schedulerCalls.shouldContainOnly(null)
         auctionRepository.findById(viaAdapter.id)?.status shouldBe AuctionStatus.SETTLED
+        auctionRepository.findById(withoutTransaction.id)?.status shouldBe AuctionStatus.COMMIT
     }
 
     private fun useCases(publisher: AuctionChangePublisher) = TransactionalAuctionUseCases(
@@ -255,6 +256,7 @@ private class TransactionTrackingAuctionRepository(
     private val callSites: MutableList<String?>,
 ) : AuctionRepository by delegate {
     override fun findById(id: Uuid) = delegate.findById(id).also { callSites += currentTransactionId() }
+    override fun findByIdForUpdate(id: Uuid) = delegate.findByIdForUpdate(id).also { callSites += currentTransactionId() }
     override fun save(auction: example.kronyka.domain.model.Auction) {
         callSites += currentTransactionId()
         delegate.save(auction)

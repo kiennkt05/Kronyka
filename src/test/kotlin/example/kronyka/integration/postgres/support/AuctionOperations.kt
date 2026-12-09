@@ -10,15 +10,12 @@ import example.kronyka.domain.model.VickreyAuction
 import example.kronyka.domain.model.VickreyBid
 import example.kronyka.domain.repository.AuctionRepository
 import example.kronyka.domain.repository.VickreyBidRepository
-import example.kronyka.domain.service.AuctionService
-import example.kronyka.domain.service.DutchAuctionService
-import example.kronyka.domain.service.VickreyAuctionService
+import example.kronyka.domain.service.AuctionUseCases
 import example.kronyka.infrastructure.persistence.ExposedAuctionRepository
 import example.kronyka.infrastructure.persistence.ExposedVickreyBidRepository
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Primary
-import org.springframework.transaction.support.TransactionTemplate
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -69,6 +66,10 @@ private inline fun hook(select: RepositoryHooks.() -> (() -> Unit)) {
 class HookedAuctionRepository(private val delegate: AuctionRepository) : AuctionRepository {
     override fun findById(id: Uuid): Auction? = delegate.findById(id).also { hook { afterAuctionRead } }
 
+    override fun findByIdForShare(id: Uuid): Auction? = delegate.findByIdForShare(id).also { hook { afterAuctionRead } }
+
+    override fun findByIdForUpdate(id: Uuid): Auction? = delegate.findByIdForUpdate(id).also { hook { afterAuctionRead } }
+
     override fun findAll(type: AuctionType?, status: AuctionStatus?, offset: Long, limit: Int): AuctionPage =
         delegate.findAll(type, status, offset, limit)
 
@@ -95,6 +96,9 @@ class HookedVickreyBidRepository(private val delegate: VickreyBidRepository) : V
     override fun findByAuctionIdAndBidderId(auctionId: Uuid, bidderId: Uuid): VickreyBid? =
         delegate.findByAuctionIdAndBidderId(auctionId, bidderId).also { hook { afterBidRead } }
 
+    override fun findByAuctionIdAndBidderIdForUpdate(auctionId: Uuid, bidderId: Uuid): VickreyBid? =
+        delegate.findByAuctionIdAndBidderIdForUpdate(auctionId, bidderId).also { hook { afterBidRead } }
+
     override fun upsert(bid: VickreyBid) = delegate.upsert(bid).also { hook { afterBidWrite } }
 
     override fun findAllRevealedBidsByAuctionId(auctionId: Uuid): List<VickreyBid> =
@@ -120,42 +124,28 @@ class HookedRepositoriesConfiguration {
         HookedVickreyBidRepository(delegate)
 }
 
-/** The application beans a request path calls. */
-class ApplicationBeans(
-    val auctionService: AuctionService,
-    val vickreyService: VickreyAuctionService,
-    val dutchService: DutchAuctionService,
-    val transactions: TransactionTemplate,
-)
-
 /**
- * One request path (or application node). It calls the application's Spring beans the way production does:
- *
- * - HTTP writes run inside one Spring transaction, like the `@Transactional` methods of `AuctionController`.
- * - Settlement runs without an outer transaction, like `VickreySettlementScheduler`, so every repository
- *   call commits on its own.
+ * One request path (or application node). It calls the application's [AuctionUseCases] bean, the single
+ * transactional boundary that `AuctionController` and `VickreySettlementScheduler` call for every write
+ * (ADR-003). That both entry points really delegate to it is checked by `AuctionWriteWiringTest`.
  *
  * Each instance has its own [hooks], so a test can pause one path without affecting the other.
  */
-class AuctionOperations(private val beans: ApplicationBeans) {
+class AuctionOperations(private val useCases: AuctionUseCases) {
     val hooks = RepositoryHooks()
 
     fun commitBid(auctionId: Uuid, bidderId: Uuid, blindHash: String, lockupDeposit: Long): VickreyBid =
-        http { beans.vickreyService.commitBid(auctionId, bidderId, blindHash, lockupDeposit) }
+        RepositoryHooks.boundTo(hooks) { useCases.commitBid(auctionId, bidderId, blindHash, lockupDeposit) }
 
     fun revealBid(auctionId: Uuid, bidderId: Uuid, actualBid: Long, secretSalt: String): VickreyBid =
-        http { beans.vickreyService.revealBid(auctionId, bidderId, actualBid, secretSalt) }
+        RepositoryHooks.boundTo(hooks) { useCases.revealBid(auctionId, bidderId, actualBid, secretSalt) }
 
     fun cancelAuction(auctionId: Uuid, sellerId: Uuid): Auction =
-        http { beans.auctionService.cancelAuction(auctionId, sellerId) }
+        RepositoryHooks.boundTo(hooks) { useCases.cancelAuction(auctionId, sellerId) }
 
     fun buyDutch(auctionId: Uuid, buyerId: Uuid): DutchAuction =
-        http { beans.dutchService.buyNow(auctionId, buyerId) }
+        RepositoryHooks.boundTo(hooks) { useCases.buyDutchAuction(auctionId, buyerId) }
 
     fun settleAsScheduler(auctionId: Uuid): SettlementResult =
-        RepositoryHooks.boundTo(hooks) { beans.vickreyService.settleAuction(auctionId) }
-
-    private fun <T : Any> http(block: () -> T): T = RepositoryHooks.boundTo(hooks) {
-        checkNotNull(beans.transactions.execute { block() }) { "Transaction callback returned null" }
-    }
+        RepositoryHooks.boundTo(hooks) { useCases.settleVickreyAuction(auctionId) }
 }

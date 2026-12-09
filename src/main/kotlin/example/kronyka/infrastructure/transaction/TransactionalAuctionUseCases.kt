@@ -25,8 +25,9 @@ import kotlin.uuid.Uuid
  * transaction manager is the only transaction manager and repositories use the default propagation.
  * The change is announced only after commit.
  *
- * Status: draft, not wired yet. Per-auction locking and the deadline re-check after the lock are added
- * on top of accepted V1, together with the controller and scheduler wiring.
+ * Wired in `AuctionUseCaseConfig`; `AuctionController` and `VickreySettlementScheduler` call it for every
+ * write. Inside the transaction the domain services take the per-auction row locks and judge deadlines
+ * by the database clock after the lock (ADR-003).
  */
 class TransactionalAuctionUseCases(
     private val transactions: TransactionOperations,

@@ -30,8 +30,13 @@ class AuctionService(
     fun getAuction(auctionId: Uuid): Auction =
         auctionRepository.findById(auctionId) ?: throw AuctionNotFoundException()
 
+    /**
+     * Must run inside one transaction (ADR-003): the auction is held with an exclusive lock, so a
+     * concurrent commitment, purchase or settlement either finishes before the checks below or waits
+     * until this cancel ends.
+     */
     fun cancelAuction(auctionId: Uuid, userId: Uuid): Auction {
-        val auction = getAuction(auctionId)
+        val auction = auctionRepository.findByIdForUpdate(auctionId) ?: throw AuctionNotFoundException()
 
         // Only the seller can cancel their auction
         if (auction.sellerId != userId) {
