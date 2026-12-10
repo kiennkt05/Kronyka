@@ -5,17 +5,21 @@
 # disposable native PostgreSQL helper. Tool pins are the same as run_kaggle.sh (Member 1).
 #
 # Versions (BENCHMARK_VERSIONS, space-separated):
-#   v1         merged V1 ($V1_COMMIT), one instance
-#   v2-single  this checkout (HEAD), one instance with the same JVM heap and pool as v1
+#   v1         merged V1 ($V1_COMMIT), one instance: -Xms256m -Xmx1024m, pool 10
+#   v2-single  this checkout (HEAD), one instance with the same heap and pool as v1
+#   v2-dual    this checkout, two instances behind Nginx. Each instance gets half of the v1 budget
+#              (-Xms128m -Xmx512m, pool 5, G1 pinned) as in compose.scale.yaml, and both run the
+#              settlement scheduler (ADR-004). Without Docker the instances cannot get separate CPU
+#              quotas: all processes share the notebook's CPUs, which is the same aggregate budget.
 #
 # Each round starts every version fresh and runs the whole workload list once. The version order
 # rotates between rounds so that slow drift of the notebook does not always favour the same version.
 # All versions share one database installation, the same seed, k6 build and JVM.
 #
 # Suites (BENCHMARK_SUITE):
-#   quick  one short round of every workload type; checks the pipeline (about 25 minutes)
+#   quick  one short round of every workload type; checks the pipeline (about 30 minutes)
 #   full   three rounds: read-heavy, mixed at 20/100/500/1000 VUs, spike, arrival, write-heavy,
-#          dutch-race and a 60-auction Vickrey lifecycle (about 2.5 hours for two versions)
+#          dutch-race and a 60-auction Vickrey lifecycle (about 3.5 hours for three versions)
 #
 # A threshold breach (exit 99) is data. Any other failed run is recorded in runs.tsv, the app is
 # restarted if it no longer answers, and the next workload continues.
@@ -32,7 +36,8 @@ v1_commit=${V1_COMMIT:-64f0d0a42ec5cb4cb5c8d50adf305a744498acb9}
 # Next to this checkout, so that only the results land in the notebook output.
 v1_dir=${V1_DIR:-"$(dirname -- "$repo")/Kronyka-v1"}
 suite=${BENCHMARK_SUITE:-full}
-versions=${BENCHMARK_VERSIONS:-v1 v2-single}
+versions=${BENCHMARK_VERSIONS:-v1 v2-single v2-dual}
+nginx_spec='nginx=1.30.0=h18e71d9_0'
 
 case "$suite" in
   quick) rounds=${BENCHMARK_ROUNDS:-1} ;;
@@ -44,9 +49,12 @@ if ! [[ $rounds =~ ^[1-9][0-9]*$ ]]; then
   exit 2
 fi
 read -r -a version_list <<< "$versions"
+need_v1=false need_nginx=false
 for version in "${version_list[@]}"; do
   case "$version" in
-    v1|v2-single) ;;
+    v1) need_v1=true ;;
+    v2-single) ;;
+    v2-dual) need_nginx=true ;;
     *) echo "Unknown version in BENCHMARK_VERSIONS: $version" >&2; exit 2 ;;
   esac
 done
@@ -58,12 +66,31 @@ if ! git -C "$repo" diff --quiet HEAD --; then
   echo 'The V2 checkout has tracked edits; the jar would not match its commit.' >&2
   exit 2
 fi
+# 1000 virtual users hold over 1000 sockets in k6, the gateway and the apps.
+ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
 
 # --- Tools: same pinned versions and checksums as run_kaggle.sh ---------------------------------
 download() {
   local url=$1 destination=$2 sha=$3
   curl -fLsS --retry 3 --connect-timeout 20 "$url" -o "$destination"
   printf '%s  %s\n' "$sha" "$destination" | sha256sum -c -
+}
+# conda_install PREFIX SPEC: installs one pinned conda-forge package into its own prefix.
+conda_install() {
+  local prefix=$1 spec=$2
+  if ! [[ -x $tools_dir/bin/micromamba ]]; then
+    download https://conda.anaconda.org/conda-forge/linux-64/micromamba-2.10.0-0.tar.bz2 \
+      "$tools_dir/micromamba.tar.bz2" 9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b
+    tar -xjf "$tools_dir/micromamba.tar.bz2" -C "$tools_dir" bin/micromamba
+  fi
+  (
+    umask 022
+    mkdir -p -- "$prefix/conda-meta"
+    touch "$prefix/conda-meta/history"
+    XDG_CACHE_HOME="$tools_dir/cache" CONDA_PKGS_DIRS="$tools_dir/mamba/pkgs" \
+      MAMBA_ROOT_PREFIX="$tools_dir/mamba" "$tools_dir/bin/micromamba" install --no-rc --yes \
+      -c https://conda.anaconda.org/conda-forge -p "$prefix" "$spec"
+  )
 }
 
 mkdir -p -- "$tools_dir"/{jdk,k6}
@@ -86,19 +113,7 @@ if [[ -z ${BENCHMARK_PG_BIN_DIR:-} ]]; then
     chmod 755 "$pg_prefix"
   fi
   if ! [[ -x $pg_prefix/bin/postgres ]]; then
-    if ! [[ -x $tools_dir/bin/micromamba ]]; then
-      download https://conda.anaconda.org/conda-forge/linux-64/micromamba-2.10.0-0.tar.bz2 \
-        "$tools_dir/micromamba.tar.bz2" 9a97976244929bbae28fb1fae504e74a3e7e6d1932870e3a03321f01b7fbd07b
-      tar -xjf "$tools_dir/micromamba.tar.bz2" -C "$tools_dir" bin/micromamba
-    fi
-    (
-      umask 022
-      mkdir -p -- "$pg_prefix/conda-meta"
-      touch "$pg_prefix/conda-meta/history"
-      XDG_CACHE_HOME="$tools_dir/cache" CONDA_PKGS_DIRS="$tools_dir/mamba/pkgs" \
-        MAMBA_ROOT_PREFIX="$tools_dir/mamba" "$tools_dir/bin/micromamba" install --no-rc --yes \
-        -c https://conda.anaconda.org/conda-forge -p "$pg_prefix" 'postgresql=18.7=h11d9da8_3'
-    )
+    conda_install "$pg_prefix" 'postgresql=18.7=h11d9da8_3'
   fi
   export BENCHMARK_PG_BIN_DIR="$pg_prefix/bin"
   export BENCHMARK_PG_DISTRIBUTION='conda-forge postgresql=18.7=h11d9da8_3'
@@ -107,24 +122,35 @@ if [[ $("$BENCHMARK_PG_BIN_DIR/postgres" --version) != 'postgres (PostgreSQL) 18
   echo 'PostgreSQL 18.7 is required for this comparison.' >&2
   exit 2
 fi
+nginx_bin=
+if $need_nginx; then
+  # The stable 1.30 line of the compose.scale.yaml image (1.30.8); conda-forge only has 1.30.0.
+  if ! [[ -x $tools_dir/nginx/bin/nginx ]]; then
+    conda_install "$tools_dir/nginx" "$nginx_spec"
+  fi
+  nginx_bin="$tools_dir/nginx/bin/nginx"
+fi
 export JAVA_HOME="$tools_dir/jdk" K6_BIN="$tools_dir/k6/k6"
 
-# --- Build both applications ----------------------------------------------------------------------
+# --- Build the applications ------------------------------------------------------------------------
 v2_commit=$(git -C "$repo" rev-parse HEAD)
-if ! [[ -e $v1_dir ]]; then
-  git -C "$repo" worktree add --detach "$v1_dir" "$v1_commit"
+if $need_v1; then
+  if ! [[ -e $v1_dir ]]; then
+    git -C "$repo" worktree add --detach "$v1_dir" "$v1_commit"
+  fi
+  if [[ $(git -C "$v1_dir" rev-parse HEAD) != "$v1_commit" ]] || ! git -C "$v1_dir" diff --quiet HEAD --; then
+    echo "The V1 checkout must be at $v1_commit with no tracked edits: $v1_dir" >&2
+    exit 2
+  fi
+  (cd "$v1_dir" && ./gradlew --no-daemon -q bootJar)
 fi
-if [[ $(git -C "$v1_dir" rev-parse HEAD) != "$v1_commit" ]] || ! git -C "$v1_dir" diff --quiet HEAD --; then
-  echo "The V1 checkout must be at $v1_commit with no tracked edits: $v1_dir" >&2
-  exit 2
-fi
-(cd "$v1_dir" && ./gradlew --no-daemon -q bootJar)
 (cd "$repo" && ./gradlew --no-daemon -q bootJar)
 declare -A jar=(
   [v1]="$v1_dir/build/libs/Kronyka-0.0.3.jar"
   [v2-single]="$repo/build/libs/Kronyka-0.0.3.jar"
+  [v2-dual]="$repo/build/libs/Kronyka-0.0.3.jar"
 )
-declare -A commit=([v1]="$v1_commit" [v2-single]="$v2_commit")
+declare -A commit=([v1]="$v1_commit" [v2-single]="$v2_commit" [v2-dual]="$v2_commit")
 for version in "${version_list[@]}"; do
   [[ -f ${jar[$version]} ]] || { echo "Missing application jar: ${jar[$version]}" >&2; exit 1; }
 done
@@ -141,9 +167,10 @@ export BENCHMARK_DB_PORT=${BENCHMARK_DB_PORT:-55432}
 export SPRING_DATASOURCE_URL="jdbc:postgresql://127.0.0.1:$BENCHMARK_DB_PORT/kronyka_benchmark"
 export SPRING_DATASOURCE_USERNAME=kronyka SPRING_DATASOURCE_PASSWORD=kronyka_local
 export JWT_SECRET="$(openssl rand -hex 32)"
-export SERVER_ADDRESS=127.0.0.1 SERVER_PORT=18080
-export MANAGEMENT_SERVER_ADDRESS=127.0.0.1 MANAGEMENT_SERVER_PORT=9091
-export BASE_URL="http://127.0.0.1:$SERVER_PORT" HEALTH_URL="http://127.0.0.1:$MANAGEMENT_SERVER_PORT/actuator/health"
+export SERVER_ADDRESS=127.0.0.1 MANAGEMENT_SERVER_ADDRESS=127.0.0.1
+# Clients always use port 18080: the single instance, or the gateway in front of two instances.
+gateway_port=18080
+export BASE_URL="http://127.0.0.1:$gateway_port"
 export SPRING_PROFILES_ACTIVE=benchmark APP_PROFILE=benchmark
 export SPRING_EXPOSED_SHOW_SQL=false SPRING_EXPOSED_GENERATE_DDL=false APP_SQL_LOGGING=false
 export KRONYKA_AUCTION_SETTLEMENT_ENABLED=true
@@ -155,12 +182,19 @@ if [[ $suite == quick ]]; then
 else
   export WARMUP_SECONDS=30 DURATION=60s
 fi
-# Same heap as the V0/V1 Kaggle comparison; the benchmark profile keeps the pool at 10.
-jvm_options=(-Xms256m -Xmx1024m)
-export APP_DB_POOL_SIZE=10
+# Single instance: the heap of the V0/V1 Kaggle comparison and the benchmark profile's pool of 10.
+single_jvm=(-Xms256m -Xmx1024m)
+# Two instances: half each, as in compose.scale.yaml.
+dual_jvm=(-XX:+UseG1GC -Xms128m -Xmx512m)
 
-app_pid=
+# --- Processes ---------------------------------------------------------------------------------------
+# Each entry: role, pid, health URL.
+roles=()
+pids=()
+health_urls=()
+nginx_pid=
 sampler_pid=
+
 stop_sampler() {
   if [[ -n $sampler_pid ]]; then
     kill "$sampler_pid" 2>/dev/null || true
@@ -168,17 +202,21 @@ stop_sampler() {
     sampler_pid=
   fi
 }
-stop_app() {
-  if [[ -n $app_pid ]]; then
-    kill "$app_pid" 2>/dev/null || true
-    wait "$app_pid" 2>/dev/null || true
-    app_pid=
+stop_version() {
+  if [[ -n $nginx_pid ]]; then
+    kill "$nginx_pid" 2>/dev/null || true
+    wait "$nginx_pid" 2>/dev/null || true
+    nginx_pid=
   fi
+  local pid
+  for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+  for pid in "${pids[@]}"; do wait "$pid" 2>/dev/null || true; done
+  roles=() pids=() health_urls=()
 }
 finish() {
   local status=$?
   stop_sampler
-  stop_app
+  stop_version
   if [[ -f $BENCHMARK_DB_DIR/.kronyka-disposable-benchmark ]]; then
     "$db" stop >> "$output/database.log" 2>&1 || true
     cp -- "$BENCHMARK_DB_DIR/server.log" "$output/postgres-server.log" 2>/dev/null || true
@@ -193,18 +231,26 @@ finish() {
 }
 trap finish EXIT
 
+gc_of() {
+  "$JAVA_HOME/bin/java" -XX:+PrintFlagsFinal "$@" -version 2>/dev/null |
+    awk '$2 ~ /^Use(G1|Serial|Parallel|Z|Shenandoah)GC$/ && $4 == "true" {print $2}'
+}
+
 {
   printf 'suite=%s\nrounds=%s\nversions=%s\nstarted_at=%s\n' "$suite" "$rounds" "$versions" "$(date -u +%FT%TZ)"
   printf 'v1_commit=%s\nv2_commit=%s\ntooling_commit=%s\n' "$v1_commit" "$v2_commit" "$v2_commit"
-  printf 'jvm_options=%s\ndb_pool_size=%s\nwarmup_seconds=%s\nduration=%s\n' \
-    "${jvm_options[*]}" "$APP_DB_POOL_SIZE" "$WARMUP_SECONDS" "$DURATION"
+  printf 'single_jvm=%s\nsingle_pool=10\nsingle_gc=%s\n' "${single_jvm[*]}" "$(gc_of "${single_jvm[@]}")"
+  printf 'dual_jvm=%s (per instance)\ndual_pool=5 per instance\ndual_gc=%s\n' "${dual_jvm[*]}" "$(gc_of "${dual_jvm[@]}")"
+  printf 'warmup_seconds=%s\nduration=%s\n' "$WARMUP_SECONDS" "$DURATION"
   printf 'cpu_limit=%s\nmemory_limit=%s\n' \
     "$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || true)" "$(cat /sys/fs/cgroup/memory.max 2>/dev/null || true)"
-  printf 'nproc=%s\ntz=%s\n' "$(nproc)" "$TZ"
+  printf 'nproc=%s\ntz=%s\nopen_files=%s\n' "$(nproc)" "$TZ" "$(ulimit -n)"
   lscpu | awk -F: '$1 == "CPU(s)" || $1 == "Model name" {print}'
   free -m
-  "$JAVA_HOME/bin/java" -XX:+PrintFlagsFinal "${jvm_options[@]}" -version 2>/dev/null |
-    awk '$2 ~ /^Use(G1|Serial|Parallel|Z|Shenandoah)GC$/ && $4 == "true" {print "gc=" $2}'
+  if [[ -n $nginx_bin ]]; then
+    printf 'nginx_distribution=conda-forge %s\n' "$nginx_spec"
+    "$nginx_bin" -v 2>&1
+  fi
 } > "$output/session.txt" 2>&1
 
 "$db" start > "$output/database.log" 2>&1 || { cat "$output/database.log" >&2; exit 1; }
@@ -212,30 +258,147 @@ trap finish EXIT
 "$db" upgrade >> "$output/database.log" 2>&1
 "$db" metadata >> "$output/session.txt"
 
-healthy() {
-  curl --noproxy '*' --max-time 2 -fsS "$HEALTH_URL" >/dev/null 2>&1
+# --- Gateway for v2-dual: deploy/nginx/nginx.conf with loopback upstreams --------------------------
+nginx_dir="$state/nginx"
+if [[ -n $nginx_bin ]]; then
+  mkdir -p -- "$nginx_dir"
+  user_line=
+  # A root master drops its workers to nobody; nginx's default group "nobody" may not exist.
+  if ((EUID == 0)); then user_line="user nobody $(id -gn nobody);"; fi
+  cat > "$nginx_dir/nginx.conf" <<EOF
+$user_line
+worker_processes auto;
+worker_rlimit_nofile 65536;
+pid $nginx_dir/nginx.pid;
+error_log $output/console/nginx-error.log warn;
+
+events {
+    worker_connections 4096;
 }
 
-start_app() {
-  local version=$1 label=$2 log
-  log="$output/console/$label-server.log"
-  "$JAVA_HOME/bin/java" "${jvm_options[@]}" -jar "${jar[$version]}" > "$log" 2>&1 &
-  app_pid=$!
-  printf '%s\t%s\t%s\t%s\n' "$label" "$app_pid" "${commit[$version]}" \
-    "$JAVA_HOME/bin/java ${jvm_options[*]} -jar ${jar[$version]}" >> "$output/apps.tsv"
-  for ((attempt = 0; attempt < 90; attempt++)); do
-    if healthy; then return 0; fi
-    kill -0 "$app_pid" 2>/dev/null || break
+http {
+    access_log off;
+    server_tokens off;
+    client_body_temp_path $nginx_dir/client_body;
+    proxy_temp_path $nginx_dir/proxy;
+    fastcgi_temp_path $nginx_dir/fastcgi;
+    uwsgi_temp_path $nginx_dir/uwsgi;
+    scgi_temp_path $nginx_dir/scgi;
+
+    upstream kronyka_app {
+        zone kronyka_app 64k;
+        least_conn;
+        server 127.0.0.1:18081 max_fails=2 fail_timeout=10s;
+        server 127.0.0.1:18082 max_fails=2 fail_timeout=10s;
+        keepalive 64;
+    }
+
+    server {
+        listen 127.0.0.1:$gateway_port;
+        add_header X-Kronyka-Upstream \$upstream_addr always;
+
+        location / {
+            proxy_pass http://kronyka_app;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_set_header Host \$host;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_connect_timeout 2s;
+            proxy_send_timeout 30s;
+            proxy_read_timeout 30s;
+            proxy_next_upstream error timeout http_502 http_503 http_504;
+            proxy_next_upstream_tries 2;
+            proxy_next_upstream_timeout 5s;
+        }
+
+        location = /gateway-health {
+            return 200 "ok\n";
+        }
+    }
+}
+EOF
+  cp -- "$nginx_dir/nginx.conf" "$output/nginx.conf"
+  "$nginx_bin" -e "$nginx_dir/startup.log" -p "$nginx_dir/" -c "$nginx_dir/nginx.conf" -t \
+    >> "$output/session.txt" 2>&1 || { cat "$output/session.txt" >&2; exit 1; }
+fi
+
+
+up() {
+  curl --noproxy '*' --max-time 2 -fsS "$1" >/dev/null 2>&1
+}
+healthy() {
+  local url
+  for url in "${health_urls[@]}"; do up "$url" || return 1; done
+  ((${#health_urls[@]} > 0))
+}
+
+# launch ROLE APP_PORT MANAGEMENT_PORT POOL VERSION LABEL JVM_OPTION...
+launch() {
+  local role=$1 port=$2 management=$3 pool=$4 version=$5 label=$6 pid
+  shift 6
+  SERVER_PORT=$port MANAGEMENT_SERVER_PORT=$management BENCHMARK_DB_POOL_SIZE=$pool \
+    "$JAVA_HOME/bin/java" "$@" -jar "${jar[$version]}" > "$output/console/$label-$role.log" 2>&1 &
+  pid=$!
+  roles+=("$role") pids+=("$pid") health_urls+=("http://127.0.0.1:$management/actuator/health")
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$label" "$role" "$pid" "${commit[$version]}" "$port" "$pool" \
+    "$JAVA_HOME/bin/java $* -jar ${jar[$version]}" >> "$output/apps.tsv"
+}
+
+# start_version VERSION LABEL: starts the instance(s) and, for v2-dual, the gateway; waits until healthy.
+start_version() {
+  local version=$1 label=$2 attempt pid
+  if [[ $version == v2-dual ]]; then
+    launch app-a 18081 9092 5 "$version" "$label" "${dual_jvm[@]}"
+    launch app-b 18082 9093 5 "$version" "$label" "${dual_jvm[@]}"
+    export HEALTH_URL="http://127.0.0.1:9092/actuator/health" APP_DB_POOL_SIZE=5x2
+  else
+    launch app "$gateway_port" 9091 10 "$version" "$label" "${single_jvm[@]}"
+    export HEALTH_URL="http://127.0.0.1:9091/actuator/health" APP_DB_POOL_SIZE=10
+  fi
+  for ((attempt = 0; attempt < 120; attempt++)); do
+    if healthy; then break; fi
+    for pid in "${pids[@]}"; do kill -0 "$pid" 2>/dev/null || attempt=120; done
     sleep 1
   done
-  tail -n 50 "$log" >&2
-  return 1
+  if ! healthy; then
+    tail -n 30 "$output/console/$label"-app*.log >&2
+    return 1
+  fi
+  if [[ $version == v2-dual ]]; then
+    "$nginx_bin" -e "$nginx_dir/startup.log" -p "$nginx_dir/" -c "$nginx_dir/nginx.conf" \
+      -g 'daemon off;' >> "$output/console/$label-nginx.log" 2>&1 &
+    nginx_pid=$!
+    printf '%s\tnginx\t%s\t-\t%s\t-\t%s\n' "$label" "$nginx_pid" "$gateway_port" "$nginx_bin" >> "$output/apps.tsv"
+    health_urls+=("http://127.0.0.1:$gateway_port/gateway-health")
+    for ((attempt = 0; attempt < 30; attempt++)); do
+      if healthy; then return 0; fi
+      sleep 1
+    done
+    return 1
+  fi
 }
 
 # Deadlock and rollback counters of the benchmark database (cumulative since the cluster started).
 db_counters() {
   "$db" psql -At -F, -c "SELECT deadlocks, xact_commit, xact_rollback FROM pg_stat_database
     WHERE datname = current_database()" 2>/dev/null || echo ',,'
+}
+
+# Cumulative CPU seconds and resident memory per role (nginx includes its workers; postgres sums
+# every server process, so its RSS counts shared memory more than once).
+resources() {
+  local run_id=$1 phase=$2 index
+  for index in "${!pids[@]}"; do
+    ps -o rss=,times= -p "${pids[$index]}" 2>/dev/null |
+      awk -v r="$run_id" -v p="$phase" -v role="${roles[$index]}" '{print r "\t" p "\t" role "\t" $1 "\t" $2}'
+  done
+  if [[ -n $nginx_pid ]]; then
+    ps -o rss=,times= --pid "$nginx_pid" --ppid "$nginx_pid" 2>/dev/null |
+      awk -v r="$run_id" -v p="$phase" '{m += $1; c += $2} END {print r "\t" p "\tnginx\t" m "\t" c}'
+  fi
+  ps -C postgres -o rss=,times= 2>/dev/null |
+    awk -v r="$run_id" -v p="$phase" '{m += $1; c += $2} END {print r "\t" p "\tpostgres\t" m "\t" c}'
 }
 
 # Samples sessions waiting for a row/table lock every 250 ms on one connection. Timestamps allow
@@ -261,14 +424,16 @@ run() {
   shift 2
   run_id="$current_label-$name"
   if ! healthy; then
-    printf '%s\tapp not healthy before %s, restarting\n' "$(date -u +%FT%TZ)" "$run_id" >> "$output/events.log"
-    stop_app
-    start_app "$current_version" "$current_label-restart-$name" || true
+    printf '%s\tnot healthy before %s, restarting\n' "$(date -u +%FT%TZ)" "$run_id" >> "$output/events.log"
+    stop_version
+    start_version "$current_version" "$current_label-restart-$name" || true
   fi
   before=$(db_counters)
+  resources "$run_id" before >> "$output/resources.tsv"
   start_sampler "$output/locks/$run_id.csv"
   env "$@" RUN_ID="$run_id" "$here/run_test.sh" "$scenario" > "$output/console/$run_id.log" 2>&1 || status=$?
   stop_sampler
+  resources "$run_id" after >> "$output/resources.tsv"
   after=$(db_counters)
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$current_label" "$current_version" "$name" "$scenario" "$status" \
     "$before" "$after" >> "$output/runs.tsv"
@@ -305,7 +470,8 @@ workloads() {
 
 printf 'label\tversion\tworkload\tscenario\texit_code\tdb_before(deadlocks,commits,rollbacks)\tdb_after\n' \
   > "$output/runs.tsv"
-printf 'label\tpid\tcommit\tcommand\n' > "$output/apps.tsv"
+printf 'label\trole\tpid\tcommit\tport\tpool\tcommand\n' > "$output/apps.tsv"
+printf 'run\tphase\trole\trss_kb\tcpu_seconds\n' > "$output/resources.tsv"
 cd "$repo"
 count=${#version_list[@]}
 for ((round = 1; round <= rounds; round++)); do
@@ -314,14 +480,14 @@ for ((round = 1; round <= rounds; round++)); do
     current_label="r$round-$current_version"
     printf '%s  round %s: %s\n' "$(date -u +%T)" "$round" "$current_version"
     export APP_COMMIT="${commit[$current_version]}"
-    if ! start_app "$current_version" "$current_label"; then
+    if ! start_version "$current_version" "$current_label"; then
       printf '%s\t%s did not start\n' "$(date -u +%FT%TZ)" "$current_label" >> "$output/events.log"
       failures=$((failures + 1))
-      stop_app
+      stop_version
       continue
     fi
     workloads
-    stop_app
+    stop_version
   done
 done
 
