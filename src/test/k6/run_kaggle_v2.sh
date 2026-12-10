@@ -20,6 +20,9 @@
 # A threshold breach (exit 99) is data. Any other failed run is recorded in runs.tsv, the app is
 # restarted if it no longer answers, and the next workload continues.
 set -euo pipefail
+# The schema stores `timestamp` without a time zone and the seed writes CURRENT_TIMESTAMP, so the
+# database cluster, psql and the JVMs must share one zone. Kaggle runs in UTC; pin it everywhere.
+export TZ=UTC
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 repo=$(cd -- "$here/../../.." && pwd)
@@ -181,8 +184,12 @@ finish() {
     cp -- "$BENCHMARK_DB_DIR/server.log" "$output/postgres-server.log" 2>/dev/null || true
   fi
   printf 'script_exit_code=%s\nfinished_at=%s\n' "$status" "$(date -u +%FT%TZ)" >> "$output/session.txt"
-  tar -czf "$output.tar.gz" -C "$output" .
+  # Two archives: everything except the raw k6 samples (small, enough for the comparison), and the
+  # raw samples alone (large; kept in the notebook output as evidence).
+  tar -czf "$output.tar.gz" -C "$output" --exclude=raw.json.gz .
+  (cd "$output" && find . -name raw.json.gz -print0 | tar -czf "$output-raw.tar.gz" --null -T -)
   printf 'Download the results from %s.tar.gz (%s)\n' "$output" "$(du -h "$output.tar.gz" | cut -f1)"
+  printf 'Raw k6 samples: %s-raw.tar.gz (%s)\n' "$output" "$(du -h "$output-raw.tar.gz" | cut -f1)"
 }
 trap finish EXIT
 
@@ -193,7 +200,7 @@ trap finish EXIT
     "${jvm_options[*]}" "$APP_DB_POOL_SIZE" "$WARMUP_SECONDS" "$DURATION"
   printf 'cpu_limit=%s\nmemory_limit=%s\n' \
     "$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || true)" "$(cat /sys/fs/cgroup/memory.max 2>/dev/null || true)"
-  printf 'nproc=%s\n' "$(nproc)"
+  printf 'nproc=%s\ntz=%s\n' "$(nproc)" "$TZ"
   lscpu | awk -F: '$1 == "CPU(s)" || $1 == "Model name" {print}'
   free -m
   "$JAVA_HOME/bin/java" -XX:+PrintFlagsFinal "${jvm_options[@]}" -version 2>/dev/null |
