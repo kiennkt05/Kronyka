@@ -42,6 +42,13 @@ Optional variables: `KRONYKA_PG_TEST_PORT` (host port, default `55432`), `KRONYK
 contention test, default `100`; set `1000` for the large B05 case), `KRONYKA_PG_RACE_ITERATIONS`
 (iterations of the free-running commit-vs-cancel race, default `200`).
 
+## CI
+
+The `postgres-race-suite` job in `.github/workflows/ci.yml` runs the same suite on every push and pull
+request, against a PostgreSQL service container with the image pinned above. It writes the
+`collect_evidence.py` summary to the job summary and fails if any run is skipped, so a suite that silently
+did not run cannot pass.
+
 ## Safety
 
 The suite creates tables and deletes every row of `users`, `auction` and `vickreybid` before each test.

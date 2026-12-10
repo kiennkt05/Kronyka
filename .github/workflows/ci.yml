@@ -18,3 +18,43 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew test bootJar
+
+  # PostgreSQL concurrency suite (Phase 2 reliability). The job above skips it because
+  # KRONYKA_PG_TEST_URL is not set there. Local equivalent: deploy/postgres-test/README.md.
+  postgres-race-suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        # Same pinned image, disposable credentials and tmpfs data as deploy/postgres-test/compose.yaml.
+        image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+        env:
+          POSTGRES_DB: kronyka_test
+          POSTGRES_USER: kronyka_test
+          POSTGRES_PASSWORD: kronyka_test
+        ports:
+          - 55432:5432
+        options: >-
+          --tmpfs /var/lib/postgresql
+          --health-cmd "pg_isready -U kronyka_test -d kronyka_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      KRONYKA_PG_TEST_URL: jdbc:postgresql://localhost:55432/kronyka_test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew test --tests 'example.kronyka.integration.postgres.*'
+      - name: Check that the suite ran and summarize it
+        if: ${{ !cancelled() }}
+        run: |
+          python3 deploy/postgres-test/collect_evidence.py build/pg-race-evidence.txt \
+            "CI run $GITHUB_RUN_ID, PostgreSQL service postgres:18.7-alpine (pinned digest)"
+          { echo '```text'; cat build/pg-race-evidence.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          # A skipped suite proves nothing: require at least one run and no skipped runs.
+          grep -Eq '^Total: [1-9][0-9]* runs, 0 failed, 0 errors, 0 skipped$' build/pg-race-evidence.txt
