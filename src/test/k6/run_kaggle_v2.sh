@@ -26,7 +26,8 @@ repo=$(cd -- "$here/../../.." && pwd)
 work_dir=$(cd -- "${KAGGLE_WORK_DIR:-/kaggle/working}" && pwd)
 tools_dir=${BENCHMARK_TOOLS_DIR:-"$work_dir/kronyka-tools"}
 v1_commit=${V1_COMMIT:-64f0d0a42ec5cb4cb5c8d50adf305a744498acb9}
-v1_dir="$work_dir/Kronyka-v1"
+# Next to this checkout, so that only the results land in the notebook output.
+v1_dir=${V1_DIR:-"$(dirname -- "$repo")/Kronyka-v1"}
 suite=${BENCHMARK_SUITE:-full}
 versions=${BENCHMARK_VERSIONS:-v1 v2-single}
 
