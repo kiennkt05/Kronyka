@@ -79,7 +79,8 @@ Point 4's no-op for a losing settlement lands with B03; until then the losing wo
 
 ### Negative
 - Cancel and settlement wait for in-flight commits and reveals on the same auction; a hot auction
-  serializes these operations. Contention must be measured (lock wait, P95/P99) in B05/B06.
+  serializes these operations. B05 saw no deadlock in any run and at most 1 backend waiting during a
+  3000-auction settlement burst; throughput and P95/P99 of Vickrey writes against V1 are measured in B06.
 - Repository ports gain locking reads; fakes used by domain tests must model them.
 - One extra query per write for the database clock and one for the bid read-back.
 

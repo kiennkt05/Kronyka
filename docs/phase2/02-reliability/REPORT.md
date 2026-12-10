@@ -17,7 +17,7 @@ committed-change notification for cache invalidation. Plan: `B01`–`B06`.
 | B02 Transaction boundary | Race suite reworked after an independent review; row locks (`FOR SHARE` / `FOR UPDATE`), database-clock deadlines after the lock, stored-bid read-back, controller and scheduler wired through `AuctionUseCases`; race suite 68/68 pass | Notification contract renames after Member 3 confirms (B06) |
 | B03 Settlement | Idempotent settlement (`SettlementAttempt`: settled or a counted no-op), due auctions selected with the database clock, deterministic tie-break, `kronyka.settlement.*` metrics, scheduler on every instance; 3 concurrent scheduler instances: each of 20 auctions settled once, 0 errors | Two-instance scale smoke not rerun since B03; backlog/lag measured under load in B05 |
 | B04 Two instances | `compose.scale.yaml`, Nginx; one-shot migration step with the V1 SQL files (schema creation off on both instances), health check that also works in the `benchmark` profile, per-instance budget = half of the V1 benchmark budget (heap 512m, pool 5, G1 pinned); failover on both instances, stop and kill, default and benchmark profiles: 0 errors, recovery about 13 s | Kaggle start of V2-dual (team, B06); load and worker crash (B05) |
-| B05 Verification | External failover/recovery script | Load tests, worker crash, full regression on integrated V2 |
+| B05 Verification | Every work-plan scenario verified: PostgreSQL suite plus `SettlementWorkerCrashTest` (worker killed inside its transaction) and 1000 Dutch buyers; through Nginx with k6: 100/1000 buyers, one instance killed or stopped at 100 and 300 requests/s, a settlement worker killed while 3000 auctions drain; full regression (284 tests) and OpenAPI identical to V1. Fix found: `least_conn` balancing (a rejoining cold instance was overloaded under round robin) | V1/V2 benchmark (B06) |
 | B06 Benchmark and handoff | Notification publisher, contract draft, ADR drafts | Benchmarks V1/V2-single/V2-dual, final handoff, `phase2-v2` tag |
 
 ## 3. Findings at V0
@@ -89,3 +89,7 @@ Decisions and alternatives: [ADR-003](../adr/ADR-003-transaction-boundary.md) (b
 - Nothing in this report is a benchmark result yet.
 - The two-instance deployment shares one PostgreSQL: the database remains a single point of failure.
 - Dedicated-worker mode has no automatic settlement failover.
+- A POST in flight on an instance that dies returns 502 and its outcome is unknown to the client (B05).
+- A restarted instance needs 14–25 s until it serves again; a `docker kill`ed one is not restarted by
+  Docker (B05). Settlement workers on both instances duplicate work on the same auctions (B05: a
+  3000-auction burst drains in 17–20 s).

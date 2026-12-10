@@ -1,0 +1,63 @@
+PostgreSQL race suite results
+=============================
+Application code : B05: worker killed mid-settlement (pg_terminate_backend) and 1000 concurrent Dutch buyers (KRONYKA_PG_TEST_BUYERS=1000)
+Git revision     : 5104d65
+Recorded         : 2026-12-10T15:41:21+07:00
+
+PASSED = every assertion held. FAILED = an assertion failed (the invariant was violated in that run).
+ERROR = the run never reached its assertions (harness or infrastructure problem); not a violation.
+The [race-evidence] lines of a test class follow its runs in execution order; a run that ends in
+ERROR before recording prints no line, so match lines to runs by their content, not by position.
+
+Summary
+-------
+DutchMultiInstanceRaceTest: 19 runs, 0 failed, 0 errors, 0 skipped
+SettlementWorkerCrashTest: 3 runs, 0 failed, 0 errors, 0 skipped
+Total: 22 runs, 0 failed, 0 errors, 0 skipped
+
+Details
+-------
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 1 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 2 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 3 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 4 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 5 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 6 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 7 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 8 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 9 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 10 of 10
+PASSED  DutchMultiInstanceRaceTest > cancel lands while a purchase is paused after reading the auction() :: repetition 1 of 3
+PASSED  DutchMultiInstanceRaceTest > cancel lands while a purchase is paused after reading the auction() :: repetition 2 of 3
+PASSED  DutchMultiInstanceRaceTest > cancel lands while a purchase is paused after reading the auction() :: repetition 3 of 3
+PASSED  DutchMultiInstanceRaceTest > purchase lands while a cancel is paused after reading the auction() :: repetition 1 of 3
+PASSED  DutchMultiInstanceRaceTest > purchase lands while a cancel is paused after reading the auction() :: repetition 2 of 3
+PASSED  DutchMultiInstanceRaceTest > purchase lands while a cancel is paused after reading the auction() :: repetition 3 of 3
+PASSED  DutchMultiInstanceRaceTest > exactly one of many concurrent buyers wins() :: repetition 1 of 3
+PASSED  DutchMultiInstanceRaceTest > exactly one of many concurrent buyers wins() :: repetition 2 of 3
+PASSED  DutchMultiInstanceRaceTest > exactly one of many concurrent buyers wins() :: repetition 3 of 3
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-cancel-during-buy | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-cancel-during-buy | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-cancel-during-buy | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-during-cancel | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-during-cancel | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-during-cancel | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-1000-buyers | successes=1 | failures={409 DutchPurchaseConflictException=999} | final.status=SOLD | final.version=1 | final.price=950000
+        [race-evidence] dutch-1000-buyers | successes=1 | failures={409 DutchPurchaseConflictException=999} | final.status=SOLD | final.version=1 | final.price=950000
+        [race-evidence] dutch-1000-buyers | successes=1 | failures={409 DutchPurchaseConflictException=999} | final.status=SOLD | final.version=1 | final.price=950000
+PASSED  SettlementWorkerCrashTest > a worker killed mid-settlement rolls back and the next worker settles once() :: repetition 1 of 3
+PASSED  SettlementWorkerCrashTest > a worker killed mid-settlement rolls back and the next worker settles once() :: repetition 2 of 3
+PASSED  SettlementWorkerCrashTest > a worker killed mid-settlement rolls back and the next worker settles once() :: repetition 3 of 3
+        [race-evidence] worker-killed-mid-settlement | backendState=idle in transaction | terminated=t | crashedWorker=FAIL(unmapped TransactionSystemException: FATAL: terminating connection due to administrator command) | statusAfterCrash=COMMIT | writesAfterCrash=0 | survivor.settled=1 | survivor.errors=0 | recoveryRun=48.850700ms | victim=SETTLED/true/150000 | writesPerAuction=1+1
+        [race-evidence] worker-killed-mid-settlement | backendState=idle in transaction | terminated=t | crashedWorker=FAIL(unmapped TransactionSystemException: FATAL: terminating connection due to administrator command) | statusAfterCrash=COMMIT | writesAfterCrash=0 | survivor.settled=1 | survivor.errors=0 | recoveryRun=23.270800ms | victim=SETTLED/true/150000 | writesPerAuction=1+1
+        [race-evidence] worker-killed-mid-settlement | backendState=idle in transaction | terminated=t | crashedWorker=FAIL(unmapped TransactionSystemException: FATAL: terminating connection due to administrator command) | statusAfterCrash=COMMIT | writesAfterCrash=0 | survivor.settled=1 | survivor.errors=0 | recoveryRun=25.797900ms | victim=SETTLED/true/150000 | writesPerAuction=1+1

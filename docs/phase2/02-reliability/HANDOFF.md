@@ -60,7 +60,13 @@ questions.
   waits on row locks and records no-ops; `SKIP LOCKED` claims are deferred until measurements need them.
 - Dedicated-worker fallback (`KRONYKA_APP2_SETTLEMENT_ENABLED=false`): no automatic settlement failover.
 - Notifications are best-effort and can be lost on a crash between commit and publication.
-- *Pending*: limitations found during B05.
+- A POST in flight on an instance that dies returns 502 (Nginx does not resend it); the client does not
+  know whether it was applied.
+- A restarted instance is healthy after about 14 s and receives traffic again 14–25 s after its start
+  (Nginx re-resolution and passive health, 10 s each). A container stopped with `docker kill` is not
+  restarted by Docker; a crashed process is.
+- Nginx balances by least connections, so a cold, restarted instance gets less traffic while its JIT warms
+  up; with round robin it was overloaded at 300 requests/s (RESULTS.md, B05 finding 1).
 
 ## Results
 

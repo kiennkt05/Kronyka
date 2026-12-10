@@ -1,0 +1,29 @@
+OpenAPI document: V2 branch compared with V1 (B05)
+==================================================
+V1 : origin/main 64f0d0a (git archive), bootJar
+V2 : branch phase2/02-reliability at 5104d65 + B05 test changes (no main code change), bootJar
+Run: java -jar <jar> --server.port=<port> --spring.datasource.url=jdbc:h2:mem:<name>
+     --spring.datasource.driver-class-name=org.h2.Driver --kronyka.auction.settlement.enabled=false
+     JDK 25.0.5; GET /v3/api-docs from each; the 'servers' entry (local URL) removed before comparing
+Recorded: 2026-12-10
+
+V1 document: 37521 bytes, normalized sha256 0f04ed685e117c60268e4e5ad1e161a161795b761ac71701fa1649be23d5ee27
+V2 document: 37521 bytes, normalized sha256 0f04ed685e117c60268e4e5ad1e161a161795b761ac71701fa1649be23d5ee27
+operations V1 14 V2 14, same set: True
+documents equal after removing 'servers': True
+
+Operations:
+  DELETE /api/auctions/{id}
+  GET    /api/auctions
+  GET    /api/auctions/{id}
+  GET    /api/auctions/{id}/price
+  GET    /api/auth/me
+  GET    /scalar
+  GET    /scalar/scalar.js
+  POST   /api/auctions
+  POST   /api/auctions/dutch
+  POST   /api/auctions/{id}/buy-dutch
+  POST   /api/auctions/{id}/commit
+  POST   /api/auctions/{id}/reveal
+  POST   /api/auth/login
+  POST   /api/auth/register

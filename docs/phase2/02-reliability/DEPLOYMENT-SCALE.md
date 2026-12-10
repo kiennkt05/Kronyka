@@ -89,10 +89,18 @@ settlement then resumes with the oldest expired auctions first, no manual step n
 
 ## Gateway behaviour when an instance is down
 
-- Nginx marks an instance as failed after 2 errors and skips it for 10 s (passive health checks).
+- Requests go to the instance with the fewest active requests (`least_conn`). A restarted instance is slow
+  until its JIT is warm, so it gets less traffic at first; with round robin it got half at once and fell
+  behind at 300 requests/s (B05: 30 % timeouts for about 18 s, 0 with `least_conn`).
+- Nginx marks an instance as failed after 2 errors and skips it for 10 s (passive health checks); it also
+  re-resolves the instance names every 10 s. A restarted instance therefore receives traffic again 14–25 s
+  after its start command (healthy after about 14 s).
 - A request that cannot reach an instance, or gets 502/503/504, is retried once on the other instance.
 - Nginx never re-sends a POST that already reached an instance, so a write is not executed twice by the
-  proxy; such a request returns an error to the client instead.
+  proxy; such a request returns 502 to the client, which cannot tell whether it was applied (B05: 0–50
+  per outage at 300 requests/s, none with a graceful stop).
+- `restart: unless-stopped` restarts a crashed process but not a container stopped with `docker kill` or
+  `docker stop`; start it again with `docker compose -p kronyka-scale start <service>`.
 - Responses carry `X-Kronyka-Upstream` (the instance address) for tests and diagnostics.
 
 ## Resource budget for benchmarks
@@ -118,4 +126,4 @@ and Nginx there is an open team question (B06).
 ## Open items
 
 - Kaggle (no Docker): how V2-dual is started for the official benchmark (team decision, B06).
-- Behaviour under concurrent load and a worker crash during settlement (B05).
+- Concurrency and resilience checks: `deploy/scale-test/README.md`; results in RESULTS.md (B05).

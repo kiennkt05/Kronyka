@@ -62,4 +62,5 @@ throughput, and Redis is out of scope for this stage.
 ### Risks
 - A long settlement transaction blocks reveals and cancellation of that auction; keep one auction per transaction.
 - If an instance dies mid-settlement, PostgreSQL rolls the transaction back; the auction stays expired and
-  is picked up by the next poll (to be verified in B05 "worker killed during transaction").
+  is picked up by the next poll. Verified in B05: `SettlementWorkerCrashTest` and `settlement-crash.sh`
+  (SIGKILL inside a settlement transaction while both instances drain 3000 auctions: each settled once).

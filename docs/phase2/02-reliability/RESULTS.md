@@ -170,6 +170,55 @@ starts in the `benchmark` profile, and splits the V1 benchmark budget between th
 Single sequential client, not a load test. Raw output:
 [evidence/b04-v1-scale-smoke.txt](evidence/b04-v1-scale-smoke.txt).
 
+### B05 verification (2026-12-10)
+
+Every scenario of the work plan, on PostgreSQL 18.7. The suite runs real independent transactions on
+committed fixtures; the scale scripts (`deploy/scale-test`, README there) drive the two-instance
+deployment through Nginx with k6 and check the stored state afterwards. Laptop runs, not the B06 benchmark.
+
+| Scenario | Evidence | Result |
+|---|---|---|
+| 100 / 1000 buyers for one Dutch auction | `DutchMultiInstanceRaceTest` (100 buyers in the regression; 1000 buyers × 3 with `KRONYKA_PG_TEST_BUYERS=1000`); `dutch-buyers.sh` through the gateway, 100 × 3 and 1000 × 3 | every trial: one purchase, every other buyer HTTP 409; stored SOLD with the winning buyer and price, version 1, one committed SOLD write; 0 deadlocks; up to 9 backends waiting on the row lock. Gateway, 1000 buyers: burst done in 2.3–2.9 s, P95 2.1–2.6 s, P99 2.3–2.7 s |
+| Concurrent Dutch buy and cancel | `DutchMultiInstanceRaceTest` (paused both ways, 10 free starts) | one legal terminal outcome, no double sale |
+| Vickrey commit vs cancel | `VickreyCommitCancelRaceTest`, `UncommittedWriteRaceTest` | no commitment accepted on a cancelled auction |
+| Two first commits by one bidder | `VickreyConcurrentCommitTest` | one row, responses match it, original timestamp kept |
+| Recommit vs reveal at the boundary | `VickreyRecommitRevealRaceTest`, `AgreedConcurrencyRulesTest` | no stale overwrite, phase rules hold (database clock) |
+| Reveal vs settlement | `VickreyRevealSettlementRaceTest` | settlement includes every accepted reveal; no reveal accepted after it |
+| Cancel vs settlement | `VickreyCancelSettlementRaceTest` | one terminal state |
+| Two settlement workers | `ConcurrentSettlementTest`, `SettlementWorkerRaceTest`; `settlement-crash.sh` (both instances drain 3000 auctions, 4 runs) | one committed settlement write per auction |
+| Worker killed during its transaction | `SettlementWorkerCrashTest` (new, 3 runs): a worker paused after its uncommitted settlement write has its connection terminated; `settlement-crash.sh`: SIGKILL of an instance during the drain, 4 runs (2 confirmed inside an open transaction by the PostgreSQL log, 1 just outside it, 1 untargeted) | the transaction rolls back (nothing committed, auction still due), the next run settles it once in 23–49 ms (no leftover lock), an earlier settlement is unchanged. System level: 3000/3000 settled once with the expected winner and price, none left due, 0 deadlocks; the other instance kept settling (longest pause 1.6–4.1 s) |
+| One instance stopped | `failover-load.sh`: k6 at 100 and 300 requests/s, kill and graceful stop of either instance, 10 runs | while one instance is down the other serves everything: 0 errors in 8 runs; 50 and 1 POST errors (502) in the two round-robin runs at 300/s (writes in flight on the killed instance). Restarted instance healthy after 13.3–14.1 s; see the findings below |
+| OpenAPI and all existing tests | full regression with PostgreSQL; OpenAPI document compared with V1 | 284 tests pass with PostgreSQL enabled (5 skipped, as before; race suite 75 runs, 0 failed); `bootJar` builds; the OpenAPI document is identical to V1 (14 operations, only the local server URL differs) |
+
+Findings:
+
+1. **Rejoining instance overloaded under round robin.** A restarted instance is slow until its JIT is warm
+   (1 CPU). With round robin it received half of the traffic at once: at 300 requests/s, 30–32 % of the
+   requests timed out for about 18 s after it rejoined, more errors than during the outage itself
+   (P95 9.7 s). At 100 requests/s it stayed error-free, with P95 0.6–1.2 s right after the rejoin. Fix:
+   `least_conn` in `deploy/nginx/nginx.conf`, so the slow instance gets fewer requests. Same 300/s runs
+   afterwards: 0 errors, P95 44–53 ms after the rejoin, the restarted instance taking 13–14 % of the
+   requests in its first 10 s.
+2. **A write in flight on a killed instance fails.** Nginx does not resend a POST that reached an
+   instance, so it is never executed twice by the proxy; the client gets 502 and does not know whether
+   it was applied. Observed: 50 of 10467 requests (0.48 %) at 300/s with a cold instance, 1 with warm
+   instances, 0 in the other runs. A graceful stop produced no error.
+3. **Time until a restarted instance serves again.** Healthy after 13.3–14.1 s; first response 13.9–15.4 s
+   after its start command in most runs, 21.4 s once and more than 24.5 s once (Nginx re-resolves the
+   instance name every 10 s and skips a failed instance for 10 s). Capacity is reduced, not lost, in that
+   time: one warm instance served 300 requests/s alone (P95 15–665 ms).
+4. **Settlement burst.** 3000 auctions due at the same instant were drained in 17–20 s (about 150–175 per
+   second with both workers), lag P50 8.6–10.4 s, P95 16.8–19.8 s. Both workers select the same oldest
+   auctions, so they mostly wait on each other's row locks (at most 1 backend waiting at a time); a kill
+   paused progress for at most 4.1 s.
+5. **`docker kill` is not restarted automatically.** `restart: unless-stopped` treats it as a manual stop;
+   a process crash (for example OOM) is restarted. Bringing a killed instance back is an operator step.
+
+Raw output: [evidence/b05-scale-load-run.txt](evidence/b05-scale-load-run.txt),
+[evidence/b05-pg-crash-1000-buyers.txt](evidence/b05-pg-crash-1000-buyers.txt),
+[evidence/b05-full-regression-run.txt](evidence/b05-full-regression-run.txt),
+[evidence/b05-openapi-vs-v1.txt](evidence/b05-openapi-vs-v1.txt).
+
 ## 4. Benchmarks (V1, V2-single, V2-dual)
 
 Pending (B06), following `docs/phase2/BENCHMARK_PROTOCOL.md` from Member 1.
