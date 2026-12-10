@@ -78,7 +78,8 @@ Decisions and alternatives: [ADR-003](../adr/ADR-003-transaction-boundary.md) (b
 
 1. Documented status for a Dutch purchase on a non-active auction: `AGENTS.md` says 409, OpenAPI and code
    say 400 (only `SOLD` gives 409). The race suite also shows a losing seller gets 400 for a concurrent change.
-2. Whether Vickrey writes increment `auction.version` (visible in the API; used by the notification contract).
+2. ~~Whether Vickrey writes increment `auction.version`~~: not needed. The notification contract agreed with
+   Member 3 carries no revision (NOTIFICATION-CONTRACT.md), so `auction.version` stays the Dutch optimistic lock.
 3. How the official benchmark runs the two-instance topology on Kaggle, where Docker is not available.
 4. Who reruns V1 for the V1/V2 comparison (team plan: Member 1; work plan: Member 2).
 5. ~~Migration tool and the controlled migration step~~: settled by V1 (plain SQL with psql); the

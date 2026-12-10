@@ -4,11 +4,11 @@ import example.kronyka.domain.event.AuctionChange
 import example.kronyka.domain.event.AuctionChangePublisher
 import example.kronyka.domain.event.AuctionChangeType
 import example.kronyka.domain.event.RecordingAuctionChangePublisher
-import example.kronyka.domain.model.AuctionType
 import io.kotest.assertions.throwables.shouldNotThrowAny
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -24,12 +24,12 @@ class AfterCommitPublisherTest {
 
     private val tx by lazy { TransactionTemplate(transactionManager) }
 
-    private val change = AuctionChange(Uuid.random(), AuctionType.DUTCH, AuctionChangeType.DUTCH_PURCHASED, 1L)
+    private val change = AuctionChange(Uuid.random(), AuctionChangeType.DUTCH_PURCHASED)
 
     @Test
     fun `publishes only once the transaction has committed`() {
         val recorder = RecordingAuctionChangePublisher()
-        val publisher = AfterCommitPublisher(recorder)
+        val publisher = publisher(recorder)
 
         tx.executeWithoutResult {
             publisher.publishAfterCommit(change)
@@ -42,7 +42,7 @@ class AfterCommitPublisherTest {
     @Test
     fun `a rolled-back transaction publishes nothing`() {
         val recorder = RecordingAuctionChangePublisher()
-        val publisher = AfterCommitPublisher(recorder)
+        val publisher = publisher(recorder)
 
         tx.executeWithoutResult { status ->
             publisher.publishAfterCommit(change)
@@ -55,7 +55,7 @@ class AfterCommitPublisherTest {
     @Test
     fun `a failure after registration rolls back and publishes nothing`() {
         val recorder = RecordingAuctionChangePublisher()
-        val publisher = AfterCommitPublisher(recorder)
+        val publisher = publisher(recorder)
 
         shouldThrow<IllegalStateException> {
             tx.executeWithoutResult {
@@ -68,18 +68,21 @@ class AfterCommitPublisherTest {
     }
 
     @Test
-    fun `a failing listener does not surface to the committed caller`() {
-        val publisher = AfterCommitPublisher(AuctionChangePublisher { error("listener down") })
+    fun `a failing listener does not surface to the committed caller and is counted`() {
+        val publisher = publisher(AuctionChangePublisher { error("listener down") })
 
         shouldNotThrowAny {
             tx.executeWithoutResult { publisher.publishAfterCommit(change) }
         }
+        publisher.failureCount() shouldBe 1L
     }
 
     @Test
     fun `refuses to publish outside a transaction`() {
-        val publisher = AfterCommitPublisher(RecordingAuctionChangePublisher())
+        val publisher = publisher(RecordingAuctionChangePublisher())
 
         shouldThrow<IllegalStateException> { publisher.publishAfterCommit(change) }
     }
+
+    private fun publisher(target: AuctionChangePublisher) = AfterCommitPublisher(target, SimpleMeterRegistry())
 }

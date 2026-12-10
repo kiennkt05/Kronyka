@@ -3,7 +3,6 @@ package example.kronyka.infrastructure.transaction
 import example.kronyka.domain.event.AuctionChange
 import example.kronyka.domain.event.AuctionChangeType
 import example.kronyka.domain.model.Auction
-import example.kronyka.domain.model.AuctionType
 import example.kronyka.domain.model.DutchAuction
 import example.kronyka.domain.model.SettlementAttempt
 import example.kronyka.domain.model.VickreyAuction
@@ -48,7 +47,7 @@ class TransactionalAuctionUseCases(
         operation = {
             vickreyAuctionService.createVickreyAuction(sellerId, title, startTime, reservePrice, commitEndTime, revealEndTime)
         },
-        change = { AuctionChange(it.id, AuctionType.VICKREY, AuctionChangeType.CREATED, it.version) },
+        change = { AuctionChange(it.id, AuctionChangeType.AUCTION_CREATED) },
     )
 
     override fun createDutchAuction(
@@ -66,36 +65,34 @@ class TransactionalAuctionUseCases(
                 sellerId, title, startPrice, floorPrice, stepDecrement, stepIntervalSeconds, startTime, endTime,
             )
         },
-        change = { AuctionChange(it.id, AuctionType.DUTCH, AuctionChangeType.CREATED, it.version) },
+        change = { AuctionChange(it.id, AuctionChangeType.AUCTION_CREATED) },
     )
 
     override fun cancelAuction(auctionId: Uuid, sellerId: Uuid): Auction = write(
         operation = { auctionService.cancelAuction(auctionId, sellerId) },
-        change = { AuctionChange(it.id, it.type, AuctionChangeType.CANCELLED, it.version) },
+        change = { AuctionChange(it.id, AuctionChangeType.AUCTION_CANCELLED) },
     )
 
     override fun commitBid(auctionId: Uuid, bidderId: Uuid, blindHash: String, lockupDeposit: Long): VickreyBid = write(
         operation = { vickreyAuctionService.commitBid(auctionId, bidderId, blindHash, lockupDeposit) },
-        change = { AuctionChange(it.auctionId, AuctionType.VICKREY, AuctionChangeType.BID_COMMITTED, auctionVersion = null) },
+        change = { AuctionChange(it.auctionId, AuctionChangeType.BID_COMMITTED) },
     )
 
     override fun revealBid(auctionId: Uuid, bidderId: Uuid, actualBid: Long, secretSalt: String): VickreyBid = write(
         operation = { vickreyAuctionService.revealBid(auctionId, bidderId, actualBid, secretSalt) },
-        change = { AuctionChange(it.auctionId, AuctionType.VICKREY, AuctionChangeType.BID_REVEALED, auctionVersion = null) },
+        change = { AuctionChange(it.auctionId, AuctionChangeType.BID_REVEALED) },
     )
 
     override fun buyDutchAuction(auctionId: Uuid, buyerId: Uuid): DutchAuction = write(
         operation = { dutchAuctionService.buyNow(auctionId, buyerId) },
-        change = { AuctionChange(it.id, AuctionType.DUTCH, AuctionChangeType.DUTCH_PURCHASED, it.version) },
+        change = { AuctionChange(it.id, AuctionChangeType.DUTCH_PURCHASED) },
     )
 
     override fun settleVickreyAuction(auctionId: Uuid): SettlementAttempt = write(
         operation = { vickreyAuctionService.settleIfDue(auctionId) },
         // A no-op changed nothing, so there is nothing to announce.
         change = { attempt ->
-            (attempt as? SettlementAttempt.Settled)?.let {
-                AuctionChange(it.auctionId, AuctionType.VICKREY, AuctionChangeType.VICKREY_SETTLED, auctionVersion = null)
-            }
+            (attempt as? SettlementAttempt.Settled)?.let { AuctionChange(it.auctionId, AuctionChangeType.VICKREY_SETTLED) }
         },
     )
 

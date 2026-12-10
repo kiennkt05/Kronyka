@@ -9,7 +9,6 @@ import example.kronyka.domain.event.AuctionChangeType
 import example.kronyka.domain.event.RecordingAuctionChangePublisher
 import example.kronyka.domain.model.AuctionNotFoundException
 import example.kronyka.domain.model.AuctionStatus
-import example.kronyka.domain.model.AuctionType
 import example.kronyka.domain.model.VickreyAuction
 import example.kronyka.domain.model.VickreyBid
 import example.kronyka.domain.repository.AuctionRepository
@@ -28,6 +27,7 @@ import io.kotest.matchers.collections.shouldContainOnly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry
 import org.jetbrains.exposed.v1.jdbc.deleteAll
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
@@ -94,7 +94,7 @@ class TransactionalAuctionUseCasesTest {
             seller, "After-commit test", 1_000_000, 500_000, 10_000, 60, now - 1.minutes, now + 1.hours,
         )
 
-        publisher.changes shouldBe listOf(AuctionChange(auction.id, AuctionType.DUTCH, AuctionChangeType.CREATED, 0L))
+        publisher.changes shouldBe listOf(AuctionChange(auction.id, AuctionChangeType.AUCTION_CREATED))
         visibleWhenPublished shouldBe listOf(true)
     }
 
@@ -145,18 +145,16 @@ class TransactionalAuctionUseCasesTest {
         // A duplicate settlement is a no-op: it changes nothing, so it announces nothing (B06 contract).
         useCases.settleVickreyAuction(expired.id).shouldBeInstanceOf<SettlementAttempt.AlreadySettled>()
 
-        publisher.changes.map { it.auctionId to it.type } shouldBe listOf(
-            sold.id to AuctionChangeType.CREATED,
+        publisher.changes.map { it.auctionId to it.changeType } shouldBe listOf(
+            sold.id to AuctionChangeType.AUCTION_CREATED,
             sold.id to AuctionChangeType.DUTCH_PURCHASED,
-            cancelled.id to AuctionChangeType.CREATED,
-            cancelled.id to AuctionChangeType.CANCELLED,
-            open.id to AuctionChangeType.CREATED,
+            cancelled.id to AuctionChangeType.AUCTION_CREATED,
+            cancelled.id to AuctionChangeType.AUCTION_CANCELLED,
+            open.id to AuctionChangeType.AUCTION_CREATED,
             open.id to AuctionChangeType.BID_COMMITTED,
             revealing.id to AuctionChangeType.BID_REVEALED,
             expired.id to AuctionChangeType.VICKREY_SETTLED,
         )
-        publisher.changes.single { it.type == AuctionChangeType.DUTCH_PURCHASED }.auctionVersion shouldBe 1L
-        publisher.changes.single { it.type == AuctionChangeType.CANCELLED }.auctionVersion shouldBe 1L
     }
 
     @Test
@@ -170,7 +168,7 @@ class TransactionalAuctionUseCasesTest {
             AuctionService(auctions, vickrey),
             vickrey,
             DutchAuctionService(auctions, DutchPriceCalculator()),
-            AfterCommitPublisher(RecordingAuctionChangePublisher()),
+            AfterCommitPublisher(RecordingAuctionChangePublisher(), SimpleMeterRegistry()),
         )
         val seller = user()
         val now = Clock.System.now()
@@ -193,7 +191,7 @@ class TransactionalAuctionUseCasesTest {
     }
 
     private fun useCases(publisher: AuctionChangePublisher) = TransactionalAuctionUseCases(
-        tx, auctionService, vickreyAuctionService, dutchAuctionService, AfterCommitPublisher(publisher),
+        tx, auctionService, vickreyAuctionService, dutchAuctionService, AfterCommitPublisher(publisher, SimpleMeterRegistry()),
     )
 
     /** Looks the auction up on another thread, so through another connection and transaction. */

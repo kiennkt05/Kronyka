@@ -89,5 +89,5 @@ Point 4's no-op for a losing settlement lands with B03; until then the losing wo
   unsupported, use `FOR UPDATE` on H2 only, and rely on the PostgreSQL suite for locking semantics.
 - Transactions now hold row locks for the whole write; keep them short and never call external services
   inside them (notifications are sent after commit).
-- Whether Vickrey writes should increment `auction.version` is an open team decision (it is visible in
-  the API and used by the notification contract).
+- Vickrey writes do not increment `auction.version`; the notification contract agreed with Member 3
+  carries no revision, so none is needed (NOTIFICATION-CONTRACT.md).

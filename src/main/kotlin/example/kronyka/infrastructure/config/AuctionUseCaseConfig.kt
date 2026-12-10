@@ -9,6 +9,7 @@ import example.kronyka.infrastructure.event.LoggingAuctionChangePublisher
 import example.kronyka.infrastructure.time.DatabaseTimeSource
 import example.kronyka.infrastructure.transaction.AfterCommitPublisher
 import example.kronyka.infrastructure.transaction.TransactionalAuctionUseCases
+import io.micrometer.core.instrument.MeterRegistry
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.transaction.PlatformTransactionManager
@@ -39,11 +40,12 @@ class AuctionUseCaseConfig {
         vickreyAuctionService: VickreyAuctionService,
         dutchAuctionService: DutchAuctionService,
         auctionChangePublisher: AuctionChangePublisher,
+        meterRegistry: MeterRegistry,
     ): AuctionUseCases = TransactionalAuctionUseCases(
         transactions = TransactionTemplate(transactionManager),
         auctionService = auctionService,
         vickreyAuctionService = vickreyAuctionService,
         dutchAuctionService = dutchAuctionService,
-        changes = AfterCommitPublisher(auctionChangePublisher),
+        changes = AfterCommitPublisher(auctionChangePublisher, meterRegistry),
     )
 }

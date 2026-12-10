@@ -48,10 +48,12 @@ check in that script (DEPLOYMENT-SCALE.md, "Schema step"). Redis needs no migrat
 
 ## Notification integration
 
-See [NOTIFICATION-CONTRACT.md](NOTIFICATION-CONTRACT.md): port, payload, coverage (HTTP and scheduler
-writes), after-commit timing, best-effort failure semantics, and the time-based changes that never produce
-a notification. *Pending*: wiring into the controller and scheduler on V1, final answers to the open
-questions.
+See [NOTIFICATION-CONTRACT.md](NOTIFICATION-CONTRACT.md), agreed with Member 3 on 2026-12-10: payload
+`auctionId` + `changeType`, six change types, coverage of HTTP and scheduler writes, after-commit timing
+on the calling thread, best-effort delivery without retry (failures logged and counted in
+`kronyka.auction.change.publish.failures`), and the time-based changes that never produce a notification.
+Every write already goes through it; the cache invalidator replaces the `auctionChangePublisher` bean in
+`AuctionUseCaseConfig`.
 
 ## Known limitations
 
