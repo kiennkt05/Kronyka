@@ -22,7 +22,9 @@
 
 2. **Concurrency Control (Dutch Auction)**:
    - "Buy Now" (`POST /api/auctions/{id}/buy-dutch`) MUST use optimistic locking (`version` check).
-   - If version mismatches or auction is no longer `ACTIVE`, immediately throw an exception mapped to HTTP `409 Conflict`.
+   - If the auction is already `SOLD` or the version check fails (a concurrent purchase or cancellation), throw an exception mapped to HTTP `409 Conflict` (`DUTCH_PURCHASE_CONFLICT`).
+   - Any other non-buyable state (cancelled, outside the active window, self-purchase) returns HTTP `400 Bad Request` (`INVALID_AUCTION_STATE`), as in the OpenAPI document.
+   - A seller whose cancellation loses the version check to a purchase receives `400 Bad Request` (`INVALID_AUCTION_STATE`).
 
 3. **Vickrey Cryptographic Verification**:
    - Commit phase: Store `blind_hash` and `lockup_deposit >= actual_bid`. Never leak `actual_bid`.

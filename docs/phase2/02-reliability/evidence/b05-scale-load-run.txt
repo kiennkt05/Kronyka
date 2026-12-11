@@ -1,0 +1,199 @@
+B05: concurrency and resilience through the two-instance deployment
+====================================================================
+Application code : branch phase2/02-reliability at 5104d65 (V1 + B02 + B03 + B04 rework)
+Scripts          : deploy/scale-test/{dutch-buyers,failover-load,settlement-crash}.sh, k6/*.js, sql/*.sql, b05_report.py
+Deployment       : docker compose -f compose.yaml -f compose.scale.yaml -p kronyka-scale up -d --build --wait
+                   SPRING_PROFILES_ACTIVE=benchmark, KRONYKA_AUCTION_SETTLEMENT_BATCH_SIZE=500,
+                   KRONYKA_AUCTION_SETTLEMENT_FIXED_DELAY_MS=500, secrets random (not recorded), other settings default:
+                   per instance 1 CPU, 768 MiB, heap -Xms128m -Xmx512m, G1, pool 5; Nginx 0.25 CPU / 64 MiB
+Load generator   : grafana/k6:1.6.1 in a container on the deployment network (same host, not resource-limited)
+Host             : Windows 11, Docker Desktop 29.8.0, 16 CPUs / 7.6 GiB visible to Docker; PostgreSQL 18.7
+Recorded         : 2026-12-10
+Database figures : "lock samples" = pg_stat_activity sampled every 100 ms (backends waiting on a lock);
+                   deadlocks = pg_stat_database.deadlocks difference over the run.
+This is a verification run on a laptop, not the official benchmark (B06, Kaggle protocol).
+
+1. Dutch purchase race through the gateway (dutch-buyers.sh)
+------------------------------------------------------------
+== Dutch race through the gateway | buyers=100 trials=3 project=kronyka-scale
+trial 1: buyers=100 statuses={'200': 1, '409': 99} instances={'172.22.0.3:8080': 50, '172.22.0.4:8080': 50} wall=1061ms p50=795 p95=1000 p99=1004 max=1006ms | stored status=SOLD price=2000 version=1 sold_writes=1 | PASS
+trial 2: buyers=100 statuses={'200': 1, '409': 99} instances={'172.22.0.4:8080': 50, '172.22.0.3:8080': 50} wall=598ms p50=453 p95=582 p99=592 max=595ms | stored status=SOLD price=2000 version=1 sold_writes=1 | PASS
+trial 3: buyers=100 statuses={'200': 1, '409': 99} instances={'172.22.0.3:8080': 50, '172.22.0.4:8080': 50} wall=536ms p50=421 p95=516 p99=521 max=530ms | stored status=SOLD price=2000 version=1 sold_writes=1 | PASS
+database: lock samples=184 with_waiters=7 max_waiting=9 mean_waiting=0.17 deadlocks=0
+== PASS
+
+== Dutch race through the gateway | buyers=1000 trials=3 project=kronyka-scale
+trial 1: buyers=1000 statuses={'200': 1, '409': 999} instances={'172.22.0.3:8080': 500, '172.22.0.4:8080': 500} wall=2904ms p50=2071 p95=2573 p99=2670 max=2778ms | stored status=SOLD price=2000 version=1 sold_writes=1 | PASS
+trial 2: buyers=1000 statuses={'200': 1, '409': 999} instances={'172.22.0.4:8080': 500, '172.22.0.3:8080': 500} wall=2475ms p50=1854 p95=2321 p99=2409 max=2421ms | stored status=SOLD price=2000 version=1 sold_writes=1 | PASS
+trial 3: buyers=1000 statuses={'200': 1, '409': 999} instances={'172.22.0.3:8080': 500, '172.22.0.4:8080': 500} wall=2323ms p50=1413 p95=2142 p99=2259 max=2269ms | stored status=SOLD price=2000 version=1 sold_writes=1 | PASS
+database: lock samples=501 with_waiters=11 max_waiting=9 mean_waiting=0.08 deadlocks=0
+== PASS
+(These two runs used the round-robin gateway; the purchase path does not depend on the balancing rule.)
+
+2. One instance down under constant load (failover-load.sh)
+-----------------------------------------------------------
+Mix: 70 % auction detail, 20 % Dutch price, 10 % Dutch auction creation (POST). Windows: before the outage,
+from the stop/kill until the restarted instance is reported healthy by Docker, and after that.
+"serving ... after its start command" = first successful response from the restarted instance.
+
+2a. Round-robin gateway (nginx.conf before this change)
+
+== Failover under load | service=app mode=kill rate=100/s duration=60s down_at=15s up_at=35s
+service=app mode=kill rate=100/s down_at=15.6s start_at=36.3s healthy_at=50.2s
+  before           15.6s requests=1564 ok=1564 errors=0 (0.00%) goodput=100.1/s p95=38ms p99=153ms errors_by_kind={} instances={'172.22.0.3:8080': 782, '172.22.0.4:8080': 782}
+  instance down    34.6s requests=3458 ok=3458 errors=0 (0.00%) goodput=100.0/s p95=8ms p99=34ms errors_by_kind={} instances={'172.22.0.3:8080': 18, '172.22.0.4:8080': 3440}
+  after recovery   10.9s requests=978 ok=978 errors=0 (0.00%) goodput=90.0/s p95=1197ms p99=1648ms errors_by_kind={} instances={'172.22.0.4:8080': 863, '172.22.0.3:8080': 115}
+  last error None ms after the outage began; restarted instance healthy 13911 ms and serving 21403 ms after its start command
+database: lock samples=634 with_waiters=0 max_waiting=0 mean_waiting=0.00 deadlocks=0
+== PASS
+
+== Failover under load | service=app-2 mode=kill rate=100/s duration=60s down_at=15s up_at=35s
+service=app-2 mode=kill rate=100/s down_at=15.4s start_at=36.2s healthy_at=50.1s
+  before           15.4s requests=1543 ok=1543 errors=0 (0.00%) goodput=100.1/s p95=14ms p99=52ms errors_by_kind={} instances={'172.22.0.3:8080': 772, '172.22.0.4:8080': 771}
+  instance down    34.7s requests=3469 ok=3469 errors=0 (0.00%) goodput=100.0/s p95=21ms p99=73ms errors_by_kind={} instances={'172.22.0.4:8080': 19, '172.22.0.3:8080': 3450}
+  after recovery    9.9s requests=989 ok=989 errors=0 (0.00%) goodput=100.0/s p95=645ms p99=783ms errors_by_kind={} instances={'172.22.0.3:8080': 528, '172.22.0.4:8080': 461}
+  last error None ms after the outage began; restarted instance healthy 13922 ms and serving 14613 ms after its start command
+database: lock samples=617 with_waiters=0 max_waiting=0 mean_waiting=0.00 deadlocks=0
+== PASS
+
+== Failover under load | service=app mode=stop rate=100/s duration=60s down_at=15s up_at=35s
+service=app mode=stop rate=100/s down_at=15.7s start_at=35.8s healthy_at=49.5s
+  before           15.7s requests=1570 ok=1570 errors=0 (0.00%) goodput=100.2/s p95=12ms p99=42ms errors_by_kind={} instances={'172.22.0.3:8080': 785, '172.22.0.4:8080': 785}
+  instance down    33.8s requests=3378 ok=3378 errors=0 (0.00%) goodput=100.0/s p95=12ms p99=48ms errors_by_kind={} instances={'172.22.0.4:8080': 3359, '172.22.0.3:8080': 19}
+  after recovery   10.5s requests=1052 ok=1052 errors=0 (0.00%) goodput=99.9/s p95=1232ms p99=1356ms errors_by_kind={} instances={'172.22.0.4:8080': 564, '172.22.0.3:8080': 488}
+  last error None ms after the outage began; restarted instance healthy 13660 ms and serving 14427 ms after its start command
+database: lock samples=619 with_waiters=0 max_waiting=0 mean_waiting=0.00 deadlocks=0
+== PASS
+
+300 requests/s, app cold at the start (restarted by the previous run):
+== Failover under load | service=app mode=kill rate=300/s duration=60s down_at=15s up_at=35s
+service=app mode=kill rate=300/s down_at=15.7s start_at=36.4s healthy_at=49.7s
+  before           15.7s requests=3910 ok=3910 errors=0 (0.00%) goodput=248.9/s p95=4494ms p99=4908ms errors_by_kind={} instances={'172.22.0.4:8080': 2158, '172.22.0.3:8080': 1752}
+  instance down    34.0s requests=10467 ok=10417 errors=50 (0.48%) goodput=306.2/s p95=2958ms p99=4171ms errors_by_kind={'write:502': 50} instances={'172.22.0.4:8080': 10417, '172.22.0.3:8080': 50}
+  after recovery   19.0s requests=2703 ok=1833 errors=870 (32.19%) goodput=96.5/s p95=9677ms p99=9936ms errors_by_kind={'detail:0': 621, 'price:0': 181, 'write:0': 68} instances={'172.22.0.4:8080': 1502, '172.22.0.3:8080': 331, 'none': 870}
+  last error 50934 ms after the outage began; restarted instance healthy 13282 ms and serving 14289 ms after its start command
+database: lock samples=707 with_waiters=0 max_waiting=0 mean_waiting=0.00 deadlocks=0
+== PASS   (the verdict then only required the restarted instance to serve again)
+
+300 requests/s after a 45 s warm-up of both instances at 150 requests/s (0 errors in the warm-up):
+== Failover under load | service=app-2 mode=kill rate=300/s duration=60s down_at=15s up_at=35s
+service=app-2 mode=kill rate=300/s down_at=15.3s start_at=36.0s healthy_at=50.1s
+  before           15.3s requests=4594 ok=4594 errors=0 (0.00%) goodput=300.1/s p95=47ms p99=126ms errors_by_kind={} instances={'172.22.0.4:8080': 2297, '172.22.0.3:8080': 2297}
+  instance down    34.8s requests=10450 ok=10449 errors=1 (0.01%) goodput=300.0/s p95=170ms p99=308ms errors_by_kind={'write:502': 1} instances={'172.22.0.4:8080': 51, '172.22.0.3:8080': 10399}
+  after recovery   18.2s requests=2188 ok=1531 errors=657 (30.03%) goodput=84.1/s p95=9726ms p99=9949ms errors_by_kind={'detail:0': 464, 'price:0': 129, 'write:0': 64} instances={'172.22.0.3:8080': 1128, '172.22.0.4:8080': 403, 'none': 657}
+  last error 50654 ms after the outage began; restarted instance healthy 14139 ms and serving 14360 ms after its start command
+database: lock samples=700 with_waiters=0 max_waiting=0 mean_waiting=0.00 deadlocks=0
+== PASS   (same remark)
+Status 0 = no response within the 10 s client timeout. The restarted instance (cold JIT, 1 CPU) received
+half of the traffic at once and fell behind; the errors stop once it is warm.
+
+2b. Least-connections gateway (least_conn added to deploy/nginx/nginx.conf, Nginx reloaded), each run
+after a 40-45 s warm-up at 150 requests/s:
+
+== Failover under load | service=app-2 mode=kill rate=300/s duration=60s down_at=15s up_at=35s
+service=app-2 mode=kill rate=300/s down_at=15.6s start_at=36.3s healthy_at=49.6s
+  before           15.6s requests=4678 ok=4678 errors=0 (0.00%) goodput=300.1/s p95=34ms p99=132ms errors_by_kind={} instances={'172.22.0.3:8080': 2451, '172.22.0.4:8080': 2227}
+  instance down    34.0s requests=10203 ok=10203 errors=0 (0.00%) goodput=300.0/s p95=28ms p99=88ms errors_by_kind={} instances={'172.22.0.3:8080': 10148, '172.22.0.4:8080': 55}
+  after recovery   10.4s requests=3120 ok=3120 errors=0 (0.00%) goodput=299.1/s p95=44ms p99=91ms errors_by_kind={} instances={'172.22.0.3:8080': 2678, '172.22.0.4:8080': 442}
+  last error None ms after the outage began; restarted instance healthy 13296 ms and serving 13930 ms after its start command
+database: lock samples=615 with_waiters=0 max_waiting=0 mean_waiting=0.00 deadlocks=0
+== PASS
+
+== Failover under load | service=app mode=kill rate=300/s duration=60s down_at=15s up_at=35s
+service=app mode=kill rate=300/s down_at=15.6s start_at=36.4s healthy_at=50.4s
+  before           15.6s requests=4675 ok=4675 errors=0 (0.00%) goodput=300.1/s p95=18ms p99=86ms errors_by_kind={} instances={'172.22.0.3:8080': 2636, '172.22.0.4:8080': 2039}
+  instance down    34.8s requests=10439 ok=10439 errors=0 (0.00%) goodput=300.0/s p95=376ms p99=489ms errors_by_kind={} instances={'172.22.0.3:8080': 74, '172.22.0.4:8080': 10365}
+  after recovery    9.7s requests=2887 ok=2887 errors=0 (0.00%) goodput=299.2/s p95=53ms p99=127ms errors_by_kind={} instances={'172.22.0.4:8080': 2513, '172.22.0.3:8080': 374}
+  last error None ms after the outage began; restarted instance healthy 13942 ms and serving 15404 ms after its start command
+database: lock samples=619 with_waiters=0 max_waiting=0 mean_waiting=0.00 deadlocks=0
+== PASS
+
+== Failover under load | service=app mode=stop rate=300/s duration=60s down_at=15s up_at=35s
+service=app mode=stop rate=300/s down_at=15.3s start_at=35.4s healthy_at=49.1s
+  before           15.3s requests=4602 ok=4602 errors=0 (0.00%) goodput=300.1/s p95=50ms p99=140ms errors_by_kind={} instances={'172.22.0.4:8080': 2478, '172.22.0.3:8080': 2124}
+  instance down    33.8s requests=10128 ok=10128 errors=0 (0.00%) goodput=300.0/s p95=15ms p99=61ms errors_by_kind={} instances={'172.22.0.3:8080': 56, '172.22.0.4:8080': 10072}
+  after recovery   10.9s requests=3270 ok=3270 errors=0 (0.00%) goodput=300.1/s p95=5ms p99=40ms errors_by_kind={} instances={'172.22.0.4:8080': 3270}
+  last error None ms after the outage began; restarted instance healthy 13650 ms and serving None ms after its start command
+database: lock samples=618 with_waiters=0 max_waiting=0 mean_waiting=0.00 deadlocks=0
+== FAIL
+The restarted instance had not received traffic 24.5 s after its start command, when the load ended; it
+served normally right afterwards (20 requests: 10 per instance). The window was too short, so the default
+duration became 80 s and the same run was repeated:
+
+== Failover under load | service=app mode=stop rate=300/s duration=80s down_at=15s up_at=35s
+service=app mode=stop rate=300/s down_at=15.5s start_at=35.6s healthy_at=49.0s
+  before           15.5s requests=4650 ok=4650 errors=0 (0.00%) goodput=299.9/s p95=10ms p99=90ms errors_by_kind={} instances={'172.22.0.3:8080': 2471, '172.22.0.4:8080': 2179}
+  instance down    33.4s requests=10034 ok=10034 errors=0 (0.00%) goodput=300.0/s p95=665ms p99=878ms errors_by_kind={} instances={'172.22.0.4:8080': 9968, '172.22.0.3:8080': 66}
+  after recovery   31.0s requests=9312 ok=9312 errors=0 (0.00%) goodput=300.0/s p95=29ms p99=121ms errors_by_kind={} instances={'172.22.0.4:8080': 6684, '172.22.0.3:8080': 2628}
+  last error None ms after the outage began; restarted instance healthy 13323 ms and serving 15096 ms after its start command
+database: lock samples=815 with_waiters=0 max_waiting=0 mean_waiting=0.00 deadlocks=0
+== PASS
+
+== Failover under load | service=app-2 mode=kill rate=100/s duration=60s down_at=15s up_at=35s
+service=app-2 mode=kill rate=100/s down_at=15.3s start_at=36.1s healthy_at=49.9s
+  before           15.3s requests=1531 ok=1531 errors=0 (0.00%) goodput=100.1/s p95=7ms p99=15ms errors_by_kind={} instances={'172.22.0.4:8080': 773, '172.22.0.3:8080': 758}
+  instance down    34.6s requests=3460 ok=3460 errors=0 (0.00%) goodput=100.0/s p95=10ms p99=41ms errors_by_kind={} instances={'172.22.0.4:8080': 19, '172.22.0.3:8080': 3441}
+  after recovery   10.1s requests=1010 ok=1010 errors=0 (0.00%) goodput=100.0/s p95=48ms p99=78ms errors_by_kind={} instances={'172.22.0.3:8080': 750, '172.22.0.4:8080': 260}
+  last error None ms after the outage began; restarted instance healthy 13844 ms and serving 14191 ms after its start command
+database: lock samples=618 with_waiters=0 max_waiting=0 mean_waiting=0.00 deadlocks=0
+== PASS
+
+3. Settlement worker killed while both instances drain a backlog (settlement-crash.sh)
+-------------------------------------------------------------------------------------
+3000 Vickrey auctions fall due 15 s after seeding (two revealed bids each). Expected per auction:
+SETTLED, winner b05_user_2, second bidder b05_user_1, price 150000, one committed SETTLED write (audit
+trigger). Lag = first committed write minus reveal deadline. The killed container is not restarted by
+Docker (`docker kill` counts as a manual stop for `restart: unless-stopped`); the script starts it again
+after the check.
+
+First run: kill at a fixed point (600 settled), without waiting for an open transaction:
+== Settlement worker crash | run=r20261210161025 auctions=3000 kill=app after 600 settled, due in 15s
+settings: app: FIXED_DELAY_MS=500 ENABLED=true BATCH_SIZE=500 | app-2: ENABLED=true BATCH_SIZE=500 FIXED_DELAY_MS=500
+killed app at 19747 ms after seeding, 768 settled
+killed container afterwards: exited exit=137 restarts=0 (started again by this script)
+stored: auctions=3000 settled=3000 one_write=3000 no_write=0 more_writes=0 wrong_result=0 still_due=0
+lag (first committed write - reveal deadline): p50=9.37s p95=17.64s max=18.38s
+backlog: first settlement 14653 ms after seeding (due after 15s), empty after 34079 ms; longest pause in progress 1591 ms
+database: lock samples=359 with_waiters=23 max_waiting=1 mean_waiting=0.06 deadlocks=0
+postgres log after the kill:
+      1 [2577] LOG:  could not receive data from client: Connection reset by peer
+      (no "open transaction" line: the kill did not land inside a transaction; the FATAL line printed
+       by this version came from ending the lock sampler and is no longer matched)
+== PASS
+
+Targeted runs: the kill waits until PostgreSQL shows a transaction open on the instance's connections:
+== Settlement worker crash | run=r20261210161152 auctions=3000 kill=app after 600 settled, due in 15s
+settings: app: FIXED_DELAY_MS=500 ENABLED=true BATCH_SIZE=500 | app-2: ENABLED=true BATCH_SIZE=500 FIXED_DELAY_MS=500 
+killed app at 19283 ms after seeding, 612 settled; transactions open on its connections just before: 1
+killed container afterwards: exited exit=137 restarts=0 (started again by this script)
+stored: auctions=3000 settled=3000 one_write=3000 no_write=0 more_writes=0 wrong_result=0 still_due=0
+lag (first committed write - reveal deadline): p50=8.58s p95=16.84s max=17.58s
+backlog: first settlement 15248 ms after seeding (due after 15s), empty after 32234 ms; longest pause in progress 2500 ms
+database: lock samples=340 with_waiters=6 max_waiting=1 mean_waiting=0.02 deadlocks=0
+postgres log after the kill:
+      1 [3025] LOG:  could not receive data from client: Connection reset by peer
+      1 [3025] LOG:  unexpected EOF on client connection with an open transaction
+== PASS
+== Settlement worker crash | run=r20261210161255 auctions=3000 kill=app-2 after 600 settled, due in 15s
+settings: app: FIXED_DELAY_MS=500 ENABLED=true BATCH_SIZE=500 | app-2: ENABLED=true BATCH_SIZE=500 FIXED_DELAY_MS=500 
+killed app-2 at 21615 ms after seeding, 795 settled; transactions open on its connections just before: 1
+killed container afterwards: exited exit=137 restarts=0 (started again by this script)
+stored: auctions=3000 settled=3000 one_write=3000 no_write=0 more_writes=0 wrong_result=0 still_due=0
+lag (first committed write - reveal deadline): p50=9.00s p95=18.60s max=19.38s
+backlog: first settlement 15034 ms after seeding (due after 15s), empty after 33814 ms; longest pause in progress 4133 ms
+database: lock samples=357 with_waiters=0 max_waiting=0 mean_waiting=0.00 deadlocks=0
+postgres log after the kill:
+      1 [2324] LOG:  could not receive data from client: Connection reset by peer
+      1 [2324] LOG:  unexpected EOF on client connection with an open transaction
+== PASS
+== Settlement worker crash | run=r20261210161359 auctions=3000 kill=app after 600 settled, due in 15s
+settings: app: FIXED_DELAY_MS=500 ENABLED=true BATCH_SIZE=500 | app-2: ENABLED=true BATCH_SIZE=500 FIXED_DELAY_MS=500 
+killed app at 19567 ms after seeding, 611 settled; transactions open on its connections just before: 1
+killed container afterwards: exited exit=137 restarts=0 (started again by this script)
+stored: auctions=3000 settled=3000 one_write=3000 no_write=0 more_writes=0 wrong_result=0 still_due=0
+lag (first committed write - reveal deadline): p50=10.40s p95=19.78s max=20.57s
+backlog: first settlement 15679 ms after seeding (due after 15s), empty after 35662 ms; longest pause in progress 2445 ms
+database: lock samples=376 with_waiters=1 max_waiting=1 mean_waiting=0.00 deadlocks=0
+postgres log after the kill:
+      1 [3443] LOG:  could not receive data from client: Connection reset by peer
+== PASS

@@ -1,0 +1,18 @@
+# Profile for the PostgreSQL race/concurrency suite (integration/postgres).
+# Activated only by tests annotated with @PostgresRaceTest, which also require
+# the KRONYKA_PG_TEST_URL environment variable. The default H2 suite is unaffected.
+spring:
+  datasource:
+    url: ${KRONYKA_PG_TEST_URL}
+    username: ${KRONYKA_PG_TEST_USER:kronyka_test}
+    password: ${KRONYKA_PG_TEST_PASSWORD:kronyka_test}
+    driver-class-name: org.postgresql.Driver
+  exposed:
+    generate-ddl: true
+    show-sql: false
+
+kronyka:
+  auction:
+    settlement:
+      # Settlement is driven explicitly by the tests, never by the background scheduler.
+      enabled: false

@@ -8,6 +8,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import example.kronyka.domain.service.DutchAuctionService
 import example.kronyka.domain.service.DutchPriceCalculator
+import example.kronyka.infrastructure.time.DatabaseClock
 
 @Configuration
 class AuctionConfig {
@@ -21,7 +22,7 @@ class AuctionConfig {
     fun vickreyAuctionService(
         auctionRepository: AuctionRepository,
         bidRepository: VickreyBidRepository
-    ): VickreyAuctionService = VickreyAuctionService(auctionRepository, bidRepository)
+    ): VickreyAuctionService = VickreyAuctionService(auctionRepository, bidRepository, DatabaseClock())
     @Bean
     fun dutchPriceCalculator(): DutchPriceCalculator =
         DutchPriceCalculator()

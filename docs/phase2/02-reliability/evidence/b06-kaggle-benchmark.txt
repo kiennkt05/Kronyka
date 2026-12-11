@@ -1,0 +1,286 @@
+B06 benchmark on Kaggle: V1, V2-single and V2-dual, three rounds (2026-12-10).
+Archive: kronyka-b06-results.Ujodcb.tar.gz (619,699 bytes)
+SHA-256: 725778b2e74b0b06a9d5310e0801f823238db35de07c47b033130204a5bd5dae
+Raw k6 samples stay in the notebook output: kronyka-b06-results.Ujodcb-raw.tar.gz (709M).
+Notebook status: Successfully ran in 9169.4s; 99 measured runs.
+Summary: python3 src/test/k6/profile/compare_versions.py <extracted archive>
+
+== session.txt
+suite=full
+rounds=3
+versions=v1 v2-single v2-dual
+started_at=2026-12-10T16:38:49Z
+v1_commit=64f0d0a42ec5cb4cb5c8d50adf305a744498acb9
+v2_commit=c08e5b82dfc244452b9430f3121800899bd6fce5
+tooling_commit=c08e5b82dfc244452b9430f3121800899bd6fce5
+single_jvm=-Xms256m -Xmx1024m
+single_pool=10
+single_gc=UseG1GC
+dual_jvm=-XX:+UseG1GC -Xms128m -Xmx512m (per instance)
+dual_pool=5 per instance
+dual_gc=UseG1GC
+warmup_seconds=30
+duration=60s
+cpu_limit=400000 100000
+memory_limit=32212254720
+nproc=4
+tz=UTC
+open_files=1048576
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz
+               total        used        free      shared  buff/cache   available
+Mem:           32098        1711       22774           1        8068       30386
+Swap:              0           0           0
+nginx_distribution=conda-forge nginx=1.30.0=h18e71d9_0
+nginx version: nginx/1.30.0
+postgres_backend=native
+postgres_distribution=conda-forge postgresql=18.7=h11d9da8_3
+postgres_version=PostgreSQL 18.7 on x86_64-conda-linux-gnu, compiled by x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-7) 15.3.0, 64-bit
+postgres_collation=C
+nginx: the configuration file /tmp/kronyka-b06.vpNhHK/nginx/nginx.conf syntax is ok
+nginx: configuration file /tmp/kronyka-b06.vpNhHK/nginx/nginx.conf test is successful
+failed_runs=0
+script_exit_code=0
+finished_at=2026-12-10T19:07:57Z
+
+== manifest exit codes (0 = pass, 99 = threshold breach kept as data)
+r1-v1-dutch-race                     exit 0
+r1-v1-mixed-arrival                  exit 0
+r1-v1-mixed-spike                    exit 0
+r1-v1-mixed-vus-100                  exit 0
+r1-v1-mixed-vus-1000                 exit 99
+r1-v1-mixed-vus-20                   exit 0
+r1-v1-mixed-vus-500                  exit 0
+r1-v1-read-heavy                     exit 0
+r1-v1-smoke                          exit 0
+r1-v1-vickrey-backlog                exit 0
+r1-v1-write-heavy-vus-100            exit 0
+r1-v2-dual-dutch-race                exit 0
+r1-v2-dual-mixed-arrival             exit 0
+r1-v2-dual-mixed-spike               exit 0
+r1-v2-dual-mixed-vus-100             exit 0
+r1-v2-dual-mixed-vus-1000            exit 0
+r1-v2-dual-mixed-vus-20              exit 0
+r1-v2-dual-mixed-vus-500             exit 0
+r1-v2-dual-read-heavy                exit 0
+r1-v2-dual-smoke                     exit 0
+r1-v2-dual-vickrey-backlog           exit 0
+r1-v2-dual-write-heavy-vus-100       exit 0
+r1-v2-single-dutch-race              exit 0
+r1-v2-single-mixed-arrival           exit 0
+r1-v2-single-mixed-spike             exit 0
+r1-v2-single-mixed-vus-100           exit 0
+r1-v2-single-mixed-vus-1000          exit 99
+r1-v2-single-mixed-vus-20            exit 0
+r1-v2-single-mixed-vus-500           exit 0
+r1-v2-single-read-heavy              exit 0
+r1-v2-single-smoke                   exit 0
+r1-v2-single-vickrey-backlog         exit 0
+r1-v2-single-write-heavy-vus-100     exit 0
+r2-v1-dutch-race                     exit 0
+r2-v1-mixed-arrival                  exit 0
+r2-v1-mixed-spike                    exit 0
+r2-v1-mixed-vus-100                  exit 0
+r2-v1-mixed-vus-1000                 exit 99
+r2-v1-mixed-vus-20                   exit 0
+r2-v1-mixed-vus-500                  exit 0
+r2-v1-read-heavy                     exit 0
+r2-v1-smoke                          exit 0
+r2-v1-vickrey-backlog                exit 0
+r2-v1-write-heavy-vus-100            exit 0
+r2-v2-dual-dutch-race                exit 0
+r2-v2-dual-mixed-arrival             exit 0
+r2-v2-dual-mixed-spike               exit 0
+r2-v2-dual-mixed-vus-100             exit 0
+r2-v2-dual-mixed-vus-1000            exit 0
+r2-v2-dual-mixed-vus-20              exit 0
+r2-v2-dual-mixed-vus-500             exit 0
+r2-v2-dual-read-heavy                exit 0
+r2-v2-dual-smoke                     exit 0
+r2-v2-dual-vickrey-backlog           exit 0
+r2-v2-dual-write-heavy-vus-100       exit 0
+r2-v2-single-dutch-race              exit 0
+r2-v2-single-mixed-arrival           exit 0
+r2-v2-single-mixed-spike             exit 0
+r2-v2-single-mixed-vus-100           exit 0
+r2-v2-single-mixed-vus-1000          exit 0
+r2-v2-single-mixed-vus-20            exit 0
+r2-v2-single-mixed-vus-500           exit 0
+r2-v2-single-read-heavy              exit 0
+r2-v2-single-smoke                   exit 0
+r2-v2-single-vickrey-backlog         exit 0
+r2-v2-single-write-heavy-vus-100     exit 0
+r3-v1-dutch-race                     exit 0
+r3-v1-mixed-arrival                  exit 0
+r3-v1-mixed-spike                    exit 0
+r3-v1-mixed-vus-100                  exit 0
+r3-v1-mixed-vus-1000                 exit 0
+r3-v1-mixed-vus-20                   exit 0
+r3-v1-mixed-vus-500                  exit 0
+r3-v1-read-heavy                     exit 0
+r3-v1-smoke                          exit 0
+r3-v1-vickrey-backlog                exit 0
+r3-v1-write-heavy-vus-100            exit 0
+r3-v2-dual-dutch-race                exit 0
+r3-v2-dual-mixed-arrival             exit 0
+r3-v2-dual-mixed-spike               exit 0
+r3-v2-dual-mixed-vus-100             exit 0
+r3-v2-dual-mixed-vus-1000            exit 99
+r3-v2-dual-mixed-vus-20              exit 0
+r3-v2-dual-mixed-vus-500             exit 0
+r3-v2-dual-read-heavy                exit 0
+r3-v2-dual-smoke                     exit 0
+r3-v2-dual-vickrey-backlog           exit 0
+r3-v2-dual-write-heavy-vus-100       exit 0
+r3-v2-single-dutch-race              exit 0
+r3-v2-single-mixed-arrival           exit 0
+r3-v2-single-mixed-spike             exit 0
+r3-v2-single-mixed-vus-100           exit 0
+r3-v2-single-mixed-vus-1000          exit 0
+r3-v2-single-mixed-vus-20            exit 0
+r3-v2-single-mixed-vus-500           exit 0
+r3-v2-single-read-heavy              exit 0
+r3-v2-single-smoke                   exit 0
+r3-v2-single-vickrey-backlog         exit 0
+r3-v2-single-write-heavy-vus-100     exit 0
+
+== compare_versions.py
+## exit codes and errors per run (round:exit)
+smoke                  v1         r1:0 done/started=6/6 | r2:0 done/started=6/6 | r3:0 done/started=6/6
+smoke                  v2-single  r1:0 done/started=6/6 | r2:0 done/started=6/6 | r3:0 done/started=6/6
+smoke                  v2-dual    r1:0 done/started=6/6 | r2:0 done/started=6/6 | r3:0 done/started=6/6
+read-heavy             v1         r1:0 done/started=3000/3000 | r2:0 done/started=3001/3001 | r3:0 done/started=3001/3001
+read-heavy             v2-single  r1:0 done/started=3001/3001 | r2:0 done/started=3000/3000 | r3:0 done/started=3001/3001
+read-heavy             v2-dual    r1:0 done/started=3000/3000 | r2:0 done/started=3000/3000 | r3:0 done/started=3000/3000
+mixed-vus-20           v1         r1:0 done/started=40357/40357 | r2:0 done/started=36890/36890 | r3:0 done/started=36392/36392
+mixed-vus-20           v2-single  r1:0 done/started=37091/37091 | r2:0 done/started=31669/31669 | r3:0 done/started=36419/36419
+mixed-vus-20           v2-dual    r1:0 done/started=28161/28161 | r2:0 done/started=26322/26322 | r3:0 done/started=27411/27411
+mixed-vus-100          v1         r1:0 done/started=34980/34980 | r2:0 done/started=35410/35410 | r3:0 done/started=35304/35304
+mixed-vus-100          v2-single  r1:0 done/started=36817/36817 | r2:0 done/started=35220/35220 | r3:0 done/started=33887/33887
+mixed-vus-100          v2-dual    r1:0 done/started=32983/32983 | r2:0 done/started=33548/33548 | r3:0 done/started=31734/31734
+mixed-vus-500          v1         r1:0 done/started=33251/33251 | r2:0 done/started=30903/30903 | r3:0 done/started=30765/30765
+mixed-vus-500          v2-single  r1:0 done/started=34534/34534 | r2:0 done/started=32210/32210 | r3:0 done/started=34611/34611
+mixed-vus-500          v2-dual    r1:0 done/started=31353/31353 | r2:0 done/started=29184/29184 | r3:0 done/started=29124/29124
+mixed-vus-1000         v1         r1:99 {'timeouts': 3, 'missing': 1} done/started=30543/30546 | r2:99 {'timeouts': 1} done/started=33666/33667 | r3:0 done/started=33881/33881
+mixed-vus-1000         v2-single  r1:99 {'timeouts': 2} done/started=31226/31228 | r2:0 done/started=35761/35761 | r3:0 done/started=32817/32817
+mixed-vus-1000         v2-dual    r1:0 done/started=28806/28806 | r2:0 done/started=31812/31812 | r3:99 {'timeouts': 1} done/started=30599/30600
+mixed-spike            v1         r1:0 done/started=39860/39860 | r2:0 done/started=43015/43015 | r3:0 done/started=43145/43145
+mixed-spike            v2-single  r1:0 done/started=46169/46169 | r2:0 done/started=45489/45489 | r3:0 done/started=41829/41829
+mixed-spike            v2-dual    r1:0 done/started=40858/40858 | r2:0 done/started=39210/39210 | r3:0 done/started=39423/39423
+mixed-arrival          v1         r1:0 done/started=6000/6000 | r2:0 done/started=6001/6001 | r3:0 done/started=6001/6001
+mixed-arrival          v2-single  r1:0 done/started=6001/6001 | r2:0 done/started=6000/6000 | r3:0 done/started=6001/6001
+mixed-arrival          v2-dual    r1:0 done/started=6001/6001 | r2:0 done/started=6001/6001 | r3:0 done/started=6001/6001
+write-heavy-vus-100    v1         r1:0 done/started=31226/31226 | r2:0 done/started=35790/35790 | r3:0 done/started=37085/37085
+write-heavy-vus-100    v2-single  r1:0 done/started=37998/37998 | r2:0 done/started=39206/39206 | r3:0 done/started=36967/36967
+write-heavy-vus-100    v2-dual    r1:0 done/started=32697/32697 | r2:0 done/started=30836/30836 | r3:0 done/started=31533/31533
+dutch-race             v1         r1:0 done/started=1/1 | r2:0 done/started=1/1 | r3:0 done/started=1/1
+dutch-race             v2-single  r1:0 done/started=1/1 | r2:0 done/started=1/1 | r3:0 done/started=1/1
+dutch-race             v2-dual    r1:0 done/started=1/1 | r2:0 done/started=1/1 | r3:0 done/started=1/1
+vickrey-backlog        v1         r1:0 done/started=60/60 | r2:0 done/started=60/60 | r3:0 done/started=60/60
+vickrey-backlog        v2-single  r1:0 done/started=60/60 | r2:0 done/started=60/60 | r3:0 done/started=60/60
+vickrey-backlog        v2-dual    r1:0 done/started=60/60 | r2:0 done/started=60/60 | r3:0 done/started=60/60
+
+## work,all latency: median of the three run percentiles (min-max), ms; throughput completed/s
+workload               version                         P50                        P95                        P99                  ops/s
+smoke                  v1                 38.1 (35.8-39.3)        119.5 (115.8-122.6)        143.4 (142.0-157.3)          0.2 (0.2-0.3)
+smoke                  v2-single          45.0 (42.1-49.0)        116.5 (115.1-140.3)        146.8 (136.7-170.4)          0.2 (0.2-0.2)
+smoke                  v2-dual            63.5 (52.3-69.3)        134.9 (134.2-135.7)        156.6 (152.9-163.4)          0.3 (0.3-0.3)
+read-heavy             v1                    3.4 (3.3-3.5)        181.8 (180.7-182.6)        204.5 (200.4-209.4)       50.0 (50.0-50.0)
+read-heavy             v2-single             3.4 (3.2-3.5)        182.4 (178.7-183.1)        198.5 (197.7-206.4)       50.0 (50.0-50.0)
+read-heavy             v2-dual               4.4 (4.3-4.6)        184.6 (181.6-189.0)        200.9 (200.3-212.2)       50.0 (50.0-50.0)
+mixed-vus-20           v1                 20.4 (18.5-20.9)           65.5 (61.3-65.5)         104.4 (98.9-105.1)    611.5 (603.3-669.1)
+mixed-vus-20           v2-single          20.9 (20.4-23.4)           66.3 (64.7-74.7)        106.5 (105.3-133.9)    603.7 (524.9-614.8)
+mixed-vus-20           v2-dual            27.0 (26.2-27.8)           84.3 (82.9-88.4)        164.3 (159.0-169.1)    454.4 (436.4-466.8)
+mixed-vus-100          v1              129.8 (129.5-131.3)        275.4 (275.2-276.6)        383.4 (381.0-386.9)    584.0 (577.9-585.8)
+mixed-vus-100          v2-single       129.9 (124.8-135.0)        281.9 (263.9-286.3)        398.9 (376.4-400.3)    582.7 (560.9-609.3)
+mixed-vus-100          v2-dual         139.6 (136.2-144.8)        271.9 (267.6-281.1)        362.0 (359.2-373.3)    545.9 (524.9-555.3)
+mixed-vus-500          v1              773.7 (705.4-777.0)     1686.5 (1579.5-1709.6)     2442.1 (2320.4-2516.6)    506.1 (502.5-546.2)
+mixed-vus-500          v2-single       685.9 (676.4-737.1)     1501.3 (1491.3-1610.1)     2240.0 (2149.7-2339.9)    565.3 (527.4-566.6)
+mixed-vus-500          v2-dual         814.0 (761.9-823.0)     1655.9 (1541.0-1658.2)     2252.9 (2029.3-2305.0)    477.9 (476.3-513.7)
+mixed-vus-1000         v1           1415.0 (1409.8-1575.5)     3197.6 (3119.4-3550.9)     4757.8 (4562.8-5208.3)    546.6 (493.9-549.9)
+mixed-vus-1000         v2-single    1447.9 (1326.0-1569.6)     3239.3 (2960.9-3322.0)     4860.9 (4251.1-4909.4)    533.0 (502.5-580.2)
+mixed-vus-1000         v2-dual      1558.5 (1528.8-1686.0)     3230.6 (3084.4-3390.2)     4356.8 (4146.9-4485.8)    493.4 (464.2-513.2)
+mixed-spike            v1              670.5 (666.8-721.7)     1478.4 (1468.8-1651.1)     2158.2 (2154.8-2391.4)    563.6 (522.4-565.4)
+mixed-spike            v2-single       636.9 (615.2-684.9)     1369.3 (1363.9-1507.3)     2012.5 (1996.9-2225.9)    596.2 (548.2-604.9)
+mixed-spike            v2-dual         732.3 (700.3-740.1)     1501.8 (1418.4-1509.7)     1980.4 (1766.9-2043.8)    516.8 (513.8-535.6)
+mixed-arrival          v1                    3.9 (3.8-4.0)           19.8 (19.8-20.4)           23.3 (23.2-24.9)       99.5 (99.5-99.5)
+mixed-arrival          v2-single             3.7 (3.6-3.8)           19.3 (19.1-19.4)           22.3 (21.9-23.3)       99.5 (99.5-99.5)
+mixed-arrival          v2-dual               4.1 (4.0-4.1)           20.1 (20.1-20.3)           23.4 (23.4-23.8)       99.5 (99.5-99.5)
+write-heavy-vus-100    v1                91.1 (87.6-104.6)        190.4 (182.3-218.1)        262.6 (259.8-300.8)    592.5 (516.7-614.0)
+write-heavy-vus-100    v2-single          86.2 (83.7-88.2)        176.5 (172.3-184.3)        248.0 (241.6-258.9)    629.1 (612.2-649.2)
+write-heavy-vus-100    v2-dual          104.3 (99.8-106.2)        196.3 (189.3-203.7)        264.3 (257.3-284.6)    521.6 (510.4-541.2)
+dutch-race             v1              141.7 (132.1-216.1)        146.9 (141.6-222.9)        147.4 (141.6-223.1)          1.0 (0.9-1.0)
+dutch-race             v2-single       126.2 (117.8-141.8)        140.3 (120.0-148.4)        140.4 (120.0-148.8)          1.0 (1.0-1.0)
+dutch-race             v2-dual         172.2 (146.5-181.2)        185.2 (165.4-303.5)        185.4 (165.5-303.7)          1.0 (0.9-1.0)
+vickrey-backlog        v1                    6.9 (6.9-7.8)             9.5 (9.2-11.8)           11.4 (10.8-13.7)          0.5 (0.5-0.5)
+vickrey-backlog        v2-single             7.2 (7.1-7.6)           10.8 (10.2-11.0)           12.9 (12.9-14.4)          0.5 (0.5-0.5)
+vickrey-backlog        v2-dual               7.4 (7.0-7.7)              9.5 (9.2-9.9)           11.2 (10.7-12.7)          0.5 (0.5-0.5)
+
+## per-endpoint P95 / P99 medians (ms) for mixed and write workloads
+mixed-vus-100        auction_cancel   v1: p95    273.6 p99    381.1 | v2-single: p95    282.6 p99    405.6 | v2-dual: p95    264.6 p99    364.6
+mixed-vus-100        auction_detail   v1: p95    261.0 p99    366.3 | v2-single: p95    264.4 p99    383.7 | v2-dual: p95    252.2 p99    336.0
+mixed-vus-100        auction_list     v1: p95    315.8 p99    421.8 | v2-single: p95    312.1 p99    434.0 | v2-dual: p95    304.7 p99    395.0
+mixed-vus-100        dutch_buy        v1: p95    269.2 p99    378.5 | v2-single: p95    278.5 p99    378.4 | v2-dual: p95    265.6 p99    362.3
+mixed-vus-100        dutch_price      v1: p95    259.3 p99    362.8 | v2-single: p95    264.6 p99    378.0 | v2-dual: p95    254.2 p99    346.6
+mixed-vus-100        vickrey_commit   v1: p95    266.2 p99    371.0 | v2-single: p95    281.5 p99    386.3 | v2-dual: p95    280.8 p99    361.6
+mixed-vus-100        vickrey_create   v1: p95    267.3 p99    368.0 | v2-single: p95    272.2 p99    374.7 | v2-dual: p95    262.3 p99    355.7
+mixed-vus-100        vickrey_reveal   v1: p95    268.4 p99    382.7 | v2-single: p95    273.1 p99    386.2 | v2-dual: p95    262.9 p99    351.8
+mixed-vus-1000       auction_cancel   v1: p95   3213.3 p99   4818.7 | v2-single: p95   3198.8 p99   4576.1 | v2-dual: p95   3245.0 p99   4356.4
+mixed-vus-1000       auction_detail   v1: p95   3208.4 p99   4735.0 | v2-single: p95   3237.2 p99   4735.1 | v2-dual: p95   3191.8 p99   4293.3
+mixed-vus-1000       auction_list     v1: p95   3232.7 p99   4750.7 | v2-single: p95   3269.8 p99   4936.0 | v2-dual: p95   3250.6 p99   4405.0
+mixed-vus-1000       dutch_buy        v1: p95   3321.3 p99   5034.3 | v2-single: p95   3140.6 p99   4897.4 | v2-dual: p95   3239.0 p99   4647.4
+mixed-vus-1000       dutch_price      v1: p95   3126.9 p99   4791.0 | v2-single: p95   3245.3 p99   4830.4 | v2-dual: p95   3234.2 p99   4357.5
+mixed-vus-1000       vickrey_commit   v1: p95   3165.1 p99   4707.2 | v2-single: p95   3279.2 p99   4886.9 | v2-dual: p95   3281.1 p99   4297.5
+mixed-vus-1000       vickrey_create   v1: p95   3081.7 p99   4580.7 | v2-single: p95   3178.6 p99   4718.7 | v2-dual: p95   3171.6 p99   3982.3
+mixed-vus-1000       vickrey_reveal   v1: p95   3375.0 p99   4733.2 | v2-single: p95   3221.3 p99   4607.1 | v2-dual: p95   3208.5 p99   4303.2
+write-heavy-vus-100  auction_cancel   v1: p95    189.0 p99    264.4 | v2-single: p95    173.9 p99    248.9 | v2-dual: p95    195.6 p99    264.2
+write-heavy-vus-100  dutch_buy        v1: p95    191.2 p99    267.4 | v2-single: p95    177.0 p99    247.7 | v2-dual: p95    196.0 p99    260.1
+write-heavy-vus-100  vickrey_commit   v1: p95    190.0 p99    257.2 | v2-single: p95    177.1 p99    247.2 | v2-dual: p95    197.7 p99    263.5
+write-heavy-vus-100  vickrey_create   v1: p95    190.5 p99    258.8 | v2-single: p95    174.8 p99    248.3 | v2-dual: p95    194.7 p99    265.8
+write-heavy-vus-100  vickrey_reveal   v1: p95    191.0 p99    266.4 | v2-single: p95    179.7 p99    248.0 | v2-dual: p95    197.1 p99    266.4
+mixed-arrival        auction_cancel   v1: p95      7.7 p99      9.8 | v2-single: p95      6.9 p99      8.7 | v2-dual: p95      7.6 p99      9.1
+mixed-arrival        auction_detail   v1: p95      3.0 p99      3.8 | v2-single: p95      2.6 p99      3.4 | v2-dual: p95      3.3 p99      4.3
+mixed-arrival        auction_list     v1: p95     23.2 p99     25.7 | v2-single: p95     22.2 p99     25.1 | v2-dual: p95     23.3 p99     25.8
+mixed-arrival        dutch_buy        v1: p95      8.4 p99     10.6 | v2-single: p95      8.0 p99     10.1 | v2-dual: p95      8.5 p99     11.3
+mixed-arrival        dutch_price      v1: p95      2.9 p99      3.3 | v2-single: p95      2.6 p99      3.2 | v2-dual: p95      3.1 p99      3.6
+mixed-arrival        vickrey_commit   v1: p95      8.9 p99     11.5 | v2-single: p95      9.1 p99     10.7 | v2-dual: p95      9.9 p99     12.7
+mixed-arrival        vickrey_create   v1: p95      8.6 p99     10.2 | v2-single: p95      7.0 p99      9.7 | v2-dual: p95      8.7 p99     10.7
+mixed-arrival        vickrey_reveal   v1: p95      9.0 p99     10.3 | v2-single: p95      8.6 p99     10.2 | v2-dual: p95      9.0 p99     10.7
+
+## settlement lag (verify,settlement_lag) for vickrey-backlog, ms
+v1         p50 4250 (1230-4769)  p95 9398 (6379-9919)  p99 9406 (6389-9928)  samples [60, 60, 60]
+v2-single  p50 2230 (698-2234)  p95 7359 (5828-7382)  p99 7368 (5835-7390)  samples [60, 60, 60]
+v2-dual    p50 2252 (747-2752)  p95 3862 (3362-4892)  p99 3871 (3370-4900)  samples [60, 60, 60]
+
+## deadlocks / rollbacks (db delta) and lock waiters (max, samples>0 / total)
+mixed-vus-1000         v1         deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(0, 0, 388), (0, 0, 389), (0, 0, 388)]
+mixed-vus-1000         v2-single  deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(0, 0, 390), (0, 0, 388), (0, 0, 386)]
+mixed-vus-1000         v2-dual    deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(0, 0, 390), (0, 0, 390), (0, 0, 391)]
+mixed-spike            v1         deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(0, 0, 501), (0, 0, 501), (0, 0, 501)]
+mixed-spike            v2-single  deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(0, 0, 501), (0, 0, 501), (0, 0, 501)]
+mixed-spike            v2-dual    deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(0, 0, 500), (1, 1, 501), (0, 0, 501)]
+write-heavy-vus-100    v1         deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(0, 0, 371), (0, 0, 370), (0, 0, 371)]
+write-heavy-vus-100    v2-single  deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(0, 0, 370), (0, 0, 370), (0, 0, 370)]
+write-heavy-vus-100    v2-dual    deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(0, 0, 371), (0, 0, 371), (0, 0, 371)]
+dutch-race             v1         deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(0, 0, 9), (0, 0, 8), (0, 0, 8)]
+dutch-race             v2-single  deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(2, 1, 8), (0, 0, 8), (0, 0, 8)]
+dutch-race             v2-dual    deadlocks/rollbacks [(0, 0), (0, 0), (0, 0)]  locks [(0, 0, 8), (0, 0, 9), (0, 0, 8)]
+vickrey-backlog        v1         deadlocks/rollbacks [(0, 7), (0, 6), (0, 6)]  locks [(0, 0, 511), (0, 0, 525), (0, 0, 523)]
+vickrey-backlog        v2-single  deadlocks/rollbacks [(0, 7), (0, 7), (0, 7)]  locks [(0, 0, 514), (0, 0, 509), (0, 0, 515)]
+vickrey-backlog        v2-dual    deadlocks/rollbacks [(0, 6), (0, 6), (0, 6)]  locks [(0, 0, 500), (0, 0, 505), (0, 0, 499)]
+
+## CPU seconds per process during the run (median of three)
+mixed-vus-20           v1         app 132, postgres 144
+mixed-vus-20           v2-single  app 134, postgres 140
+mixed-vus-20           v2-dual    app-a 94, app-b 95, nginx 7, postgres 100
+mixed-vus-100          v1         app 96, postgres 179
+mixed-vus-100          v2-single  app 97, postgres 178
+mixed-vus-100          v2-dual    app-a 59, app-b 58, nginx 10, postgres 155
+mixed-vus-1000         v1         app 109, postgres 178
+mixed-vus-1000         v2-single  app 108, postgres 175
+mixed-vus-1000         v2-dual    app-a 59, app-b 63, nginx 10, postgres 159
+write-heavy-vus-100    v1         app 144, postgres 61
+write-heavy-vus-100    v2-single  app 145, postgres 63
+write-heavy-vus-100    v2-dual    app-a 82, app-b 83, nginx 14, postgres 55
+
+total deadlocks across all runs: 0 runs: 99

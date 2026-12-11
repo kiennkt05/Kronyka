@@ -10,6 +10,9 @@ class FakeVickreyBidRepository : VickreyBidRepository {
         return bids[auctionId to bidderId]
     }
 
+    override fun findByAuctionIdAndBidderIdForUpdate(auctionId: Uuid, bidderId: Uuid): VickreyBid? =
+        findByAuctionIdAndBidderId(auctionId, bidderId)
+
     override fun upsert(bid: VickreyBid) {
         bids[bid.auctionId to bid.bidderId] = bid
     }

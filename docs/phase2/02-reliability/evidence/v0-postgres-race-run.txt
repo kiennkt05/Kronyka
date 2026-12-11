@@ -1,0 +1,184 @@
+PostgreSQL race suite results
+=============================
+Application code : v0.0.3 (12b4314157a22f0b18f1a0931a61eac363e23cce), unmodified; PostgreSQL 18.7 (deploy/postgres-test/compose.yaml); isolation read committed; Temurin 25.0.5.1+2, Gradle 9.8.0, Windows 11 + Docker Desktop 29.8.0
+Recorded         : 2026-12-08
+
+A FAILED run means the tested invariant was violated (before-fix evidence), not a harness error.
+The [race-evidence] lines of a test class follow its runs, one line per run, in execution order.
+
+Summary
+-------
+ConcurrentSettlementTest: 10 runs, 10 failed, 0 errors, 0 skipped
+DutchMultiInstanceRaceTest: 19 runs, 0 failed, 0 errors, 0 skipped
+PostgresEnvironmentTest: 1 runs, 0 failed, 0 errors, 0 skipped
+VickreyCancelSettlementRaceTest: 10 runs, 10 failed, 0 errors, 0 skipped
+VickreyCommitCancelRaceTest: 10 runs, 10 failed, 0 errors, 0 skipped
+VickreyConcurrentCommitTest: 5 runs, 5 failed, 0 errors, 0 skipped
+VickreyRecommitRevealRaceTest: 3 runs, 3 failed, 0 errors, 0 skipped
+VickreyRevealSettlementRaceTest: 3 runs, 3 failed, 0 errors, 0 skipped
+
+Details
+-------
+FAILED  ConcurrentSettlementTest > second worker settles while the first worker is paused after reading the auction() :: repetition 1 of 5
+        org.opentest4j.AssertionFailedError: exactly one worker may commit the settlement transition expected:<1> but was:<2>
+FAILED  ConcurrentSettlementTest > second worker settles while the first worker is paused after reading the auction() :: repetition 2 of 5
+        org.opentest4j.AssertionFailedError: exactly one worker may commit the settlement transition expected:<1> but was:<2>
+FAILED  ConcurrentSettlementTest > second worker settles while the first worker is paused after reading the auction() :: repetition 3 of 5
+        org.opentest4j.AssertionFailedError: exactly one worker may commit the settlement transition expected:<1> but was:<2>
+FAILED  ConcurrentSettlementTest > second worker settles while the first worker is paused after reading the auction() :: repetition 4 of 5
+        org.opentest4j.AssertionFailedError: exactly one worker may commit the settlement transition expected:<1> but was:<2>
+FAILED  ConcurrentSettlementTest > second worker settles while the first worker is paused after reading the auction() :: repetition 5 of 5
+        org.opentest4j.AssertionFailedError: exactly one worker may commit the settlement transition expected:<1> but was:<2>
+FAILED  ConcurrentSettlementTest > four workers start settling the same auction at once() :: repetition 1 of 5
+        org.opentest4j.AssertionFailedError: exactly one worker may commit the settlement transition expected:<1> but was:<4>
+FAILED  ConcurrentSettlementTest > four workers start settling the same auction at once() :: repetition 2 of 5
+        org.opentest4j.AssertionFailedError: exactly one worker may commit the settlement transition expected:<1> but was:<4>
+FAILED  ConcurrentSettlementTest > four workers start settling the same auction at once() :: repetition 3 of 5
+        org.opentest4j.AssertionFailedError: exactly one worker may commit the settlement transition expected:<1> but was:<4>
+FAILED  ConcurrentSettlementTest > four workers start settling the same auction at once() :: repetition 4 of 5
+        org.opentest4j.AssertionFailedError: exactly one worker may commit the settlement transition expected:<1> but was:<4>
+FAILED  ConcurrentSettlementTest > four workers start settling the same auction at once() :: repetition 5 of 5
+        org.opentest4j.AssertionFailedError: exactly one worker may commit the settlement transition expected:<1> but was:<4>
+        [race-evidence] two-workers-interleaved | worker1=OK(winner=01a25238-ccc3-7735-a3c5-5bb4856c3850, price=150000) | worker2=OK(winner=01a25238-ccc3-7735-a3c5-5bb4856c3850, price=150000) | worker2Waited=false | final.status=SETTLED | final.version=0
+        [race-evidence] two-workers-interleaved | worker1=OK(winner=01a25238-ce25-7030-9cca-f6a77d4e170e, price=150000) | worker2=OK(winner=01a25238-ce25-7030-9cca-f6a77d4e170e, price=150000) | worker2Waited=false | final.status=SETTLED | final.version=0
+        [race-evidence] two-workers-interleaved | worker1=OK(winner=01a25238-ce93-7099-9e79-264d9688356b, price=150000) | worker2=OK(winner=01a25238-ce93-7099-9e79-264d9688356b, price=150000) | worker2Waited=false | final.status=SETTLED | final.version=0
+        [race-evidence] two-workers-interleaved | worker1=OK(winner=01a25238-cf01-73e0-9863-a6617efd08c8, price=150000) | worker2=OK(winner=01a25238-cf01-73e0-9863-a6617efd08c8, price=150000) | worker2Waited=false | final.status=SETTLED | final.version=0
+        [race-evidence] two-workers-interleaved | worker1=OK(winner=01a25238-cf6f-76ac-86ca-ea6c332a4384, price=150000) | worker2=OK(winner=01a25238-cf6f-76ac-86ca-ea6c332a4384, price=150000) | worker2Waited=false | final.status=SETTLED | final.version=0
+        [race-evidence] four-workers-free-race | successes=4 | results=[OK(winner=01a25238-cfc8-76e7-aee9-438c464794da, price=150000), OK(winner=01a25238-cfc8-76e7-aee9-438c464794da, price=150000), OK(winner=01a25238-cfc8-76e7-aee9-438c464794da, price=150000), OK(winner=01a25238-cfc8-76e7-aee9-438c464794da, price=150000)] | final.status=SETTLED
+        [race-evidence] four-workers-free-race | successes=4 | results=[OK(winner=01a25238-d02d-75c1-8854-434809b16eef, price=150000), OK(winner=01a25238-d02d-75c1-8854-434809b16eef, price=150000), OK(winner=01a25238-d02d-75c1-8854-434809b16eef, price=150000), OK(winner=01a25238-d02d-75c1-8854-434809b16eef, price=150000)] | final.status=SETTLED
+        [race-evidence] four-workers-free-race | successes=4 | results=[OK(winner=01a25238-d078-716a-820a-db341b8b542f, price=150000), OK(winner=01a25238-d078-716a-820a-db341b8b542f, price=150000), OK(winner=01a25238-d078-716a-820a-db341b8b542f, price=150000), OK(winner=01a25238-d078-716a-820a-db341b8b542f, price=150000)] | final.status=SETTLED
+        [race-evidence] four-workers-free-race | successes=4 | results=[OK(winner=01a25238-d110-7236-baf5-fa7543fdbfd0, price=150000), OK(winner=01a25238-d110-7236-baf5-fa7543fdbfd0, price=150000), OK(winner=01a25238-d110-7236-baf5-fa7543fdbfd0, price=150000), OK(winner=01a25238-d110-7236-baf5-fa7543fdbfd0, price=150000)] | final.status=SETTLED
+        [race-evidence] four-workers-free-race | successes=4 | results=[OK(winner=01a25238-d152-75a1-a123-10dae703461b, price=150000), OK(winner=01a25238-d152-75a1-a123-10dae703461b, price=150000), OK(winner=01a25238-d152-75a1-a123-10dae703461b, price=150000), OK(winner=01a25238-d152-75a1-a123-10dae703461b, price=150000)] | final.status=SETTLED
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 1 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 2 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 3 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 4 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 5 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 6 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 7 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 8 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 9 of 10
+PASSED  DutchMultiInstanceRaceTest > purchase and cancel start at the same moment() :: repetition 10 of 10
+PASSED  DutchMultiInstanceRaceTest > cancel lands while a purchase is paused after reading the auction() :: repetition 1 of 3
+PASSED  DutchMultiInstanceRaceTest > cancel lands while a purchase is paused after reading the auction() :: repetition 2 of 3
+PASSED  DutchMultiInstanceRaceTest > cancel lands while a purchase is paused after reading the auction() :: repetition 3 of 3
+PASSED  DutchMultiInstanceRaceTest > purchase lands while a cancel is paused after reading the auction() :: repetition 1 of 3
+PASSED  DutchMultiInstanceRaceTest > purchase lands while a cancel is paused after reading the auction() :: repetition 2 of 3
+PASSED  DutchMultiInstanceRaceTest > purchase lands while a cancel is paused after reading the auction() :: repetition 3 of 3
+PASSED  DutchMultiInstanceRaceTest > exactly one of many concurrent buyers wins() :: repetition 1 of 3
+PASSED  DutchMultiInstanceRaceTest > exactly one of many concurrent buyers wins() :: repetition 2 of 3
+PASSED  DutchMultiInstanceRaceTest > exactly one of many concurrent buyers wins() :: repetition 3 of 3
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=OK(status=SOLD, winner=01a25239-036f-72b9-8157-b9b1ee1a2e46, version=1) | cancel=FAIL(400 InvalidAuctionStateException: Dutch auction has already been purchased or modified) | final.status=SOLD | final.winner=01a25239-036f-72b9-8157-b9b1ee1a2e46 | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=OK(status=SOLD, winner=01a25239-0422-77ab-899a-e64db9f7e072, version=1) | cancel=FAIL(400 InvalidAuctionStateException: Dutch auction has already been purchased or modified) | final.status=SOLD | final.winner=01a25239-0422-77ab-899a-e64db9f7e072 | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-cancel-free-race | buy=OK(status=SOLD, winner=01a25239-04b8-7763-b14a-49470f9cdf81, version=1) | cancel=FAIL(400 InvalidAuctionStateException: Dutch auction has already been purchased or modified) | final.status=SOLD | final.winner=01a25239-04b8-7763-b14a-49470f9cdf81 | final.version=1
+        [race-evidence] dutch-cancel-during-buy | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-cancel-during-buy | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-cancel-during-buy | buy=FAIL(409 DutchPurchaseConflictException: Dutch auction has already been purchased or modified) | cancel=OK(status=CANCELLED, winner=null, version=1) | final.status=CANCELLED | final.winner=null | final.version=1
+        [race-evidence] dutch-buy-during-cancel | buy=OK(status=SOLD, winner=01a25239-058d-7632-9eaf-714f66299c7d, version=1) | cancel=FAIL(400 InvalidAuctionStateException: Dutch auction has already been purchased or modified) | final.status=SOLD | final.winner=01a25239-058d-7632-9eaf-714f66299c7d | final.version=1
+        [race-evidence] dutch-buy-during-cancel | buy=OK(status=SOLD, winner=01a25239-05c4-7099-babc-7eea70e0061f, version=1) | cancel=FAIL(400 InvalidAuctionStateException: Dutch auction has already been purchased or modified) | final.status=SOLD | final.winner=01a25239-05c4-7099-babc-7eea70e0061f | final.version=1
+        [race-evidence] dutch-buy-during-cancel | buy=OK(status=SOLD, winner=01a25239-0600-723a-9c50-156d903feadc, version=1) | cancel=FAIL(400 InvalidAuctionStateException: Dutch auction has already been purchased or modified) | final.status=SOLD | final.winner=01a25239-0600-723a-9c50-156d903feadc | final.version=1
+        [race-evidence] dutch-100-buyers | successes=1 | failures={409 DutchPurchaseConflictException=99} | final.status=SOLD | final.version=1 | final.price=950000
+        [race-evidence] dutch-100-buyers | successes=1 | failures={409 DutchPurchaseConflictException=99} | final.status=SOLD | final.version=1 | final.price=950000
+        [race-evidence] dutch-100-buyers | successes=1 | failures={409 DutchPurchaseConflictException=99} | final.status=SOLD | final.version=1 | final.price=950000
+PASSED  PostgresEnvironmentTest > suite runs against PostgreSQL 18 and records the effective isolation level()
+        [race-evidence] environment | server_version=18.7 | spring_transaction_isolation=read committed | database=kronyka_test
+FAILED  VickreyCancelSettlementRaceTest > settlement lands while cancel is paused() :: repetition 1 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) exactly one of cancel and settlement may succeed expected:<1> but was:<2>   
+FAILED  VickreyCancelSettlementRaceTest > settlement lands while cancel is paused() :: repetition 2 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) exactly one of cancel and settlement may succeed expected:<1> but was:<2>   
+FAILED  VickreyCancelSettlementRaceTest > settlement lands while cancel is paused() :: repetition 3 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) exactly one of cancel and settlement may succeed expected:<1> but was:<2>   
+FAILED  VickreyCancelSettlementRaceTest > settlement lands while cancel is paused() :: repetition 4 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) exactly one of cancel and settlement may succeed expected:<1> but was:<2>   
+FAILED  VickreyCancelSettlementRaceTest > settlement lands while cancel is paused() :: repetition 5 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) exactly one of cancel and settlement may succeed expected:<1> but was:<2>   
+FAILED  VickreyCancelSettlementRaceTest > cancel lands while settlement is paused() :: repetition 1 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) exactly one of cancel and settlement may succeed expected:<1> but was:<2>   
+FAILED  VickreyCancelSettlementRaceTest > cancel lands while settlement is paused() :: repetition 2 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) exactly one of cancel and settlement may succeed expected:<1> but was:<2>   
+FAILED  VickreyCancelSettlementRaceTest > cancel lands while settlement is paused() :: repetition 3 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) exactly one of cancel and settlement may succeed expected:<1> but was:<2>   
+FAILED  VickreyCancelSettlementRaceTest > cancel lands while settlement is paused() :: repetition 4 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) exactly one of cancel and settlement may succeed expected:<1> but was:<2>   
+FAILED  VickreyCancelSettlementRaceTest > cancel lands while settlement is paused() :: repetition 5 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) exactly one of cancel and settlement may succeed expected:<1> but was:<2>   
+        [race-evidence] settle-during-cancel | cancel=OK(status=CANCELLED, version=0) | settle=OK(winner=null, price=null) | secondWaited=false | final.status=CANCELLED
+        [race-evidence] settle-during-cancel | cancel=OK(status=CANCELLED, version=0) | settle=OK(winner=null, price=null) | secondWaited=false | final.status=CANCELLED
+        [race-evidence] settle-during-cancel | cancel=OK(status=CANCELLED, version=0) | settle=OK(winner=null, price=null) | secondWaited=false | final.status=CANCELLED
+        [race-evidence] settle-during-cancel | cancel=OK(status=CANCELLED, version=0) | settle=OK(winner=null, price=null) | secondWaited=false | final.status=CANCELLED
+        [race-evidence] settle-during-cancel | cancel=OK(status=CANCELLED, version=0) | settle=OK(winner=null, price=null) | secondWaited=false | final.status=CANCELLED
+        [race-evidence] cancel-during-settle | cancel=OK(status=CANCELLED, version=0) | settle=OK(winner=null, price=null) | secondWaited=false | final.status=SETTLED
+        [race-evidence] cancel-during-settle | cancel=OK(status=CANCELLED, version=0) | settle=OK(winner=null, price=null) | secondWaited=false | final.status=SETTLED
+        [race-evidence] cancel-during-settle | cancel=OK(status=CANCELLED, version=0) | settle=OK(winner=null, price=null) | secondWaited=false | final.status=SETTLED
+        [race-evidence] cancel-during-settle | cancel=OK(status=CANCELLED, version=0) | settle=OK(winner=null, price=null) | secondWaited=false | final.status=SETTLED
+        [race-evidence] cancel-during-settle | cancel=OK(status=CANCELLED, version=0) | settle=OK(winner=null, price=null) | secondWaited=false | final.status=SETTLED
+FAILED  VickreyCommitCancelRaceTest > cancel lands while commit is between its phase check and its write() :: repetition 1 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) cancel and commit must not both succeed expected:<false> but was:<true>   
+FAILED  VickreyCommitCancelRaceTest > cancel lands while commit is between its phase check and its write() :: repetition 2 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) cancel and commit must not both succeed expected:<false> but was:<true>   
+FAILED  VickreyCommitCancelRaceTest > cancel lands while commit is between its phase check and its write() :: repetition 3 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) cancel and commit must not both succeed expected:<false> but was:<true>   
+FAILED  VickreyCommitCancelRaceTest > cancel lands while commit is between its phase check and its write() :: repetition 4 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) cancel and commit must not both succeed expected:<false> but was:<true>   
+FAILED  VickreyCommitCancelRaceTest > cancel lands while commit is between its phase check and its write() :: repetition 5 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) cancel and commit must not both succeed expected:<false> but was:<true>   
+FAILED  VickreyCommitCancelRaceTest > commit lands while cancel is between its commitment count and its write() :: repetition 1 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) cancel and commit must not both succeed expected:<false> but was:<true>   
+FAILED  VickreyCommitCancelRaceTest > commit lands while cancel is between its commitment count and its write() :: repetition 2 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) cancel and commit must not both succeed expected:<false> but was:<true>   
+FAILED  VickreyCommitCancelRaceTest > commit lands while cancel is between its commitment count and its write() :: repetition 3 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) cancel and commit must not both succeed expected:<false> but was:<true>   
+FAILED  VickreyCommitCancelRaceTest > commit lands while cancel is between its commitment count and its write() :: repetition 4 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) cancel and commit must not both succeed expected:<false> but was:<true>   
+FAILED  VickreyCommitCancelRaceTest > commit lands while cancel is between its commitment count and its write() :: repetition 5 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) cancel and commit must not both succeed expected:<false> but was:<true>   
+        [race-evidence] cancel-during-commit | commit=OK(bid=01a25238-d49c-74fe-a807-a097ed756460, revealed=false, createdAt=2026-12-07T20:36:25.867108600Z) | cancel=OK(status=CANCELLED, version=0) | cancelWaited=false | final.status=CANCELLED | final.bids=1
+        [race-evidence] cancel-during-commit | commit=OK(bid=01a25238-d4eb-7403-be6c-fcbfaceb18a2, revealed=false, createdAt=2026-12-07T20:36:25.951396600Z) | cancel=OK(status=CANCELLED, version=0) | cancelWaited=false | final.status=CANCELLED | final.bids=1
+        [race-evidence] cancel-during-commit | commit=OK(bid=01a25238-d525-758f-8a8d-04119185fe1a, revealed=false, createdAt=2026-12-07T20:36:26.010989600Z) | cancel=OK(status=CANCELLED, version=0) | cancelWaited=false | final.status=CANCELLED | final.bids=1
+        [race-evidence] cancel-during-commit | commit=OK(bid=01a25238-d559-712a-ac47-b4517f9196e3, revealed=false, createdAt=2026-12-07T20:36:26.062908Z) | cancel=OK(status=CANCELLED, version=0) | cancelWaited=false | final.status=CANCELLED | final.bids=1
+        [race-evidence] cancel-during-commit | commit=OK(bid=01a25238-d586-76bb-8831-b2eb6e298dff, revealed=false, createdAt=2026-12-07T20:36:26.108954500Z) | cancel=OK(status=CANCELLED, version=0) | cancelWaited=false | final.status=CANCELLED | final.bids=1
+        [race-evidence] commit-during-cancel | cancel=OK(status=CANCELLED, version=0) | commit=OK(bid=01a25238-d5b8-7755-893c-e4720acfd07e, revealed=false, createdAt=2026-12-07T20:36:26.166916700Z) | commitWaited=false | final.status=CANCELLED | final.bids=1
+        [race-evidence] commit-during-cancel | cancel=OK(status=CANCELLED, version=0) | commit=OK(bid=01a25238-d5fa-77ab-bbde-833fbf6f14a0, revealed=false, createdAt=2026-12-07T20:36:26.231258500Z) | commitWaited=false | final.status=CANCELLED | final.bids=1
+        [race-evidence] commit-during-cancel | cancel=OK(status=CANCELLED, version=0) | commit=OK(bid=01a25238-d66f-7093-923b-a08ef160bf21, revealed=false, createdAt=2026-12-07T20:36:26.349911100Z) | commitWaited=false | final.status=CANCELLED | final.bids=1
+        [race-evidence] commit-during-cancel | cancel=OK(status=CANCELLED, version=0) | commit=OK(bid=01a25238-d6a9-7067-a966-84d894e0da49, revealed=false, createdAt=2026-12-07T20:36:26.407572200Z) | commitWaited=false | final.status=CANCELLED | final.bids=1
+        [race-evidence] commit-during-cancel | cancel=OK(status=CANCELLED, version=0) | commit=OK(bid=01a25238-d6dd-777c-bc94-5cd6f948709e, revealed=false, createdAt=2026-12-07T20:36:26.459784700Z) | commitWaited=false | final.status=CANCELLED | final.bids=1
+FAILED  VickreyConcurrentCommitTest > two first commitments by one bidder report the persisted bid() :: repetition 1 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) response A must report the persisted bid id expected:<01a25238-d724-728d-ba4a-d23b08d1d20f> but was:<01a25238-d728-77cb-a09f-0fa6da47801d>   
+FAILED  VickreyConcurrentCommitTest > two first commitments by one bidder report the persisted bid() :: repetition 2 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) response A must report the persisted bid id expected:<01a25238-d75f-76b2-8710-2401b3e9dcce> but was:<01a25238-d762-714b-acbf-f51f003f60fc>   
+FAILED  VickreyConcurrentCommitTest > two first commitments by one bidder report the persisted bid() :: repetition 3 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) response A must report the persisted bid id expected:<01a25238-d7a3-7503-ae58-7f885830bfed> but was:<01a25238-d7a9-7137-82d0-e8a56d5bc88a>   
+FAILED  VickreyConcurrentCommitTest > two first commitments by one bidder report the persisted bid() :: repetition 4 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) response A must report the persisted bid id expected:<01a25238-d7d8-77d7-84e5-5324dfdab467> but was:<01a25238-d7dc-72aa-8e01-0e04a78eadd7>   
+FAILED  VickreyConcurrentCommitTest > two first commitments by one bidder report the persisted bid() :: repetition 5 of 5
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) response A must report the persisted bid id expected:<01a25238-d827-714a-9eb3-f307ff84ed6d> but was:<01a25238-d82d-77e4-8d1e-b2e5ec987033>   
+        [race-evidence] two-first-commits | commitA=OK(bid=01a25238-d728-77cb-a09f-0fa6da47801d, revealed=false, createdAt=2026-12-07T20:36:26.528218500Z) | commitB=OK(bid=01a25238-d724-728d-ba4a-d23b08d1d20f, revealed=false, createdAt=2026-12-07T20:36:26.531510900Z) | commitBWaited=false | persisted=[id=01a25238-d724-728d-ba4a-d23b08d1d20f, createdAt=2026-12-07T20:36:26.531511Z]
+        [race-evidence] two-first-commits | commitA=OK(bid=01a25238-d762-714b-acbf-f51f003f60fc, revealed=false, createdAt=2026-12-07T20:36:26.584931300Z) | commitB=OK(bid=01a25238-d75f-76b2-8710-2401b3e9dcce, revealed=false, createdAt=2026-12-07T20:36:26.590125600Z) | commitBWaited=false | persisted=[id=01a25238-d75f-76b2-8710-2401b3e9dcce, createdAt=2026-12-07T20:36:26.590126Z]
+        [race-evidence] two-first-commits | commitA=OK(bid=01a25238-d7a9-7137-82d0-e8a56d5bc88a, revealed=false, createdAt=2026-12-07T20:36:26.648529900Z) | commitB=OK(bid=01a25238-d7a3-7503-ae58-7f885830bfed, revealed=false, createdAt=2026-12-07T20:36:26.656584300Z) | commitBWaited=false | persisted=[id=01a25238-d7a3-7503-ae58-7f885830bfed, createdAt=2026-12-07T20:36:26.656584Z]
+        [race-evidence] two-first-commits | commitA=OK(bid=01a25238-d7dc-72aa-8e01-0e04a78eadd7, revealed=false, createdAt=2026-12-07T20:36:26.706845300Z) | commitB=OK(bid=01a25238-d7d8-77d7-84e5-5324dfdab467, revealed=false, createdAt=2026-12-07T20:36:26.711105900Z) | commitBWaited=false | persisted=[id=01a25238-d7d8-77d7-84e5-5324dfdab467, createdAt=2026-12-07T20:36:26.711106Z]
+        [race-evidence] two-first-commits | commitA=OK(bid=01a25238-d82d-77e4-8d1e-b2e5ec987033, revealed=false, createdAt=2026-12-07T20:36:26.785940900Z) | commitB=OK(bid=01a25238-d827-714a-9eb3-f307ff84ed6d, revealed=false, createdAt=2026-12-07T20:36:26.790391400Z) | commitBWaited=false | persisted=[id=01a25238-d827-714a-9eb3-f307ff84ed6d, createdAt=2026-12-07T20:36:26.790391Z]
+FAILED  VickreyRecommitRevealRaceTest > reveal lands while a recommit that started before the deadline is paused() :: repetition 1 of 3
+        io.kotest.assertions.MultiAssertionError: The following 3 assertions failed: 1) a recommit and a reveal of the previous commitment must not both be accepted expected:<false> but was:<true>   
+FAILED  VickreyRecommitRevealRaceTest > reveal lands while a recommit that started before the deadline is paused() :: repetition 2 of 3
+        io.kotest.assertions.MultiAssertionError: The following 3 assertions failed: 1) a recommit and a reveal of the previous commitment must not both be accepted expected:<false> but was:<true>   
+FAILED  VickreyRecommitRevealRaceTest > reveal lands while a recommit that started before the deadline is paused() :: repetition 3 of 3
+        io.kotest.assertions.MultiAssertionError: The following 3 assertions failed: 1) a recommit and a reveal of the previous commitment must not both be accepted expected:<false> but was:<true>   
+        [race-evidence] recommit-vs-reveal | recommit=OK(bid=01a25238-d87f-7693-ac6e-fbec622f55d7, revealed=false, createdAt=2026-12-07T20:06:26.879722Z) | reveal=OK(bid=01a25238-d87f-7693-ac6e-fbec622f55d7, revealed=true, createdAt=2026-12-07T20:06:26.879722Z) | revealWaited=false | final.revealed=false | final.actualBid=null | final.hashMatchesOldCommitment=false
+        [race-evidence] recommit-vs-reveal | recommit=OK(bid=01a25238-df77-7262-93e8-f6a4eb7fcff2, revealed=false, createdAt=2026-12-07T20:06:28.663113Z) | reveal=OK(bid=01a25238-df77-7262-93e8-f6a4eb7fcff2, revealed=true, createdAt=2026-12-07T20:06:28.663113Z) | revealWaited=false | final.revealed=false | final.actualBid=null | final.hashMatchesOldCommitment=false
+        [race-evidence] recommit-vs-reveal | recommit=OK(bid=01a25238-e673-7308-b26e-3f2e406cd28f, revealed=false, createdAt=2026-12-07T20:06:30.452093Z) | reveal=OK(bid=01a25238-e673-7308-b26e-3f2e406cd28f, revealed=true, createdAt=2026-12-07T20:06:30.452093Z) | revealWaited=false | final.revealed=false | final.actualBid=null | final.hashMatchesOldCommitment=false
+FAILED  VickreyRevealSettlementRaceTest > settlement runs while an in-window reveal is paused() :: repetition 1 of 3
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) an accepted reveal must be included in settlement (it is the highest bid) expected:<01a25238-ed6d-774f-9483-08e60ade559b> but was:<01a25238-ed6a-719c-8a5a-1d3ea001d4fb>   
+FAILED  VickreyRevealSettlementRaceTest > settlement runs while an in-window reveal is paused() :: repetition 2 of 3
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) an accepted reveal must be included in settlement (it is the highest bid) expected:<01a25238-f465-72fc-b0aa-63370ecaf347> but was:<01a25238-f462-723b-8322-66ae50c95132>   
+FAILED  VickreyRevealSettlementRaceTest > settlement runs while an in-window reveal is paused() :: repetition 3 of 3
+        io.kotest.assertions.MultiAssertionError: The following 2 assertions failed: 1) an accepted reveal must be included in settlement (it is the highest bid) expected:<01a25238-fb72-7087-8a5c-29c3f4b5d861> but was:<01a25238-fb6e-759a-aeaf-4391c5fce107>   
+        [race-evidence] reveal-vs-settlement | reveal=OK(bid=01a25238-ed7c-730a-b13d-1863e1668a6c, revealed=true, createdAt=2026-12-07T20:06:32.252004Z) | settle=OK(winner=01a25238-ed6a-719c-8a5a-1d3ea001d4fb, price=100000) | settleWaited=false | final.status=SETTLED | final.winnerIsLateRevealer=false | final.price=100000 | lateBid.revealed=true
+        [race-evidence] reveal-vs-settlement | reveal=OK(bid=01a25238-f472-7318-96f3-7fb0cf5820f2, revealed=true, createdAt=2026-12-07T20:06:34.034845Z) | settle=OK(winner=01a25238-f462-723b-8322-66ae50c95132, price=100000) | settleWaited=false | final.status=SETTLED | final.winnerIsLateRevealer=false | final.price=100000 | lateBid.revealed=true
+        [race-evidence] reveal-vs-settlement | reveal=OK(bid=01a25238-fb7c-7570-9bdb-959c94b3832a, revealed=true, createdAt=2026-12-07T20:06:35.836335Z) | settle=OK(winner=01a25238-fb6e-759a-aeaf-4391c5fce107, price=100000) | settleWaited=false | final.status=SETTLED | final.winnerIsLateRevealer=false | final.price=100000 | lateBid.revealed=true

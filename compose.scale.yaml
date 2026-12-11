@@ -1,0 +1,133 @@
+# Two-instance deployment overlay (Phase 2 / B04). Use together with compose.yaml:
+#
+#   docker compose -f compose.yaml -f compose.scale.yaml -p kronyka-scale up -d --build --wait
+#
+# Topology: client -> nginx (only exposed port) -> app + app-2 -> one shared PostgreSQL 18.
+# Required in the environment or an untracked .env file: JWT_SECRET and POSTGRES_PASSWORD
+# (the same values reach every instance; never commit them). See docs/phase2/02-reliability/DEPLOYMENT-SCALE.md.
+#
+# Schema (V1 migrations): the one-shot `migrate` service applies db/migrations with psql before any
+# instance starts (deploy/scale/apply-migrations.sh; it skips what is already applied), and both
+# instances run with KRONYKA_GENERATE_DDL=false. Both instances then start in parallel.
+#
+# Profiles: SPRING_PROFILES_ACTIVE passes through (default: none). With `benchmark` the actuator moves to
+# 127.0.0.1:9091 inside each container; the health checks try 8080 first, then 9091.
+#
+# Resources: KRONYKA_APP_CPUS, KRONYKA_APP_MEMORY and the heap (KRONYKA_APP_HEAP_MIN/MAX) are per instance.
+# The defaults give each instance half of the V1 benchmark heap (-Xms256m -Xmx1024m) and half of the
+# pool of 10. See docs/phase2/02-reliability/DEPLOYMENT-SCALE.md.
+#
+# Worker mode (B03, ADR-004): both instances run the Vickrey settlement scheduler. Each auction is
+# settled in its own transaction with its row locked, and a duplicate attempt is a counted no-op, so
+# concurrent workers are safe (PostgreSQL race suite: SettlementWorkerRaceTest) and settlement continues
+# while one instance is down. KRONYKA_APP2_SETTLEMENT_ENABLED=false restores the dedicated-worker mode.
+
+services:
+  postgres:
+    container_name: !reset null
+    # The database is reachable only inside the Compose network in this mode.
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for the scale deployment}
+
+  # One-shot schema step; exits when done. psql from the same PostgreSQL major version as the server.
+  migrate:
+    image: postgres:18-alpine
+    restart: "no"
+    entrypoint: ["sh", "/kronyka/apply-migrations.sh"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-kronyka}
+      PGUSER: ${POSTGRES_USER:-kronyka}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for the scale deployment}
+    volumes:
+      - ./deploy/scale/apply-migrations.sh:/kronyka/apply-migrations.sh:ro
+      - ./db/migrations:/kronyka/migrations:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    image: kronyka-app:${KRONYKA_IMAGE_TAG:-local}
+    container_name: !reset null
+    ports: !reset []
+    environment: &app-environment
+      SERVER_PORT: "8080"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-kronyka}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-kronyka}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for the scale deployment}
+      SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-default}"
+      # The schema comes from the migrate service, never from an instance at startup.
+      KRONYKA_GENERATE_DDL: "false"
+      # Replaces the image's -XX:MaxRAMPercentage=75 with a fixed heap, as in the benchmark protocol.
+      # G1 is pinned: with 1 CPU and under 1792 MiB the JVM would pick the Serial collector, while the
+      # single-instance runs (more CPUs) use G1, so the comparison would also change the collector.
+      JAVA_TOOL_OPTIONS: "-XX:+UseContainerSupport -XX:+ExitOnOutOfMemoryError -XX:+UseG1GC -Xms${KRONYKA_APP_HEAP_MIN:-128m} -Xmx${KRONYKA_APP_HEAP_MAX:-512m}"
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (identical for every instance) for the scale deployment}
+      JWT_EXPIRATION: "${JWT_EXPIRATION:-86400}"
+      # Aggregate pool = instances x this value. Default 5 + 5 keeps the single-instance total of 10.
+      # An environment variable overrides application-benchmark.yaml (BENCHMARK_DB_POOL_SIZE) as well.
+      SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE: "${KRONYKA_POOL_SIZE_PER_INSTANCE:-5}"
+      KRONYKA_AUCTION_SETTLEMENT_ENABLED: "true"
+      KRONYKA_AUCTION_SETTLEMENT_FIXED_DELAY_MS: "${KRONYKA_AUCTION_SETTLEMENT_FIXED_DELAY_MS:-5000}"
+      KRONYKA_AUCTION_SETTLEMENT_BATCH_SIZE: "${KRONYKA_AUCTION_SETTLEMENT_BATCH_SIZE:-50}"
+    deploy:
+      resources:
+        limits:
+          # Per-instance share of the benchmark budget; set from BENCHMARK_PROTOCOL.md so that
+          # the two instances together use the same CPU/RAM as the single-instance run.
+          cpus: "${KRONYKA_APP_CPUS:-1.0}"
+          memory: "${KRONYKA_APP_MEMORY:-768m}"
+    healthcheck: &app-healthcheck
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8080/actuator/health/readiness || curl -fsS -o /dev/null http://localhost:9091/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 25s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  app-2:
+    image: kronyka-app:${KRONYKA_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: Containerfile
+    restart: unless-stopped
+    environment:
+      <<: *app-environment
+      KRONYKA_AUCTION_SETTLEMENT_ENABLED: "${KRONYKA_APP2_SETTLEMENT_ENABLED:-true}"
+    healthcheck: *app-healthcheck
+    deploy:
+      resources:
+        limits:
+          cpus: "${KRONYKA_APP_CPUS:-1.0}"
+          memory: "${KRONYKA_APP_MEMORY:-768m}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  nginx:
+    image: nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    restart: unless-stopped
+    volumes:
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "${KRONYKA_GATEWAY_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/gateway-health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "${KRONYKA_GATEWAY_CPUS:-0.25}"
+          memory: "${KRONYKA_GATEWAY_MEMORY:-64m}"
+    depends_on:
+      app:
+        condition: service_healthy
+      app-2:
+        condition: service_healthy
