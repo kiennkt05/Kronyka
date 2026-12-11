@@ -54,6 +54,8 @@ throughput, and Redis is out of scope for this stage.
 - Exactly one committed settlement per auction, whatever the number of workers.
 - The same lock also orders settlement against late reveals and cancellation (ADR-003).
 - No new infrastructure.
+- With a scheduler on both instances the backlog drains faster: B06 (Kaggle, 60-auction backlog)
+  measured settlement-lag P95 3.9 s on V2-dual against 9.4 s on V1 and 7.4 s on V2-single.
 
 ### Negative
 - Dedicated-worker mode has no automatic settlement failover; this must be stated in the report.

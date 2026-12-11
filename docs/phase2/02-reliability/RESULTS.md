@@ -221,4 +221,85 @@ Raw output: [evidence/b05-scale-load-run.txt](evidence/b05-scale-load-run.txt),
 
 ## 4. Benchmarks (V1, V2-single, V2-dual)
 
-Pending (B06), following `docs/phase2/BENCHMARK_PROTOCOL.md` from Member 1.
+One Kaggle notebook session (2026-12-10, `src/test/k6/run_kaggle_v2.sh`, suite `full`) ran the
+`BENCHMARK_PROTOCOL.md` workload matrix for the three versions in three rounds, rotating the version
+order between rounds. Same machine for all 99 runs: Intel Xeon 2.20 GHz, 4 vCPUs (cgroup quota), 30 GiB,
+native PostgreSQL 18.7 (conda-forge `h11d9da8_3`, collation `C`), Temurin 25.0.5.1+2, k6 v1.6.1; k6,
+the applications and PostgreSQL share the 4 vCPUs. Seeds are identical per workload across versions.
+
+| Version | Commit | Topology and budget |
+|---|---|---|
+| V1 | `64f0d0a` | one JVM, `-Xms256m -Xmx1024m`, G1, pool 10 |
+| V2-single | `c08e5b8` | one JVM, same budget as V1 |
+| V2-dual | `c08e5b8` | two JVMs, each `-Xms128m -Xmx512m`, G1, pool 5, settlement scheduler on both; Nginx 1.30.0 (conda-forge) with the `deploy/nginx/nginx.conf` rules (`least_conn`, passive health) on loopback |
+
+The notification change made after the run (`0959ee9`: payload renames and a failure counter) issues no
+SQL and was not re-measured.
+
+### Correctness under load
+
+- 99 of 99 runs completed. No 5xx, no unexpected 4xx, no rate limiting, no dropped iterations and no
+  deadlock in any run. The lock sampler (every 0.25 s) never saw more than 2 waiting backends; non-zero
+  samples were rare and occurred in all three versions, mostly in read-heavy runs.
+- Dutch race (8 buyers on one auction): every run of every version had exactly one sale and seven 409s.
+- Vickrey backlog (60 auctions): every run settled all 60 with the correct winner and price.
+- Four runs exited 99 (threshold breach, kept as data), all at 1000 VUs: V1 rounds 1 and 2, V2-single
+  round 1, V2-dual round 3. Each had 1–3 requests that hit the 10 s client timeout among about 30,000
+  operations (V1 round 1 also one missing prerequisite). All three versions breach at this load, so
+  it marks the machine's saturation point, not a V2 regression.
+
+### Latency and throughput
+
+Median of the three run-level values; the spread is in the evidence file. Latency is the work phase
+over all endpoints in milliseconds; throughput is completed business operations per second.
+
+| Workload | V1 P95 | V2-single P95 | V2-dual P95 | V1 P99 | V2-single P99 | V2-dual P99 | V1 ops/s | V2-single ops/s | V2-dual ops/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| read-heavy (100k auctions, 50/s) | 181.8 | 182.4 | 184.6 | 204.5 | 198.5 | 200.9 | 50.0 | 50.0 | 50.0 |
+| mixed-arrival (100/s) | 19.8 | 19.3 | 20.1 | 23.3 | 22.3 | 23.4 | 99.5 | 99.5 | 99.5 |
+| mixed, 20 VUs | 65.5 | 66.3 | 84.3 | 104.4 | 106.5 | 164.3 | 611.5 | 603.7 | 454.4 |
+| mixed, 100 VUs | 275.4 | 281.9 | 271.9 | 383.4 | 398.9 | 362.0 | 584.0 | 582.7 | 545.9 |
+| mixed, 500 VUs | 1686.5 | 1501.3 | 1655.9 | 2442.1 | 2240.0 | 2252.9 | 506.1 | 565.3 | 477.9 |
+| mixed, 1000 VUs | 3197.6 | 3239.3 | 3230.6 | 4757.8 | 4860.9 | 4356.8 | 546.6 | 533.0 | 493.4 |
+| mixed spike (to 500 VUs) | 1478.4 | 1369.3 | 1501.8 | 2158.2 | 2012.5 | 1980.4 | 563.6 | 596.2 | 516.8 |
+| write-heavy, 100 VUs | 190.4 | 176.5 | 196.3 | 262.6 | 248.0 | 264.3 | 592.5 | 629.1 | 521.6 |
+
+Vickrey settlement lag for the 60-auction backlog (upper bound: includes polling), median of three:
+
+| Version | P50 (ms) | P95 (ms) |
+|---|---:|---:|
+| V1 | 4,250 | 9,398 |
+| V2-single | 2,230 | 7,359 |
+| V2-dual | 2,252 | 3,862 |
+
+CPU seconds per process during a run (median of three):
+
+| Workload | V1 app / PostgreSQL | V2-single app / PostgreSQL | V2-dual app-a + app-b / Nginx / PostgreSQL |
+|---|---|---|---|
+| mixed, 20 VUs | 132 / 144 | 134 / 140 | 94 + 95 / 7 / 100 |
+| mixed, 1000 VUs | 109 / 178 | 108 / 175 | 59 + 63 / 10 / 159 |
+| write-heavy, 100 VUs | 144 / 61 | 145 / 63 | 82 + 83 / 14 / 55 |
+
+### Findings
+
+1. **The V2 locks cost nothing measurable.** V2-single matches V1 within the run-to-run spread at
+   fixed arrival rates and at 20, 100 and 1000 VUs, including the commit, reveal and cancel endpoints that
+   now take row locks. It is ahead at 500 VUs (P95 −11 %, +12 % ops/s), in the spike (P95 −7 %) and in
+   write-heavy (P95 −7 %, +6 % ops/s); the spreads overlap only partly, so read this as "not slower",
+   not as a speed-up with a known cause.
+2. **Two instances on the same 4 vCPUs add overhead, not capacity.** V2-dual completes fewer operations
+   than V1: −26 % at 20 VUs, −6 % at 100 and 500 VUs, −10 % at 1000 VUs, −12 % in write-heavy. The two JVMs together use more CPU
+   than one (189 vs 132 s at 20 VUs) and Nginx adds a hop, while k6 and PostgreSQL compete for the same
+   cores. At high concurrency its tail is shorter (P99 −8 % at 1000 VUs, −8 % in the spike) because
+   least-connections spreads queued requests over two pools. The second instance is for availability
+   (B05: one instance down, 0 errors); more throughput would need more hardware per instance.
+3. **Settlement drains faster with two schedulers.** V2-dual settles the backlog with P95 lag 3.9 s
+   against 9.4 s on V1 (−59 %); V2-single is at 7.4 s.
+4. **PostgreSQL is the shared limit in mixed loads**: from 100 VUs on, it uses more CPU than the
+   application (both instances together for V2-dual) in every mixed run of every version.
+5. The V1 read-heavy point (P95 181.8 ms, P99 204.5 ms) is slower than in Member 1's earlier session
+   (169.3 / 182.0 ms) on the same notebook type. Different sessions are not comparable; every comparison
+   above is within this one session.
+
+Raw output: [evidence/b06-kaggle-benchmark.txt](evidence/b06-kaggle-benchmark.txt) (session, exit codes,
+all medians and spreads). The raw k6 samples (709 MB) stay in the notebook output.

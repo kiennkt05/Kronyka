@@ -120,10 +120,12 @@ dual instance half (`KRONYKA_APP_CPUS=1.0`), and count the Nginx allowance (0.25
 total. G1 is pinned because with 1 CPU and less than 1792 MiB the JVM would choose the Serial collector,
 while the single-instance runs use G1.
 
-The official comparison runs on Kaggle without Docker, where this file does not apply: running two JARs
-and Nginx there is an open team question (B06).
+The official comparison runs on Kaggle without Docker, where this file does not apply.
+`src/test/k6/run_kaggle_v2.sh` starts V2-dual there as two JARs on ports 18081/18082 with the same per-instance
+budget, behind conda-forge Nginx 1.30.0 on 18080 with the `deploy/nginx/nginx.conf` rules on loopback
+(B06; results in RESULTS.md, section 4).
 
 ## Open items
 
-- Kaggle (no Docker): how V2-dual is started for the official benchmark (team decision, B06).
+- Kaggle (no Docker): the team confirms `run_kaggle_v2.sh` as the official way to start V2-dual (B06).
 - Concurrency and resilience checks: `deploy/scale-test/README.md`; results in RESULTS.md (B05).

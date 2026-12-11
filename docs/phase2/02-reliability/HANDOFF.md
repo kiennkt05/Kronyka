@@ -1,12 +1,12 @@
-# V2 handoff to Member 3 — draft
+# V2 handoff to Member 3
 
-> Status: **draft skeleton**. Sections marked *pending* are completed when V2 is tagged. Member 3 must be
-> able to start from this file without an oral handover.
+> Status: **complete except the release tags**, which are set after review. Member 3 must be able to
+> start from this file without an oral handover.
 
 ## Release
 
 - V2 tag / commit: *pending* (`phase2-v2`)
-- Base: *pending* (`phase2-v1`)
+- Base: V1 `64f0d0a` (`origin/main`); *pending* tag `phase2-v1`
 
 ## Build, test, start
 
@@ -46,6 +46,9 @@ one-shot `migrate` service (`deploy/scale/apply-migrations.sh`) applies what is 
 instance starts, and both instances run with `KRONYKA_GENERATE_DDL=false`. A new migration needs its own
 check in that script (DEPLOYMENT-SCALE.md, "Schema step"). Redis needs no migration.
 
+V2 adds no migration and changes no table: rolling back to V1 means redeploying the V1 JAR as a single
+instance on the same database. V1's own index rollback is `db/rollback/002`.
+
 ## Notification integration
 
 See [NOTIFICATION-CONTRACT.md](NOTIFICATION-CONTRACT.md), agreed with Member 3 on 2026-12-10: payload
@@ -73,4 +76,11 @@ Every write already goes through it; the cache invalidator replaces the `auction
 ## Results
 
 - Before-fix race evidence on V0: [RESULTS.md](RESULTS.md), [evidence/](evidence/)
-- *Pending*: V1 rerun, after-fix results, V1 / V2-single / V2-dual benchmarks.
+- V1 intake rerun and after-fix race suite: [RESULTS.md](RESULTS.md), sections 1–3
+- Benchmark V1 / V2-single / V2-dual on Kaggle (B06): [RESULTS.md](RESULTS.md), section 4, and
+  [evidence/b06-kaggle-benchmark.txt](evidence/b06-kaggle-benchmark.txt). Rerun with
+  `src/test/k6/run_kaggle_v2.sh` (versions via `BENCHMARK_VERSIONS`) and summarise with
+  `python3 src/test/k6/profile/compare_versions.py <extracted archive>`.
+- Starting point for Member 3: on one 4-vCPU machine V2-dual has 6–26 % less throughput than one instance
+  and PostgreSQL uses more CPU than the applications from 100 VUs on, so the cache layer is measured
+  against these V2 numbers from the same kind of session.
