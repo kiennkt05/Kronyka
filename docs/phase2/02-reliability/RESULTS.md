@@ -41,7 +41,8 @@ did not separate assertion failures from harness errors; the raw reports show no
 - In a Dutch buy/cancel race the losing **buyer** receives `409`, but the losing **seller** receives
   `400 INVALID_AUCTION_STATE` with the message "Dutch auction has already been purchased or modified",
   although the cause is the same concurrent modification. This relates to the open question on the
-  documented 400/409 contract (`AGENTS.md` vs OpenAPI) and is recorded, not changed.
+  documented 400/409 contract (`AGENTS.md` vs OpenAPI). Decision: keep the statuses and correct
+  `AGENTS.md` (REPORT.md, section 5).
 - Vickrey writes never change `auction.version`; it stays 0 after settlement and cancellation.
 - All Vickrey races above are reproduced in every run. The schedule is forced by pause points, so
   repetitions replay the same interleaving: they show stability, not coverage of other schedules.

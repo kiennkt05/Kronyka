@@ -76,8 +76,9 @@ Decisions and alternatives: [ADR-003](../adr/ADR-003-transaction-boundary.md) (b
 
 ## 5. Open team questions
 
-1. Documented status for a Dutch purchase on a non-active auction: `AGENTS.md` says 409, OpenAPI and code
-   say 400 (only `SOLD` gives 409). The race suite also shows a losing seller gets 400 for a concurrent change.
+1. ~~Documented status for a Dutch purchase on a non-active auction~~: decided to keep the code and OpenAPI
+   (409 only for `SOLD` or a lost version check, 400 for other non-buyable states, 400 for a seller who loses
+   a cancel race) and to correct `AGENTS.md`, so the API does not change in V2.
 2. ~~Whether Vickrey writes increment `auction.version`~~: not needed. The notification contract agreed with
    Member 3 carries no revision (NOTIFICATION-CONTRACT.md), so `auction.version` stays the Dutch optimistic lock.
 3. ~~How the official benchmark runs the two-instance topology on Kaggle~~: `src/test/k6/run_kaggle_v2.sh`
