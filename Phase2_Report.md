@@ -1,3 +1,5 @@
+# Kronyka — Báo cáo phát triển Phase 2
+
 > **Phạm vi:** Từ kết thúc Phase 1 (`12b4314`) đến hoàn thành Phase 2.
 
 ## Cấu trúc báo cáo
