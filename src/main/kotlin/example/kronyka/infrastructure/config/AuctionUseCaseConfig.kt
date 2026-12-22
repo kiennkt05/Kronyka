@@ -5,7 +5,8 @@ import example.kronyka.domain.service.AuctionService
 import example.kronyka.domain.service.AuctionUseCases
 import example.kronyka.domain.service.DutchAuctionService
 import example.kronyka.domain.service.VickreyAuctionService
-import example.kronyka.infrastructure.event.LoggingAuctionChangePublisher
+import example.kronyka.application.TerminalAuctionCache
+import example.kronyka.infrastructure.cache.AuctionCacheInvalidator
 import example.kronyka.infrastructure.time.DatabaseTimeSource
 import example.kronyka.infrastructure.transaction.AfterCommitPublisher
 import example.kronyka.infrastructure.transaction.TransactionalAuctionUseCases
@@ -21,12 +22,9 @@ import org.springframework.transaction.support.TransactionTemplate
  */
 @Configuration
 class AuctionUseCaseConfig {
-    /**
-     * Receives every committed auction change. Until the cache layer provides its own publisher
-     * (see NOTIFICATION-CONTRACT.md), changes are only logged; replace this bean to consume them.
-     */
     @Bean
-    fun auctionChangePublisher(): AuctionChangePublisher = LoggingAuctionChangePublisher()
+    fun auctionChangePublisher(terminal: TerminalAuctionCache?, metrics: MeterRegistry): AuctionChangePublisher =
+        AuctionCacheInvalidator(terminal, metrics)
 
     /** Database time for code without an open transaction (the settlement scheduler's due-auction query). */
     @Bean

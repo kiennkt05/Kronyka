@@ -1,0 +1,32 @@
+{
+  "v2-dual": [
+    "distributed-15",
+    "distributed-20",
+    "distributed-40"
+  ],
+  "v3-direct": [
+    "distributed-15",
+    "distributed-20",
+    "distributed-40"
+  ],
+  "v3-cache": [
+    "distributed-15",
+    "distributed-20",
+    "distributed-40"
+  ],
+  "v3-limiter": [
+    "distributed-15",
+    "distributed-20",
+    "distributed-40"
+  ],
+  "v3-bulkhead": [
+    "distributed-15",
+    "distributed-20",
+    "distributed-40"
+  ],
+  "v3-final": [
+    "distributed-15",
+    "distributed-20",
+    "distributed-40"
+  ]
+}

@@ -28,7 +28,7 @@ ENV SERVER_PORT=8080
 ENV JAVA_TOOL_OPTIONS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError"
 
 # Execute AOT Cache training run in the runtime container environment
-RUN java -XX:AOTCacheOutput=app.aot \
+RUN JWT_SECRET="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')" java -XX:AOTCacheOutput=app.aot \
     -Dspring.context.exit=onRefresh \
     -Dspring.datasource.url=jdbc:h2:mem:aotdb \
     -Dspring.datasource.driver-class-name=org.h2.Driver \

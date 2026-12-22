@@ -1,0 +1,35 @@
+session,point,state,seconds,api_requests,business_completed,goodput,work_p95_ms,work_p99_ms,rate_limited,http_503_1009,http_503_1011,http_503_2013,dropped,missing_prerequisites,verification_failed,issues,auth,login,register,read,anonymous,authenticated,write,ordinary,writer
+quick,calibration-direct-read-heavy-load-50-probe,success,6,301,301,50.166667,14.046,16.741,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-direct-write-heavy-load-10-probe,success,6,109,61,10.166667,9.65,16.573,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-direct-mixed-load-50-probe,success,6,372,300,50.0,12.662,14.383,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-direct-authentication-load-5-probe,success,6,92,92,15.333333,63.067,66.394,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-direct-dutch-price-cold-10-probe,success,6,61,61,10.166667,4.426,5.965,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-direct-dutch-price-hot-10-probe,success,6,61,61,10.166667,4.98,5.857,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-direct-dutch-price-same-50-probe,success,6,301,301,50.166667,4.187,5.099,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-direct-dutch-price-different-50-probe,success,6,300,300,50.0,4.276,4.891,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-cache-read-heavy-load-50-probe,success,6,300,300,50.0,14.183,18.822,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-cache-write-heavy-load-10-probe,success,6,109,61,10.166667,10.063,12.379,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-cache-mixed-load-50-probe,success,6,372,300,50.0,12.44,15.245,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-cache-authentication-load-5-probe,success,6,92,92,15.333333,63.212,65.196,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-cache-dutch-price-cold-10-probe,success,6,61,61,10.166667,5.471,6.389,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-cache-dutch-price-hot-10-probe,success,6,61,61,10.166667,4.409,5.495,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-cache-dutch-price-same-50-probe,success,6,301,301,50.166667,3.005,3.703,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-cache-dutch-price-different-50-probe,success,6,300,300,50.0,5.674,6.567,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-final-read-heavy-load-50-probe,success,6,301,301,50.166667,15.18,18.512,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-final-write-heavy-load-10-probe,success,6,109,61,10.166667,11.512,13.253,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-final-mixed-load-50-probe,success,6,373,301,50.166667,14.911,17.294,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-final-authentication-load-5-probe,success,6,92,92,15.333333,66.823,73.572,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-final-dutch-price-cold-10-probe,success,6,61,61,10.166667,8.672,10.8,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-final-dutch-price-hot-10-probe,success,6,60,60,10.0,3.936,9.771,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-final-dutch-price-same-50-probe,success,6,301,301,50.166667,4.91,7.833,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-final-dutch-price-different-50-probe,success,6,301,301,50.166667,5.876,7.334,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-final-dutch-price-faults-0-probe,success,,,,,,,,,16.0,,,,,,,,,,,,,,
+quick,calibration-auth-unprotected-authentication-load-5-probe,success,6,92,92,15.333333,71.847,84.558,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+quick,calibration-auth-limiter-authentication-load-5-probe,failed,6,92,92,15.333333,69.511,77.272,0,0,0,0,0,0,0,login IP coverage,0,0,0,0,0,0,0,0,0
+auth40,calibration-final-authentication-load-40-probe,success,60,3001,1523,25.383333,70.556,140.949,1472,6,0,0,0,0,0,,1472.0,0,0,0,0,0,0,0,0
+ip-resume,calibration-auth-limiter-authentication-load-5-probe,success,6,91,91,15.166667,71.888,83.872,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+ip-resume,calibration-final-authentication-load-5-probe,success,6,91,91,15.166667,71.598,77.853,0,0,0,0,0,0,0,,0,0,0,0,0,0,0,0,0
+write40,calibration-final-write-heavy-load-40-probe,failed,60,4092,2139,35.65,9.489,13.443,262,0,0,0,0,0,0,k6 threshold failure,0,0,0,0,0,0,262.0,0,0
+write40,calibration-final-write-heavy-load-40-repeat1,failed,60,4069,2139,35.65,7.839,10.248,262,0,0,0,0,0,0,k6 threshold failure,0,0,0,0,0,0,262.0,0,0
+write40,calibration-final-write-heavy-load-40-repeat2,failed,60,4065,2139,35.65,6.903,9.642,262,0,0,0,0,0,0,k6 threshold failure,0,0,0,0,0,0,262.0,0,0
+write40,calibration-final-write-heavy-load-40-repeat3,failed,60,4063,2139,35.65,5.846,7.381,262,0,0,0,0,0,0,k6 threshold failure,0,0,0,0,0,0,262.0,0,0

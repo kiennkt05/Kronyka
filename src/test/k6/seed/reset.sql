@@ -1,3 +1,7 @@
+\if :{?actor_count}
+\else
+\set actor_count 0
+\endif
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 TRUNCATE public.vickreybid, public.auction, public.users;
@@ -7,7 +11,7 @@ SELECT ('00000000-0000-4000-8000-01' || lpad(i::text, 10, '0'))::uuid,
        CASE WHEN i = 0 THEN 'bench_seller' ELSE 'bench_buyer_' || i END,
        '$2a$10$abcdefghijklmnopqrstuuihNnNwSwCbAgUDWXRCe1AzKBDqzAS.i',
        'Benchmark Actor ' || i, TIMESTAMP '2026-01-01'
-FROM generate_series(0, 50) AS i;
+FROM generate_series(0, greatest(50, :actor_count)) AS i;
 
 WITH fixtures AS (
     SELECT i, '02' AS kind FROM generate_series(1, :dataset_size) AS i
@@ -43,7 +47,7 @@ INSERT INTO public.vickreybid (
 )
 SELECT ('00000000-0000-4000-8000-05' || lpad(i::text, 10, '0'))::uuid,
        ('00000000-0000-4000-8000-04' || lpad(i::text, 10, '0'))::uuid,
-       '00000000-0000-4000-8000-010000000002',
+       ('00000000-0000-4000-8000-01' || lpad(coalesce(1 + (i - 1) % nullif(:actor_count, 0), 2)::text, 10, '0'))::uuid,
        encode(sha256(convert_to('1700_benchmark-reveal-' || i, 'UTF8')), 'hex'),
        1700, TIMESTAMP '2026-01-01'
 FROM generate_series(1, :fixture_vus) AS i;

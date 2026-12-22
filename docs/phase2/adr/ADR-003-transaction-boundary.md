@@ -43,7 +43,11 @@ must stay free of Spring, Exposed and JDBC, and the 12-endpoint API contract mus
    boundary rolls the transaction back and runs the commitment once more in a new transaction. The retry
    finds the row, locks it and judges the deadline again, so it cannot raise the exception a second time
    (amended 2026-12-13; see below).
-6. **Dutch auctions keep their optimistic version check unchanged**; the race suite shows it holds.
+6. **Dutch purchases retain the original optimistic version check** and lock the row before reading
+   the database clock (amended 2026-12-14). A lock holder can release the row without changing its
+   version, even after a price step or the deadline. The purchase compares the locked version with the
+   initial read, then uses one post-lock instant for eligibility, price and the guarded update.
+   `DutchDeadlineTest` covers both boundaries with a real PostgreSQL lock wait.
 
 Implementation notes (B02): the locking repository reads require an existing transaction
 (`Propagation.MANDATORY`), so a lock can never be released early by autocommit; a service called outside

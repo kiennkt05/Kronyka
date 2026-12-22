@@ -16,8 +16,8 @@ import kotlin.time.toKotlinInstant
  * transaction start and would accept an operation that waited on a lock past the deadline. Using the
  * database clock also gives every application node the same time.
  *
- * Must be called inside a transaction. Injected into `VickreyAuctionService` (see `AuctionConfig`) and
- * read only in write paths, after the auction lock is held.
+ * Must be called inside a transaction. Both auction services use it on write paths after acquiring
+ * the auction lock (see `AuctionConfig`).
  */
 class DatabaseClock : Clock {
     override fun now(): Instant {

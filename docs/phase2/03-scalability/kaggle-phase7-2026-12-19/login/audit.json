@@ -1,0 +1,40 @@
+{
+  "suite": "full",
+  "expected": 54,
+  "recorded": 54,
+  "exits": {
+    "0": 45,
+    "99": 9
+  },
+  "excluded": [
+    "r1-v2-dual-distributed-40",
+    "r1-v3-direct-distributed-40",
+    "r1-v3-cache-distributed-40",
+    "r2-v3-direct-distributed-40",
+    "r2-v3-cache-distributed-40",
+    "r2-v2-dual-distributed-40",
+    "r3-v3-cache-distributed-40",
+    "r3-v2-dual-distributed-40",
+    "r3-v3-direct-distributed-40"
+  ],
+  "issues": [
+    "r1-v2-dual-distributed-40: dropped iterations",
+    "r1-v2-dual-distributed-40: incomplete login or auction schedule",
+    "r1-v3-direct-distributed-40: dropped iterations",
+    "r1-v3-direct-distributed-40: incomplete login or auction schedule",
+    "r1-v3-cache-distributed-40: dropped iterations",
+    "r1-v3-cache-distributed-40: incomplete login or auction schedule",
+    "r2-v3-direct-distributed-40: dropped iterations",
+    "r2-v3-direct-distributed-40: incomplete login or auction schedule",
+    "r2-v3-cache-distributed-40: dropped iterations",
+    "r2-v3-cache-distributed-40: incomplete login or auction schedule",
+    "r2-v2-dual-distributed-40: dropped iterations",
+    "r2-v2-dual-distributed-40: incomplete login or auction schedule",
+    "r3-v3-cache-distributed-40: dropped iterations",
+    "r3-v3-cache-distributed-40: incomplete login or auction schedule",
+    "r3-v2-dual-distributed-40: dropped iterations",
+    "r3-v2-dual-distributed-40: incomplete login or auction schedule",
+    "r3-v3-direct-distributed-40: dropped iterations",
+    "r3-v3-direct-distributed-40: incomplete login or auction schedule"
+  ]
+}

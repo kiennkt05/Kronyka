@@ -1,0 +1,69 @@
+# Apply after compose.yaml and compose.scale.yaml. The proxy is the sole trusted peer.
+x-v3: &settings
+  KRONYKA_CACHE_DUTCHPRICE_ENABLED: "${V3_CACHE:-true}"
+  KRONYKA_CACHE_TERMINAL_ENABLED: "${V3_TERMINAL:-false}"
+  KRONYKA_CACHE_DUTCHPRICE_HOST: redis
+  KRONYKA_CACHE_DUTCHPRICE_TTLSECONDS: "${V3_TTL_SECONDS:-600}"
+  KRONYKA_CACHE_DUTCHPRICE_JITTERSECONDS: "${V3_JITTER_SECONDS:-60}"
+  KRONYKA_CACHE_DUTCHPRICE_TIMEOUTMILLIS: "${V3_CACHE_TIMEOUT_MS:-100}"
+  KRONYKA_CACHE_DUTCHPRICE_NAMESPACE: "${V3_NAMESPACE:-kronyka-v3}"
+  KRONYKA_ADMISSION_HOST: admission-redis
+  KRONYKA_ADMISSION_TIMEOUTMILLIS: "${V3_ADMISSION_TIMEOUT_MS:-100}"
+  KRONYKA_ADMISSION_AUTH_BURST: "${V3_AUTH_BURST:-30}"
+  KRONYKA_ADMISSION_AUTH_PERSECOND: "${V3_AUTH_RATE:-15}"
+  KRONYKA_ADMISSION_LOGIN_BURST: "${V3_LOGIN_BURST:-10}"
+  KRONYKA_ADMISSION_LOGIN_PERSECOND: "${V3_LOGIN_RATE:-3}"
+  KRONYKA_ADMISSION_REGISTER_BURST: "${V3_REGISTER_BURST:-3}"
+  KRONYKA_ADMISSION_REGISTER_PERSECOND: "${V3_REGISTER_RATE:-1}"
+  KRONYKA_ADMISSION_READ_BURST: "${V3_READ_BURST:-500}"
+  KRONYKA_ADMISSION_READ_PERSECOND: "${V3_READ_RATE:-250}"
+  KRONYKA_ADMISSION_ANONYMOUS_BURST: "${V3_ANONYMOUS_BURST:-30}"
+  KRONYKA_ADMISSION_ANONYMOUS_PERSECOND: "${V3_ANONYMOUS_RATE:-15}"
+  KRONYKA_ADMISSION_AUTHENTICATED_BURST: "${V3_AUTHENTICATED_BURST:-60}"
+  KRONYKA_ADMISSION_AUTHENTICATED_PERSECOND: "${V3_AUTHENTICATED_RATE:-30}"
+  KRONYKA_ADMISSION_WRITE_BURST: "${V3_WRITE_BURST:-100}"
+  KRONYKA_ADMISSION_WRITE_PERSECOND: "${V3_WRITE_RATE:-50}"
+  KRONYKA_ADMISSION_ORDINARY_BURST: "${V3_ORDINARY_BURST:-60}"
+  KRONYKA_ADMISSION_ORDINARY_PERSECOND: "${V3_ORDINARY_RATE:-30}"
+  KRONYKA_ADMISSION_WRITER_BURST: "${V3_WRITER_BURST:-12}"
+  KRONYKA_ADMISSION_WRITER_PERSECOND: "${V3_WRITER_RATE:-6}"
+  KRONYKA_ADMISSION_NAMESPACE: "${V3_NAMESPACE:-kronyka-v3}"
+  KRONYKA_ADMISSION_ENABLED: "${V3_LIMITER:-true}"
+  KRONYKA_ADMISSION_TRUSTEDPROXIES_0: "${V3_PROXY_IP:-172.29.246.10}"
+  KRONYKA_AUTH_BCRYPTBULKHEAD_ENABLED: "${V3_BULKHEAD:-true}"
+  KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT: "${V3_PERMITS:-1}"
+  KRONYKA_AUTH_BCRYPTBULKHEAD_WAITTIMEOUT: "${V3_WAIT:-100ms}"
+  JDK_JAVA_OPTIONS: "-Djdk.virtualThreadScheduler.parallelism=${V3_CARRIERS:-4}"
+
+x-store: &store
+  image: redis:7.4.2-alpine
+  restart: unless-stopped
+  mem_limit: 128m
+  cpus: 0.5
+  healthcheck:
+    test: ["CMD", "redis-cli", "ping"]
+    interval: 2s
+    timeout: 2s
+    retries: 15
+services:
+  redis:
+    <<: *store
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+  admission-redis:
+    <<: *store
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction", "--save", ""]
+  app:
+    environment: *settings
+  app-2:
+    environment: *settings
+  nginx:
+    volumes:
+      - ./deploy/v3/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      default:
+        ipv4_address: ${V3_PROXY_IP:-172.29.246.10}
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${V3_SUBNET:-172.29.246.0/24}

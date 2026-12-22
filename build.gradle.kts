@@ -23,6 +23,7 @@ dependencies {
     val springBootBom = platform(libs.springBoot.dependencies)
     implementation(springBootBom)
 
+    implementation(libs.jedis)
     implementation(libs.springBoot.h2console)
     implementation(libs.springBoot.starterActuator)
     implementation(libs.springBoot.starterSecurity)

@@ -1,0 +1,24 @@
+services:
+  cache:
+    image: redis:7.4.2-alpine
+    command: ["redis-server", "--save", "", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+  quota:
+    image: redis:7.4.2-alpine
+    command: ["redis-server", "--save", "", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction"]
+  app:
+    environment:
+      KRONYKA_CACHE_DUTCHPRICE_ENABLED: "true"
+      KRONYKA_CACHE_DUTCHPRICE_HOST: cache
+      KRONYKA_CACHE_DUTCHPRICE_NAMESPACE: c05
+      KRONYKA_ADMISSION_ENABLED: "true"
+      KRONYKA_ADMISSION_HOST: quota
+      KRONYKA_ADMISSION_NAMESPACE: c05
+      KRONYKA_ADMISSION_REGISTER_BURST: "6"
+      KRONYKA_ADMISSION_REGISTER_PERSECOND: "1"
+      KRONYKA_ADMISSION_ANONYMOUS_BURST: "20"
+      KRONYKA_ADMISSION_ANONYMOUS_PERSECOND: "10"
+  k6:
+    volumes:
+      - "./resilience.js:/resilience.js:ro"
+    environment:
+      CASE: ${CASE:-cold}

@@ -1,0 +1,18 @@
+services:
+  admission-redis:
+    image: redis:7.4.2-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+  app:
+    depends_on:
+      admission-redis:
+        condition: service_healthy
+    environment:
+      KRONYKA_ADMISSION_ENABLED: "true"
+      KRONYKA_ADMISSION_HOST: admission-redis
+      KRONYKA_ADMISSION_NAMESPACE: ${ADMISSION_NAMESPACE:-kronyka-local}

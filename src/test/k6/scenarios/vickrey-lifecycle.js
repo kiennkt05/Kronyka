@@ -1,3 +1,4 @@
+import { distinct } from '../lib/clients.js';
 import { actors } from '../lib/auth.js';
 import { integer, single } from '../lib/config.js';
 import { commitMs, lifecycle, revealMs, settleMs } from '../lib/lifecycle.js';
@@ -10,7 +11,7 @@ export const options = {
 };
 
 export function setup() {
-  return actors();
+  return distinct ? {} : actors();
 }
 
 export default function (data) {

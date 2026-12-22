@@ -1,0 +1,110 @@
+{
+  "environment": {
+    "tooling_commit": "f4053720beefd4d6bd39ed3c9261ec115217c5a4",
+    "bundle": "299c90f84f51c463c939c5efc4d6561d7682e45781e2f57dac6a43311683a0b4",
+    "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               GenuineIntel\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz\nCPU family:                              6\nModel:                                   79\nThread(s) per core:                      2\nCore(s) per socket:                      2\nSocket(s):                               1\nStepping:                                0\nBogoMIPS:                                4400.32\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm rdseed adx smap xsaveopt arat md_clear arch_capabilities\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               64 KiB (2 instances)\nL1i cache:                               64 KiB (2 instances)\nL2 cache:                                512 KiB (2 instances)\nL3 cache:                                55 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Mitigation; Aligned branch/return thunks\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Mitigation; PTE Inversion\nVulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown\nVulnerability Meltdown:                  Mitigation; PTI\nVulnerability Mmio stale data:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Mitigation; IBRS\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Mitigation; Clear CPU buffers; SMT Host state unknown\nVulnerability Vmscape:                   Not affected",
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "ram": "MemTotal:       32869296 kB",
+    "limits": {
+      "cpu.max": "400000 100000",
+      "memory.max": "32212254720",
+      "cpuset.cpus.effective": "0-3"
+    },
+    "space": 20940533760,
+    "application": {
+      "commit": "f4053720beefd4d6bd39ed3c9261ec115217c5a4",
+      "sha256": "99edbc6c1f06a9f5468dd75787fc963a7e041ee2ad8abc66c15faf0c2beb7747"
+    },
+    "tooling_sha256": "74ad92f2e9f0a27a330ebc32b882247b46ff96e24f2bcc0b9d1348de5981905a",
+    "bcrypt_per_replica": {
+      "authentication-two": 2,
+      "other_protected_modes": 1
+    },
+    "versions": {
+      "postgres": "postgres (PostgreSQL) 18.7\n",
+      "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)\n",
+      "redis-server": "Redis server v=7.4.2 sha=00000000:1 malloc=libc bits=64 build=67af61dec5612951\n",
+      "nginx": "nginx version: nginx/1.30.0\n",
+      "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)\n"
+    }
+  },
+  "evidence": {
+    "smoke": {
+      "sessions": [
+        {
+          "start": "2026-12-17T08:26:57Z",
+          "cpus": 4,
+          "limits": {
+            "cpu.max": "400000 100000",
+            "memory.max": "32212254720"
+          },
+          "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+          "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+          "state": "finished",
+          "end": "2026-12-17T08:27:49Z"
+        }
+      ],
+      "sha256": "9300dae0a00a6d4688a025693d214d53d26f537993a0da448710268b91dfaaed",
+      "bytes": 119985
+    },
+    "authentication": {
+      "sessions": [
+        {
+          "start": "2026-12-17T08:27:52Z",
+          "cpus": 4,
+          "limits": {
+            "cpu.max": "400000 100000",
+            "memory.max": "32212254720"
+          },
+          "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+          "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+          "state": "finished_with_failures",
+          "end": "2026-12-17T10:18:25Z"
+        }
+      ],
+      "sha256": "05f21c75f1baf93f63ea68800bdc88cecc78d7d9e13dc30ce96cf37eac9c4acd",
+      "bytes": 30057453
+    },
+    "authentication-two": {
+      "sessions": [
+        {
+          "start": "2026-12-17T10:18:27Z",
+          "cpus": 4,
+          "limits": {
+            "cpu.max": "400000 100000",
+            "memory.max": "32212254720"
+          },
+          "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+          "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+          "state": "finished",
+          "end": "2026-12-17T11:06:39Z"
+        }
+      ],
+      "sha256": "2de3b03713f175550e5ba28516eb9a312158d188f28cedb95d76fb1308c225cd",
+      "bytes": 13959455
+    },
+    "dutch-price": {
+      "sessions": [
+        {
+          "start": "2026-12-17T11:06:41Z",
+          "cpus": 4,
+          "limits": {
+            "cpu.max": "400000 100000",
+            "memory.max": "32212254720"
+          },
+          "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+          "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+          "state": "finished_with_failures",
+          "end": "2026-12-17T14:04:17Z"
+        }
+      ],
+      "sha256": "d86f0ae46a9e38dfb217ef1686c35f10608ad7c87e517c88ed6b04d5dd577a4d",
+      "bytes": 332850248
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Compare V1, V2-single and V2-dual from one run_kaggle_v2.sh archive (B06).
+"""Compare the versions in one B06 or C06 archive.
 
 Usage: python3 compare_versions.py EXTRACTED_RESULTS_DIR
 
@@ -13,8 +13,13 @@ from collections import defaultdict
 
 root = sys.argv[1]
 VERS = ["v1", "v2-single", "v2-dual"]
+ROUNDS = range(1, 4)
 WL = ["smoke", "read-heavy", "mixed-vus-20", "mixed-vus-100", "mixed-vus-500", "mixed-vus-1000",
       "mixed-spike", "mixed-arrival", "write-heavy-vus-100", "dutch-race", "vickrey-backlog"]
+if os.path.isfile(os.path.join(root, "inputs.json")):
+    from c06_report import report
+    report(root)
+    sys.exit(0)
 
 def split(run):
     r, rest = run.split("-", 1)
@@ -70,7 +75,7 @@ print("## exit codes and errors per run (round:exit)")
 for wl in WL:
     for v in VERS:
         cells = []
-        for r in (1, 2, 3):
+        for r in ROUNDS:
             s = summ.get((v, wl, r))
             if not s:
                 cells.append(f"r{r}:missing")
@@ -85,7 +90,7 @@ print(f"{'workload':22} {'version':10} {'P50':>24} {'P95':>26} {'P99':>26} {'ops
 for wl in WL:
     for v in VERS:
         rows = lat[(v, wl)].get(("work", "all"), [])
-        rates = [summ[(v, wl, r)]["rate"] for r in (1, 2, 3) if (v, wl, r) in summ]
+        rates = [summ[(v, wl, r)]["rate"] for r in ROUNDS if (v, wl, r) in summ]
         print(f"{wl:22} {v:10} {fmt([x[1] for x in rows]):>24} {fmt([x[2] for x in rows]):>26} "
               f"{fmt([x[3] for x in rows]):>26} {fmt(rates):>22}")
 
@@ -108,8 +113,8 @@ for v in VERS:
 print("\n## deadlocks / rollbacks (db delta) and lock waiters (max, samples>0 / total)")
 for wl in ["mixed-vus-1000", "mixed-spike", "write-heavy-vus-100", "dutch-race", "vickrey-backlog"]:
     for v in VERS:
-        dl = [dead.get((v, wl, r)) for r in (1, 2, 3)]
-        lk = [locks.get((v, wl, r)) for r in (1, 2, 3)]
+        dl = [dead.get((v, wl, r)) for r in ROUNDS]
+        lk = [locks.get((v, wl, r)) for r in ROUNDS]
         print(f"{wl:22} {v:10} deadlocks/rollbacks {dl}  locks {lk}")
 cpu_before, cpu = {}, defaultdict(dict)
 with open(os.path.join(root, "resources.tsv"), encoding="utf-8") as f:
@@ -122,7 +127,7 @@ with open(os.path.join(root, "resources.tsv"), encoding="utf-8") as f:
 print("\n## CPU seconds per process during the run (median of three)")
 for wl in ["mixed-vus-20", "mixed-vus-100", "mixed-vus-1000", "write-heavy-vus-100"]:
     for v in VERS:
-        rows = [cpu.get(f"r{r}-{v}-{wl}", {}) for r in (1, 2, 3)]
+        rows = [cpu.get(f"r{r}-{v}-{wl}", {}) for r in ROUNDS]
         roles = sorted({k for x in rows for k in x})
         print(f"{wl:22} {v:10} " + ", ".join(f"{ro} {med([x.get(ro, 0) for x in rows]):g}" for ro in roles))
 print("\ntotal deadlocks across all runs:", sum(x[0] for x in dead.values()), "runs:", len(dead))

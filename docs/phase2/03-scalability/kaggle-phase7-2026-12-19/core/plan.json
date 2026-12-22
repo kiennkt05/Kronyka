@@ -1,0 +1,72 @@
+{
+  "v0": [
+    "smoke",
+    "read-heavy"
+  ],
+  "v1": [
+    "smoke",
+    "read-heavy",
+    "read-clients",
+    "mixed-clients",
+    "write-clients"
+  ],
+  "v2-single": [
+    "smoke",
+    "read-heavy",
+    "read-clients",
+    "mixed-clients",
+    "write-clients"
+  ],
+  "v2-dual": [
+    "login-spike",
+    "login-stress",
+    "smoke",
+    "read-heavy",
+    "read-clients",
+    "mixed-clients",
+    "write-clients",
+    "price-cold",
+    "price-hot"
+  ],
+  "v3-direct": [
+    "login-spike",
+    "login-stress",
+    "smoke",
+    "read-heavy",
+    "read-clients",
+    "mixed-clients",
+    "write-clients",
+    "price-cold",
+    "price-hot"
+  ],
+  "v3-cache": [
+    "login-spike",
+    "login-stress",
+    "smoke",
+    "read-heavy",
+    "read-clients",
+    "mixed-clients",
+    "write-clients",
+    "price-cold",
+    "price-hot"
+  ],
+  "v3-final": [
+    "login-spike",
+    "login-stress",
+    "smoke",
+    "read-heavy",
+    "read-clients",
+    "mixed-clients",
+    "write-clients",
+    "price-cold",
+    "price-hot"
+  ],
+  "v3-limiter": [
+    "login-spike",
+    "login-stress"
+  ],
+  "v3-bulkhead": [
+    "login-spike",
+    "login-stress"
+  ]
+}

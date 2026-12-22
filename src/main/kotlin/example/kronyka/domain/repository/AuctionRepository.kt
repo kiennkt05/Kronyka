@@ -21,7 +21,7 @@ interface AuctionRepository {
 
     /**
      * Reads the auction and keeps an exclusive row lock on it until the caller's transaction ends.
-     * Cancel and settlement take it, so they are serialized with each other and with bid writers.
+     * Dutch purchases, cancellations and settlements take it before checking the locked state.
      * Must be called inside a transaction.
      */
     fun findByIdForUpdate(id: Uuid): Auction?

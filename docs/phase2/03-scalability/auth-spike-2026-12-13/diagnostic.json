@@ -1,0 +1,195 @@
+{
+  "manifest": {
+    "startedUtc": "20261212T175315Z",
+    "commit": "f334e4ec02f91b42f7ff111e4c520656102b12a4",
+    "jarSha256": "af21d28ababcb7e6f7db99e05386ed417d7a8318b02d64509e01610e49e752a9",
+    "scriptSha256": "9403832e44a7d55055ee2af7fa5c442136b9464873c524e805c2acdb26e2bf13",
+    "docker": "29.7.2 12 CPUs 8202764288 bytes",
+    "limits": {
+      "app": "2 CPU / 1 GiB",
+      "postgres": "1 CPU / 512 MiB",
+      "k6": "1 CPU / 512 MiB"
+    },
+    "runs": [
+      {
+        "id": "smoke",
+        "exitCode": 0,
+        "settings": [
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_WAITTIMEOUT=100ms",
+          "KRONYKA_CACHE_DUTCHPRICE_ENABLED=false",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT=2",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_ENABLED=true"
+        ]
+      },
+      {
+        "id": "saturation",
+        "exitCode": 99,
+        "settings": [
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_WAITTIMEOUT=100ms",
+          "KRONYKA_CACHE_DUTCHPRICE_ENABLED=false",
+          "JAVA_TOOL_OPTIONS=-Djdk.virtualThreadScheduler.parallelism=4",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_ENABLED=true",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT=2"
+        ]
+      }
+    ],
+    "images": {
+      "eclipse-temurin:25-jre": "sha256:dfc3c9a1ed9f76349636383b3d207457dbf79738a392d6318a02a4f893931658",
+      "postgres:18-alpine": "sha256:de302739e59901d9727de2cad329b2ea78f8ea48f8c01e77b0c96f5599c09a16",
+      "grafana/k6:1.4.2": "sha256:3656673de3f30424e8ebcfa46acd9558d83b6a43612d0f668ffeac953950c6c7"
+    },
+    "k6": "k6 v1.4.2+dirty (commit/5b725e8a6a-dirty, go1.25.3, linux/amd64)",
+    "auctionIds": [
+      "4cb7abf3-88ab-4c03-a68f-2bd9fa25cc59",
+      "e6aec6f1-1b63-40a1-b022-394cb6476b27",
+      "187805e4-2b3b-450f-b08a-5aef5d348288",
+      "e32b6cc8-b743-418e-9965-cd05c899b004"
+    ]
+  },
+  "runs": {
+    "smoke": {
+      "profile": "smoke",
+      "readRate": 2,
+      "loginRate": 1,
+      "spikeRate": 5,
+      "rows": [
+        {
+          "phase": "warmup",
+          "seconds": 5,
+          "auctionOk": 11,
+          "goodput": 2.2,
+          "auctionP95": 16.377331,
+          "auctionP99": 16.5469118,
+          "loginOk": 6,
+          "loginP95": 78.219254,
+          "loginP99": 78.2527132,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "baseline",
+          "seconds": 10,
+          "auctionOk": 21,
+          "goodput": 2.1,
+          "auctionP95": 16.360178,
+          "auctionP99": 69.60962760000004,
+          "loginOk": 10,
+          "loginP95": 87.03882019999999,
+          "loginP99": 90.08834564,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "spike",
+          "seconds": 10,
+          "auctionOk": 20,
+          "goodput": 2,
+          "auctionP95": 18.472688100000003,
+          "auctionP99": 20.916059219999994,
+          "loginOk": 51,
+          "loginP95": 104.966141,
+          "loginP99": 118.92271500000001,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "recovery",
+          "seconds": 10,
+          "auctionOk": 21,
+          "goodput": 2.1,
+          "auctionP95": 16.734625,
+          "auctionP99": 63.381023400000046,
+          "loginOk": 11,
+          "loginP95": 76.27437950000001,
+          "loginP99": 78.57044950000001,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        }
+      ]
+    },
+    "saturation": {
+      "profile": "full",
+      "readRate": 10,
+      "loginRate": 2,
+      "spikeRate": 60,
+      "rows": [
+        {
+          "phase": "warmup",
+          "seconds": 30,
+          "auctionOk": 301,
+          "goodput": 10.033333333333333,
+          "auctionP95": 13.212604,
+          "auctionP99": 17.605036,
+          "loginOk": 61,
+          "loginP95": 96.825309,
+          "loginP99": 114.60116419999997,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "baseline",
+          "seconds": 60,
+          "auctionOk": 601,
+          "goodput": 10.016666666666667,
+          "auctionP95": 8.565229,
+          "auctionP99": 11.418687,
+          "loginOk": 121,
+          "loginP95": 87.550365,
+          "loginP99": 118.12771499999997,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "spike",
+          "seconds": 60,
+          "auctionOk": 601,
+          "goodput": 10.016666666666667,
+          "auctionP95": 37.321219,
+          "auctionP99": 41.265314,
+          "loginOk": 1554,
+          "loginP95": 213.26548135,
+          "loginP99": 289.5171337800001,
+          "authBusy": 2044,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 2
+        },
+        {
+          "phase": "recovery",
+          "seconds": 60,
+          "auctionOk": 600,
+          "goodput": 10,
+          "auctionP95": 6.716023099999999,
+          "auctionP99": 14.218028979999973,
+          "loginOk": 121,
+          "loginP95": 104.872209,
+          "loginP99": 135.48900819999997,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        }
+      ]
+    }
+  }
+}

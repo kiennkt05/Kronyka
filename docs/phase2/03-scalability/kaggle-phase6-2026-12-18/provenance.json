@@ -1,0 +1,261 @@
+{
+  "application_commit": "f4053720beefd4d6bd39ed3c9261ec115217c5a4",
+  "bundle": "1804f58fa5ef8e0a1e730d73ee7fdbf95d1bf226466e2f90975171a200a80fb3",
+  "affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "ram": "MemTotal:       32869288 kB",
+  "limits": {
+    "cpu.max": "400000 100000",
+    "memory.max": "32212254720",
+    "cpuset.cpus.effective": "0-3"
+  },
+  "space": 20940529664,
+  "application": {
+    "commit": "f4053720beefd4d6bd39ed3c9261ec115217c5a4",
+    "sha256": "99edbc6c1f06a9f5468dd75787fc963a7e041ee2ad8abc66c15faf0c2beb7747"
+  },
+  "tooling_sha256": "ac87ca94d367ac60ffed97e8c8993457cccf3b7e9ae6598f418197fdaa78f300",
+  "bcrypt_per_replica": {
+    "before": 1,
+    "after": 2
+  },
+  "versions": {
+    "postgres": "postgres (PostgreSQL) 18.7\n",
+    "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)\n",
+    "redis-server": "Redis server v=7.4.2 sha=00000000:1 malloc=libc bits=64 build=8f71711d729a23f0\n",
+    "nginx": "nginx version: nginx/1.30.0\n",
+    "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)\n"
+  },
+  "kernel": "nguyenphihung7a/kronyka-phase6-f405372/1",
+  "archives": {
+    "after-authentication": {
+      "sha256": "41175fcc6625890c28eaa9c5051fa7fc9888ca43f3cbc62ba16ad07e672ee683",
+      "session": {
+        "start": "2026-12-18T13:00:52Z",
+        "cpus": 4,
+        "limits": {
+          "cpu.max": "400000 100000",
+          "memory.max": "32212254720"
+        },
+        "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+        "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+        "state": "finished",
+        "end": "2026-12-18T13:27:07Z"
+      },
+      "tuning": {
+        "KRONYKA_ADMISSION_READ_BURST": "500",
+        "KRONYKA_ADMISSION_READ_PERSECOND": "300",
+        "KRONYKA_ADMISSION_WRITE_BURST": "100",
+        "KRONYKA_ADMISSION_WRITE_PERSECOND": "100",
+        "KRONYKA_ADMISSION_ORDINARY_BURST": "60",
+        "KRONYKA_ADMISSION_ORDINARY_PERSECOND": "60",
+        "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT": "2"
+      },
+      "tooling": "369909e6e8118f3892d1f7fcfc5298f74f4eb1aa3cba16cf223140a54e1abfc0"
+    },
+    "after-mixed": {
+      "sha256": "ba28fd2f2120bda9cd6cdf956a7cf780c27cf79c6013cf9d673d419027faa6f1",
+      "session": {
+        "start": "2026-12-18T12:34:13Z",
+        "cpus": 4,
+        "limits": {
+          "cpu.max": "400000 100000",
+          "memory.max": "32212254720"
+        },
+        "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+        "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+        "state": "finished_with_failures",
+        "end": "2026-12-18T13:00:50Z"
+      },
+      "tuning": {
+        "KRONYKA_ADMISSION_READ_BURST": "500",
+        "KRONYKA_ADMISSION_READ_PERSECOND": "300",
+        "KRONYKA_ADMISSION_WRITE_BURST": "100",
+        "KRONYKA_ADMISSION_WRITE_PERSECOND": "100",
+        "KRONYKA_ADMISSION_ORDINARY_BURST": "60",
+        "KRONYKA_ADMISSION_ORDINARY_PERSECOND": "60",
+        "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT": "2"
+      },
+      "tooling": "369909e6e8118f3892d1f7fcfc5298f74f4eb1aa3cba16cf223140a54e1abfc0"
+    },
+    "after-read-heavy": {
+      "sha256": "4beb4c9bca35aafa4b5cd8d7231b91d2c05c5cb71928858e2668e0fe66f28f6a",
+      "session": {
+        "start": "2026-12-18T10:59:27Z",
+        "cpus": 4,
+        "limits": {
+          "cpu.max": "400000 100000",
+          "memory.max": "32212254720"
+        },
+        "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+        "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+        "state": "finished_with_failures",
+        "end": "2026-12-18T11:22:55Z"
+      },
+      "tuning": {
+        "KRONYKA_ADMISSION_READ_BURST": "500",
+        "KRONYKA_ADMISSION_READ_PERSECOND": "300",
+        "KRONYKA_ADMISSION_WRITE_BURST": "100",
+        "KRONYKA_ADMISSION_WRITE_PERSECOND": "100",
+        "KRONYKA_ADMISSION_ORDINARY_BURST": "60",
+        "KRONYKA_ADMISSION_ORDINARY_PERSECOND": "60",
+        "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT": "2"
+      },
+      "tooling": "369909e6e8118f3892d1f7fcfc5298f74f4eb1aa3cba16cf223140a54e1abfc0"
+    },
+    "after-write-heavy": {
+      "sha256": "c3a5aff7f33e196626db03c2a3142c4c122d5550d4e50374dabbab09f3f284d6",
+      "session": {
+        "start": "2026-12-18T11:22:57Z",
+        "cpus": 4,
+        "limits": {
+          "cpu.max": "400000 100000",
+          "memory.max": "32212254720"
+        },
+        "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+        "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+        "state": "finished_with_failures",
+        "end": "2026-12-18T11:45:16Z"
+      },
+      "tuning": {
+        "KRONYKA_ADMISSION_READ_BURST": "500",
+        "KRONYKA_ADMISSION_READ_PERSECOND": "300",
+        "KRONYKA_ADMISSION_WRITE_BURST": "100",
+        "KRONYKA_ADMISSION_WRITE_PERSECOND": "100",
+        "KRONYKA_ADMISSION_ORDINARY_BURST": "60",
+        "KRONYKA_ADMISSION_ORDINARY_PERSECOND": "60",
+        "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT": "2"
+      },
+      "tooling": "369909e6e8118f3892d1f7fcfc5298f74f4eb1aa3cba16cf223140a54e1abfc0"
+    },
+    "before-authentication": {
+      "sha256": "8afb9f7d09a8985c17154a02bb22e3a87e9a6ba34d6c393e1337bb106f0597d4",
+      "session": {
+        "start": "2026-12-18T13:27:08Z",
+        "cpus": 4,
+        "limits": {
+          "cpu.max": "400000 100000",
+          "memory.max": "32212254720"
+        },
+        "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+        "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+        "state": "finished",
+        "end": "2026-12-18T13:53:34Z"
+      },
+      "tuning": {
+        "KRONYKA_ADMISSION_READ_BURST": "500",
+        "KRONYKA_ADMISSION_READ_PERSECOND": "250",
+        "KRONYKA_ADMISSION_WRITE_BURST": "100",
+        "KRONYKA_ADMISSION_WRITE_PERSECOND": "50",
+        "KRONYKA_ADMISSION_ORDINARY_BURST": "60",
+        "KRONYKA_ADMISSION_ORDINARY_PERSECOND": "30",
+        "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT": "1"
+      },
+      "tooling": "58f5cf699c4fb9fc8dc6e6dd8fe202d72ef5eb3e67aa529094d592e55cb3f824"
+    },
+    "before-mixed": {
+      "sha256": "f00f4f14ef59e640550f2fdcf4b3489c777e53bec81509b95a4050856ff1de84",
+      "session": {
+        "start": "2026-12-18T12:07:33Z",
+        "cpus": 4,
+        "limits": {
+          "cpu.max": "400000 100000",
+          "memory.max": "32212254720"
+        },
+        "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+        "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+        "state": "finished_with_failures",
+        "end": "2026-12-18T12:34:11Z"
+      },
+      "tuning": {
+        "KRONYKA_ADMISSION_READ_BURST": "500",
+        "KRONYKA_ADMISSION_READ_PERSECOND": "250",
+        "KRONYKA_ADMISSION_WRITE_BURST": "100",
+        "KRONYKA_ADMISSION_WRITE_PERSECOND": "50",
+        "KRONYKA_ADMISSION_ORDINARY_BURST": "60",
+        "KRONYKA_ADMISSION_ORDINARY_PERSECOND": "30",
+        "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT": "1"
+      },
+      "tooling": "58f5cf699c4fb9fc8dc6e6dd8fe202d72ef5eb3e67aa529094d592e55cb3f824"
+    },
+    "before-read-heavy": {
+      "sha256": "0b54c7072a01e6a0ae037689467e850e9f6aae8c4e9108baba61e538863aba83",
+      "session": {
+        "start": "2026-12-18T10:35:57Z",
+        "cpus": 4,
+        "limits": {
+          "cpu.max": "400000 100000",
+          "memory.max": "32212254720"
+        },
+        "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+        "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+        "state": "finished_with_failures",
+        "end": "2026-12-18T10:59:25Z"
+      },
+      "tuning": {
+        "KRONYKA_ADMISSION_READ_BURST": "500",
+        "KRONYKA_ADMISSION_READ_PERSECOND": "250",
+        "KRONYKA_ADMISSION_WRITE_BURST": "100",
+        "KRONYKA_ADMISSION_WRITE_PERSECOND": "50",
+        "KRONYKA_ADMISSION_ORDINARY_BURST": "60",
+        "KRONYKA_ADMISSION_ORDINARY_PERSECOND": "30",
+        "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT": "1"
+      },
+      "tooling": "58f5cf699c4fb9fc8dc6e6dd8fe202d72ef5eb3e67aa529094d592e55cb3f824"
+    },
+    "before-write-heavy": {
+      "sha256": "7a2bfe20fae960b51b69ab1129c50b5e39523d6192d31ec36ebc7e689e4c30f1",
+      "session": {
+        "start": "2026-12-18T11:45:17Z",
+        "cpus": 4,
+        "limits": {
+          "cpu.max": "400000 100000",
+          "memory.max": "32212254720"
+        },
+        "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+        "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+        "state": "finished_with_failures",
+        "end": "2026-12-18T12:07:32Z"
+      },
+      "tuning": {
+        "KRONYKA_ADMISSION_READ_BURST": "500",
+        "KRONYKA_ADMISSION_READ_PERSECOND": "250",
+        "KRONYKA_ADMISSION_WRITE_BURST": "100",
+        "KRONYKA_ADMISSION_WRITE_PERSECOND": "50",
+        "KRONYKA_ADMISSION_ORDINARY_BURST": "60",
+        "KRONYKA_ADMISSION_ORDINARY_PERSECOND": "30",
+        "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT": "1"
+      },
+      "tooling": "58f5cf699c4fb9fc8dc6e6dd8fe202d72ef5eb3e67aa529094d592e55cb3f824"
+    },
+    "smoke": {
+      "sha256": "fdb4a5d8c046ce0e0fded0190359519c0b9a853b4b8cbfdc46f283a3dde6f019",
+      "session": {
+        "start": "2026-12-18T10:35:02Z",
+        "cpus": 4,
+        "limits": {
+          "cpu.max": "400000 100000",
+          "memory.max": "32212254720"
+        },
+        "k6": "k6 v1.6.1 (commit/2ac2bb560e, go1.25.7, linux/amd64)",
+        "java": "openjdk 25.0.5.1 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)",
+        "state": "finished",
+        "end": "2026-12-18T10:35:55Z"
+      },
+      "tuning": {
+        "KRONYKA_ADMISSION_READ_BURST": "500",
+        "KRONYKA_ADMISSION_READ_PERSECOND": "300",
+        "KRONYKA_ADMISSION_WRITE_BURST": "100",
+        "KRONYKA_ADMISSION_WRITE_PERSECOND": "100",
+        "KRONYKA_ADMISSION_ORDINARY_BURST": "60",
+        "KRONYKA_ADMISSION_ORDINARY_PERSECOND": "60",
+        "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT": "2"
+      },
+      "tooling": "ac87ca94d367ac60ffed97e8c8993457cccf3b7e9ae6598f418197fdaa78f300"
+    }
+  }
+}

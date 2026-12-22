@@ -69,7 +69,7 @@ stateDiagram-v2
 The price starts high and automatically drops by a fixed amount after each time interval. The first person to accept the current price and click buy wins the item immediately.
 
 ### 2.2. Price Formula
-The price is calculated directly in memory from the current system clock (no database updates or background jobs needed to drop the price):
+The price is calculated in memory. Price reads use the application clock. Purchases use the database time sampled after locking the auction row.
 
 ```
 steps = floor((now - start_time) / step_interval_seconds)
@@ -83,7 +83,7 @@ price = max(floor_price, start_price - steps * step_decrement)
 
 ### 2.3. Buying ("Buy Now")
 When someone calls `POST /api/auctions/{id}/buy-dutch`:
-1. Check that the auction is still `ACTIVE` and hasn't expired.
-2. Calculate the current price using the formula above.
-3. Update the database using optimistic locking (`version` check):
-4. If 0 rows were updated, it means another buyer was faster and completed the purchase a split second earlier. The server immediately returns `409 Conflict`.
+1. Read the original `version`. An already sold auction returns `409 Conflict`.
+2. Lock the row in the same transaction. A concurrent purchase or cancellation that changed the version returns `409 Conflict`.
+3. Sample PostgreSQL `clock_timestamp()` once after the lock wait. The auction must be active with no winner, the buyer must differ from the seller and `start_time <= now < end_time` must hold. Otherwise return `400 Bad Request`.
+4. Use that same instant for the price formula and the conditional update. The update checks the original version and increments it on success. If no row matches, return `409 Conflict`.

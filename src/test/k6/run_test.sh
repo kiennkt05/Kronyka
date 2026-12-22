@@ -6,7 +6,7 @@ here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 scenario=${1:-smoke}
 case "$scenario" in
   smoke|dutch-race|vickrey-lifecycle) warmup=0 ;;
-  mixed|auth|read-heavy|write-heavy) warmup=${WARMUP_SECONDS:-30} ;;
+  mixed|auth|read-heavy|write-heavy|dutch-price|login-spike) warmup=${WARMUP_SECONDS:-30} ;;
   *) echo "Unknown scenario: $scenario" >&2; exit 2 ;;
 esac
 [[ $warmup =~ ^(0|[1-9][0-9]*)$ ]] || { echo 'WARMUP_SECONDS must be a non-negative integer' >&2; exit 2; }
@@ -35,7 +35,7 @@ export DATASET_SIZE=${DATASET_SIZE:-1000}
 export VUS=${VUS:-20}
 db="$here/seed/benchmark-db.sh"
 if [[ $scenario == mixed || $scenario == write-heavy ]]; then
-  export FIXTURE_VUS=${MAX_VUS:-$VUS}
+  export FIXTURE_VUS=${FIXTURE_COUNT:-${MAX_VUS:-$VUS}}
 else
   export FIXTURE_VUS=0
 fi
@@ -48,7 +48,10 @@ trap cleanup EXIT
 
 {
   printf 'run_id=%s\nscenario=%s\nstarted_at=%s\napp_commit=%s\n' "$run_id" "$scenario" "$(date -u +%FT%TZ)" "$commit"
-  printf 'tooling_commit=%s\n' "$(git -C "$here" rev-parse HEAD)"
+  printf 'tooling_commit=%s\n' "${TOOLING_COMMIT:-$(git -C "$here" rev-parse HEAD)}"
+  if [[ -n ${TOOLING_SHA256:-} ]]; then
+    printf 'tooling_sha256=%s\n' "$TOOLING_SHA256"
+  fi
   printf 'base_url=%s\nhealth_url=%s\n' "$BASE_URL" "$health_url"
   printf 'dataset_size=%s\nfixture_vus=%s\nhot_percent=%s\n' "$DATASET_SIZE" "$FIXTURE_VUS" "${HOT_PERCENT:-80}"
   printf 'load_model=%s\nvus=%s\nmax_vus=%s\narrival_rate=%s\nramp=%s\nduration=%s\nwarmup_seconds=%s\n' \
@@ -59,6 +62,15 @@ trap cleanup EXIT
   printf 'app_profile=%s\nsql_logging=%s\ndb_pool_size=%s\nsettlement_delay_ms=%s\nsettlement_batch_size=%s\n' \
     "${APP_PROFILE:-unrecorded}" "${APP_SQL_LOGGING:-unrecorded}" "${APP_DB_POOL_SIZE:-10}" \
     "${APP_SETTLEMENT_DELAY_MS:-5000}" "${APP_SETTLEMENT_BATCH_SIZE:-50}"
+  if [[ -n ${BENCHMARK_V3_STATE:-} ]]; then
+    printf 'protocol=3\nlocal_ips=%s\nclient_mode=%s\nactors=%s\ncache_state=%s\ncache=%s\nlimiter=%s\nbulkhead=%s\n' "${K6_LOCAL_IPS:-}" \
+      "${CLIENT_MODE:-shared}" "${BENCHMARK_ACTORS:-0}" "${CACHE_STATE:-empty}" "${KRONYKA_CACHE_DUTCHPRICE_ENABLED:-false}" "$LIMITER" "$BULKHEAD"
+    printf 'work_seconds=%s\n' "${WORK_SECONDS:-0}"
+    if [[ $scenario == login-spike ]]; then
+      if [[ -n ${CALIBRATION:-} ]]; then echo recovery=separate; fi
+      printf 'login_rps=%s\nprice_rps=10\nlogin_vus=%s\nprice_vus=20\nrecovery_vus=6\nrecovery_rps=2\nrecovery_seconds=10\ndrain_seconds=12\n' "$LOGIN_RATE" "$LOGIN_VUS"
+    fi
+  fi
   printf 'seed_sha256=%s\n' "$(sha256sum "$here/seed/reset.sql" | cut -d' ' -f1)"
   "$db" metadata
   printf 'cpu_limit=%s\nmemory_limit=%s\n' \
@@ -71,6 +83,9 @@ trap cleanup EXIT
 
 curl --noproxy '*' -fsS --max-time 10 "$health_url" > "$result_dir/health.json"
 "$db" reset > "$result_dir/seed.log"
+if [[ -n ${BENCHMARK_V3_STATE:-} ]]; then
+  python3 "$here/profile/kaggle_v3.py" snapshot reset "$result_dir"
+fi
 # The exact list total detects a runner pointed at an unrelated database before writes begin.
 actual=$(curl --noproxy '*' -fsS --max-time 10 "$BASE_URL/api/auctions?size=1" | python3 -c \
   'import json, sys; payload = json.load(sys.stdin); assert payload["code"] == 1000; print(payload["result"]["total"])')
@@ -81,7 +96,7 @@ fi
 
 if ((warmup > 0)); then
   warmup_status=0
-  DURATION="${warmup}s" "$k6" run --quiet "$here/scenarios/$scenario.js" > "$result_dir/warmup.log" 2>&1 ||
+  SPIKE_WARMUP=1 DURATION="${warmup}s" "$k6" run --quiet "$here/scenarios/$scenario.js" > "$result_dir/warmup.log" 2>&1 ||
     warmup_status=$?
   printf 'warmup_exit_code=%s\n' "$warmup_status" >> "$result_dir/manifest.txt"
   # A threshold breach is data. An initialization or execution error still blocks measurement.
@@ -89,11 +104,21 @@ if ((warmup > 0)); then
   "$db" reset >> "$result_dir/seed.log"
 fi
 
+if [[ -n ${BENCHMARK_V3_STATE:-} ]]; then
+  python3 "$here/profile/kaggle_v3.py" snapshot before "$result_dir"
+fi
 "$db" stats > "$result_dir/postgres-before.json"
 status=0
-"$k6" run --quiet --summary-export "$result_dir/summary.json" \
+if [[ -n ${BENCHMARK_V3_STATE:-} ]]; then
+  python3 "$here/profile/kaggle_v3.py" timed "$result_dir" "$scenario" || status=$?
+else
+  "$k6" run --quiet --summary-export "$result_dir/summary.json" \
   --out "json=$result_dir/raw.json.gz" "$here/scenarios/$scenario.js" 2>&1 | tee "$result_dir/k6.log" || status=$?
+fi
 "$db" stats > "$result_dir/postgres-after.json" || true
+if [[ -n ${BENCHMARK_V3_STATE:-} ]]; then
+  python3 "$here/profile/kaggle_v3.py" snapshot after "$result_dir"
+fi
 "$db" psql --csv -c \
   'SELECT calls, total_exec_time, mean_exec_time, rows, shared_blks_hit, shared_blks_read, query
    FROM pg_stat_statements WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())

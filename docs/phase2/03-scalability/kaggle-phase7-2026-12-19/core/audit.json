@@ -1,0 +1,40 @@
+{
+  "suite": "full",
+  "expected": 156,
+  "recorded": 156,
+  "exits": {
+    "0": 147,
+    "99": 9
+  },
+  "excluded": [
+    "r1-v2-dual-login-stress",
+    "r1-v3-direct-login-stress",
+    "r1-v3-cache-login-stress",
+    "r2-v2-dual-login-stress",
+    "r2-v3-direct-login-stress",
+    "r2-v3-cache-login-stress",
+    "r3-v2-dual-login-stress",
+    "r3-v3-direct-login-stress",
+    "r3-v3-cache-login-stress"
+  ],
+  "issues": [
+    "r1-v2-dual-login-stress: dropped iterations",
+    "r1-v2-dual-login-stress: incomplete login or auction schedule",
+    "r1-v3-direct-login-stress: dropped iterations",
+    "r1-v3-direct-login-stress: incomplete login or auction schedule",
+    "r1-v3-cache-login-stress: dropped iterations",
+    "r1-v3-cache-login-stress: incomplete login or auction schedule",
+    "r2-v2-dual-login-stress: dropped iterations",
+    "r2-v2-dual-login-stress: incomplete login or auction schedule",
+    "r2-v3-direct-login-stress: dropped iterations",
+    "r2-v3-direct-login-stress: incomplete login or auction schedule",
+    "r2-v3-cache-login-stress: dropped iterations",
+    "r2-v3-cache-login-stress: incomplete login or auction schedule",
+    "r3-v2-dual-login-stress: dropped iterations",
+    "r3-v2-dual-login-stress: incomplete login or auction schedule",
+    "r3-v3-direct-login-stress: dropped iterations",
+    "r3-v3-direct-login-stress: incomplete login or auction schedule",
+    "r3-v3-cache-login-stress: dropped iterations",
+    "r3-v3-cache-login-stress: incomplete login or auction schedule"
+  ]
+}

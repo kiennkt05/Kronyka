@@ -1,4 +1,6 @@
 /gradlew text eol=lf
+src/test/aot/*.sh text eol=lf
+/src/test/k6/**/*.sh text eol=lf
 *.bat text eol=crlf
 *.jar binary
 /deploy/**/*.sh text eol=lf

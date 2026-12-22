@@ -1,0 +1,16 @@
+suite,workload,identity,pool,active,http_reqs,business_completed,http_429,actuator_limited,server_errors,admission_unavailable,request_timeouts,missing_prerequisites,verification_failed,dropped_iterations,warmup_exit,exit,sample_issues
+p02quick,read-heavy,shared,1,,1001,329,672,672,0,0,0,0,0,0,99,99,
+p03quick,read-heavy,anonymous,20,20,1001,1001,0,0,0,0,0,0,0,0,0,0,
+p03quick,read-clients,distinct,20,20,1000,1000,0,0,0,0,0,0,0,0,0,0,
+p03quick,mixed-clients,distinct,30,30,745,601,0,0,0,0,0,0,0,0,0,0,
+p03quick,write-clients,distinct,20,20,540,300,0,0,0,0,0,0,0,0,0,0,
+p03quick,mixed-vus-100,distinct,100,100,2477,1999,0,0,0,0,0,0,0,0,0,0,
+p03quick,write-heavy-vus-20,distinct,20,20,720,400,0,0,0,0,0,0,0,0,0,0,
+p03cases1,read-heavy,anonymous,20,20,3001,3001,0,0,0,0,0,0,0,0,0,0,
+p03cases1,mixed-vus-20,distinct,20,20,1488,1200,0,0,0,0,0,0,0,0,0,0,
+p03cases1,mixed-vus-100,distinct,100,100,7434,5996,0,0,0,0,0,0,0,0,0,0,
+p03cases1,mixed-vus-500,distinct,500,500,31241,17235,12676,12676,0,0,0,2441,24,0,99,99,failed verification
+p03cases1,mixed-vus-1000,distinct,1000,1000,35263,16934,16608,16608,325,0,21,2970,89,0,99,99,failed verification
+p03cases1,mixed-spike,distinct,500,500,33988,20299,11934,11934,69,45,0,2537,30,0,99,99,failed verification | admission unavailable during timed workload
+p03cases1,mixed-arrival,distinct,100,20,7428,5987,14,14,0,0,0,0,0,0,99,99,
+p03cases1,write-heavy-vus-100,distinct,100,100,7978,1624,4360,4360,0,0,0,919,0,0,99,99,

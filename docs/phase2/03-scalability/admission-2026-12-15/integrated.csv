@@ -1,0 +1,14 @@
+case,exit,http,allowed,limited,unavailable,server_errors,dropped,business_completed
+login-spike,0,622,291,331,0,0,0,270
+login-stress,0,1021,289,732,0,0,0,269
+smoke,0,24,24,0,0,0,0,6
+read-heavy,99,1001,329,672,0,0,0,329
+read-clients,0,1001,1001,0,0,0,0,1001
+mixed-clients,0,744,744,0,0,0,0,600
+write-clients,0,541,541,0,0,0,0,301
+mixed-vus-100,0,2477,2477,0,0,0,0,1999
+write-heavy-vus-20,0,720,720,0,0,0,0,400
+dutch-race,0,19,19,0,0,0,0,1
+vickrey-backlog,0,40,40,0,0,0,0,5
+price-cold,0,200,200,0,0,0,0,200
+price-hot,0,201,201,0,0,0,0,201

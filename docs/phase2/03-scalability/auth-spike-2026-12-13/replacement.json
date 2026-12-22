@@ -1,0 +1,358 @@
+{
+  "manifest": {
+    "startedUtc": "20261212T174120Z",
+    "commit": "f334e4ec02f91b42f7ff111e4c520656102b12a4",
+    "jarSha256": "af21d28ababcb7e6f7db99e05386ed417d7a8318b02d64509e01610e49e752a9",
+    "scriptSha256": "9403832e44a7d55055ee2af7fa5c442136b9464873c524e805c2acdb26e2bf13",
+    "docker": "29.7.2 12 CPUs 8202764288 bytes",
+    "limits": {
+      "app": "2 CPU / 1 GiB",
+      "postgres": "1 CPU / 512 MiB",
+      "k6": "1 CPU / 512 MiB"
+    },
+    "runs": [
+      {
+        "id": "smoke",
+        "exitCode": 0,
+        "settings": [
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT=2",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_WAITTIMEOUT=100ms",
+          "KRONYKA_CACHE_DUTCHPRICE_ENABLED=false",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_ENABLED=true"
+        ]
+      },
+      {
+        "id": "pair1-off",
+        "exitCode": 0,
+        "settings": [
+          "KRONYKA_CACHE_DUTCHPRICE_ENABLED=false",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT=2",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_WAITTIMEOUT=100ms",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_ENABLED=false"
+        ]
+      },
+      {
+        "id": "pair1-on",
+        "exitCode": 0,
+        "settings": [
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_ENABLED=true",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_WAITTIMEOUT=100ms",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT=2",
+          "KRONYKA_CACHE_DUTCHPRICE_ENABLED=false"
+        ]
+      },
+      {
+        "id": "saturation",
+        "exitCode": 99,
+        "settings": [
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT=2",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_WAITTIMEOUT=100ms",
+          "KRONYKA_AUTH_BCRYPTBULKHEAD_ENABLED=true",
+          "KRONYKA_CACHE_DUTCHPRICE_ENABLED=false"
+        ]
+      }
+    ],
+    "images": {
+      "eclipse-temurin:25-jre": "sha256:dfc3c9a1ed9f76349636383b3d207457dbf79738a392d6318a02a4f893931658",
+      "postgres:18-alpine": "sha256:de302739e59901d9727de2cad329b2ea78f8ea48f8c01e77b0c96f5599c09a16",
+      "grafana/k6:1.4.2": "sha256:3656673de3f30424e8ebcfa46acd9558d83b6a43612d0f668ffeac953950c6c7"
+    },
+    "k6": "k6 v1.4.2+dirty (commit/5b725e8a6a-dirty, go1.25.3, linux/amd64)",
+    "auctionIds": [
+      "84631474-aab5-4630-b4a2-b7a77dbb6d74",
+      "36b8022a-a698-46f8-905d-a7bb63811d06",
+      "2a2b4660-beac-4e8b-8f70-9681551dd6bf",
+      "d4ac299f-55ec-4e07-9a60-5e8250f90207"
+    ]
+  },
+  "runs": {
+    "smoke": {
+      "profile": "smoke",
+      "readRate": 2,
+      "loginRate": 1,
+      "spikeRate": 5,
+      "rows": [
+        {
+          "phase": "warmup",
+          "seconds": 5,
+          "auctionOk": 11,
+          "goodput": 2.2,
+          "auctionP95": 18.2757315,
+          "auctionP99": 23.753631100000007,
+          "loginOk": 6,
+          "loginP95": 85.16347775,
+          "loginP99": 89.16971315,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "baseline",
+          "seconds": 10,
+          "auctionOk": 21,
+          "goodput": 2.1,
+          "auctionP95": 10.100154,
+          "auctionP99": 12.258763600000002,
+          "loginOk": 11,
+          "loginP95": 89.4821345,
+          "loginP99": 95.1040277,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "spike",
+          "seconds": 10,
+          "auctionOk": 21,
+          "goodput": 2.1,
+          "auctionP95": 11.749559,
+          "auctionP99": 15.646247000000002,
+          "loginOk": 51,
+          "loginP95": 93.340721,
+          "loginP99": 101.9736185,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "recovery",
+          "seconds": 10,
+          "auctionOk": 21,
+          "goodput": 2.1,
+          "auctionP95": 12.941485,
+          "auctionP99": 57.64848340000004,
+          "loginOk": 10,
+          "loginP95": 69.38287685,
+          "loginP99": 70.31162897,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        }
+      ]
+    },
+    "pair1-off": {
+      "profile": "full",
+      "readRate": 10,
+      "loginRate": 2,
+      "spikeRate": 20,
+      "rows": [
+        {
+          "phase": "warmup",
+          "seconds": 30,
+          "auctionOk": 301,
+          "goodput": 10.033333333333333,
+          "auctionP95": 7.447335,
+          "auctionP99": 9.665569,
+          "loginOk": 61,
+          "loginP95": 68.648377,
+          "loginP99": 74.629509,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "baseline",
+          "seconds": 60,
+          "auctionOk": 600,
+          "goodput": 10,
+          "auctionP95": 5.335241199999999,
+          "auctionP99": 7.892317639999992,
+          "loginOk": 120,
+          "loginP95": 69.62975564999999,
+          "loginP99": 76.75603005,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "spike",
+          "seconds": 60,
+          "auctionOk": 601,
+          "goodput": 10.016666666666667,
+          "auctionP95": 21.675449,
+          "auctionP99": 78.94917,
+          "loginOk": 1201,
+          "loginP95": 83.42137,
+          "loginP99": 142.821028,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "recovery",
+          "seconds": 60,
+          "auctionOk": 600,
+          "goodput": 10,
+          "auctionP95": 4.800459249999998,
+          "auctionP99": 7.995445219999999,
+          "loginOk": 120,
+          "loginP95": 74.7842955,
+          "loginP99": 123.09987827000003,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        }
+      ]
+    },
+    "pair1-on": {
+      "profile": "full",
+      "readRate": 10,
+      "loginRate": 2,
+      "spikeRate": 20,
+      "rows": [
+        {
+          "phase": "warmup",
+          "seconds": 30,
+          "auctionOk": 300,
+          "goodput": 10,
+          "auctionP95": 10.548985400000015,
+          "auctionP99": 23.276803109999967,
+          "loginOk": 61,
+          "loginP95": 88.814165,
+          "loginP99": 125.1124837999999,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "baseline",
+          "seconds": 60,
+          "auctionOk": 601,
+          "goodput": 10.016666666666667,
+          "auctionP95": 7.654812,
+          "auctionP99": 11.547357,
+          "loginOk": 121,
+          "loginP95": 78.099079,
+          "loginP99": 126.09534519999997,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "spike",
+          "seconds": 60,
+          "auctionOk": 601,
+          "goodput": 10.016666666666667,
+          "auctionP95": 18.03602,
+          "auctionP99": 32.627988,
+          "loginOk": 1201,
+          "loginP95": 70.629404,
+          "loginP99": 85.149244,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "recovery",
+          "seconds": 60,
+          "auctionOk": 601,
+          "goodput": 10.016666666666667,
+          "auctionP95": 5.9382,
+          "auctionP99": 9.354333,
+          "loginOk": 121,
+          "loginP95": 111.343233,
+          "loginP99": 140.56604079999994,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        }
+      ]
+    },
+    "saturation": {
+      "profile": "full",
+      "readRate": 10,
+      "loginRate": 2,
+      "spikeRate": 60,
+      "rows": [
+        {
+          "phase": "warmup",
+          "seconds": 30,
+          "auctionOk": 301,
+          "goodput": 10.033333333333333,
+          "auctionP95": 13.479421,
+          "auctionP99": 19.254179,
+          "loginOk": 61,
+          "loginP95": 83.737489,
+          "loginP99": 112.66735839999994,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "baseline",
+          "seconds": 60,
+          "auctionOk": 600,
+          "goodput": 10,
+          "auctionP95": 14.834723199999999,
+          "auctionP99": 21.857900539999967,
+          "loginOk": 121,
+          "loginP95": 102.555337,
+          "loginP99": 124.71346619999998,
+          "authBusy": 0,
+          "unexpected": 0,
+          "timeouts": 0,
+          "auctionDropped": 0,
+          "loginDropped": 0
+        },
+        {
+          "phase": "spike",
+          "seconds": 60,
+          "auctionOk": 578,
+          "goodput": 9.633333333333333,
+          "auctionP95": 2642.5026041499987,
+          "auctionP99": 3989.2885342700006,
+          "loginOk": 1848,
+          "loginP95": 2570.273159249999,
+          "loginP99": 3944.23247715,
+          "authBusy": 0,
+          "unexpected": 32,
+          "timeouts": 32,
+          "auctionDropped": 14,
+          "loginDropped": 1730
+        },
+        {
+          "phase": "recovery",
+          "seconds": 60,
+          "auctionOk": 597,
+          "goodput": 9.95,
+          "auctionP95": 5.45503059999999,
+          "auctionP99": 1343.6004003199964,
+          "loginOk": 118,
+          "loginP95": 77.17170349999995,
+          "loginP99": 100.52859767999999,
+          "authBusy": 0,
+          "unexpected": 3,
+          "timeouts": 0,
+          "auctionDropped": 4,
+          "loginDropped": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           46 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz
+CPU family:                              6
+Model:                                   79
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+Socket(s):                               1
+Stepping:                                0
+BogoMIPS:                                4399.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm rdseed adx smap xsaveopt arat md_clear arch_capabilities
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+L1d cache:                               64 KiB (2 instances)
+L1i cache:                               64 KiB (2 instances)
+L2 cache:                                512 KiB (2 instances)
+L3 cache:                                55 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-3
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Mitigation; PTE Inversion
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Vmscape:                   Not affected
+               total        used        free      shared  buff/cache   available
+Mem:           32098        1244       23809           1        7500       30854
+Swap:              0           0           0
+nginx version: nginx/1.30.0
+KRONYKA_ADMISSION_READ_BURST=500
+KRONYKA_ADMISSION_READ_PERSECOND=300
+KRONYKA_ADMISSION_WRITE_BURST=100
+KRONYKA_ADMISSION_WRITE_PERSECOND=100
+KRONYKA_ADMISSION_ORDINARY_BURST=60
+KRONYKA_ADMISSION_ORDINARY_PERSECOND=60
+KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT=2
+protocol=3
+suite=full
+rounds=3
+versions=v2-dual v3-direct v3-cache v3-limiter v3-bulkhead v3-final
+started_at=2026-12-18T15:32:52Z
+expected_runs=54
+nproc=4
+single_jvm=-Xms256m -Xmx1024m
+single_pool=10
+dual_jvm=-XX:+UseG1GC -Xms128m -Xmx512m
+dual_pool=5
+settlement_workers=one per JVM
+redis=Redis server v=7.4.2 sha=00000000:1 malloc=libc bits=64 build=8382aaf7a47e81bf
+warmup_seconds=30
+duration=60s
+tz=UTC
+v0_commit=12b4314157a22f0b18f1a0931a61eac363e23cce
+v1_commit=64f0d0a42ec5cb4cb5c8d50adf305a744498acb9
+v2_commit=a7175bbda1fedeca4cb808a0523914b87ff08b8a
+v3_commit=f4053720beefd4d6bd39ed3c9261ec115217c5a4
+cpu_limit=400000 100000
+memory_limit=32212254720
+failed_runs=0
+finished_at=2026-12-18T17:25:46Z
+script_exit_code=0

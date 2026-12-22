@@ -15,11 +15,17 @@ import javax.crypto.spec.SecretKeySpec
 @Component
 class JwtTokenProvider(
     private val objectMapper: ObjectMapper,
-    @Value("\${jwt.secret:kronyka-default-super-secret-hmac-sha256-key-32-chars-minimum!}")
+    @Value("\${jwt.secret}")
     private val secret: String,
     @Value("\${jwt.expiration:86400}")
     val validityInSeconds: Long = 86400
 ) {
+    init {
+        require(secret.matches(Regex("[a-fA-F0-9]{64,}")) && secret.lowercase().toSet().size >= 8) {
+            "JWT_SECRET must be generated from at least 32 random bytes encoded as hex"
+        }
+    }
+
     private val base64UrlEncoder = Base64.getUrlEncoder().withoutPadding()
     private val base64UrlDecoder = Base64.getUrlDecoder()
 

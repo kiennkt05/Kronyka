@@ -1,0 +1,198 @@
+{
+  "v3-ae272c1d43": {
+    "image": "sha256:5b388931e7fb29691e5a37f991bfebe9967cdd02aa47c9102724da35f4dfed72",
+    "jarSha256": "b670ad1680a265d59f159b52be9460dc9001205db83e3bcb1a57a3665fc9831e",
+    "runs": [
+      {
+        "label": "direct-1",
+        "rate": 22,
+        "seconds": 60,
+        "exit": 99,
+        "goodput": 8.9,
+        "latency": {
+          "avg": 824.9949149456928,
+          "med": 303.0880085,
+          "p(95)": 3626.8277632499976,
+          "p(99)": 4289.11234904
+        },
+        "timeouts": 90,
+        "unexpected": 90,
+        "auction_ok": 534,
+        "login_ok": 1200,
+        "busy": 0,
+        "limited": 0,
+        "node_a": 281,
+        "node_b": 253,
+        "recovered": 17,
+        "dropped_iterations": 109
+      },
+      {
+        "label": "direct-2",
+        "rate": 22,
+        "seconds": 60,
+        "exit": 0,
+        "goodput": 10.016666666666667,
+        "latency": {
+          "avg": 14.21976647420963,
+          "med": 3.977064,
+          "p(95)": 82.360814,
+          "p(99)": 182.134108
+        },
+        "timeouts": 0,
+        "unexpected": 0,
+        "auction_ok": 601,
+        "login_ok": 1321,
+        "busy": 0,
+        "limited": 0,
+        "node_a": 306,
+        "node_b": 295,
+        "recovered": 16,
+        "dropped_iterations": 0
+      },
+      {
+        "label": "direct-3",
+        "rate": 22,
+        "seconds": 60,
+        "exit": 99,
+        "goodput": 8.65,
+        "latency": {
+          "med": 1201.319814,
+          "p(95)": 4034.1213621999977,
+          "p(99)": 4719.4726522,
+          "avg": 1430.6403471078988
+        },
+        "timeouts": 110,
+        "unexpected": 110,
+        "auction_ok": 519,
+        "login_ok": 1230,
+        "busy": 0,
+        "limited": 0,
+        "node_a": 273,
+        "node_b": 246,
+        "recovered": 17,
+        "dropped_iterations": 62
+      }
+    ]
+  },
+  "v3-b7cdb8a49c": {
+    "image": "sha256:01a87db121ff963d28712eaa27a86e338433f967214d219736f9bad302156b23",
+    "jarSha256": "435613b66409c36ac2ecf56a9df7fbfca3761f25d5e80970eb672ca59710d8ef",
+    "runs": [
+      {
+        "label": "direct-1",
+        "rate": 15,
+        "seconds": 60,
+        "exit": 0,
+        "goodput": 10.016666666666667,
+        "latency": {
+          "avg": 8.234198805324462,
+          "med": 5.765137,
+          "p(95)": 25.081328,
+          "p(99)": 49.674304
+        },
+        "timeouts": 0,
+        "unexpected": 0,
+        "auction_ok": 601,
+        "login_ok": 900,
+        "busy": 0,
+        "limited": 0,
+        "node_a": 292,
+        "node_b": 309,
+        "recovered": 17,
+        "dropped_iterations": 0
+      },
+      {
+        "label": "direct-2",
+        "rate": 15,
+        "seconds": 60,
+        "exit": 99,
+        "goodput": 10,
+        "latency": {
+          "avg": 40.73030263333336,
+          "med": 6.090368,
+          "p(95)": 279.15560989999886,
+          "p(99)": 685.2217968599999
+        },
+        "timeouts": 1,
+        "unexpected": 1,
+        "auction_ok": 600,
+        "login_ok": 901,
+        "busy": 0,
+        "limited": 0,
+        "node_a": 297,
+        "node_b": 303,
+        "recovered": 16,
+        "dropped_iterations": 46
+      },
+      {
+        "label": "direct-3",
+        "rate": 15,
+        "seconds": 60,
+        "exit": 0,
+        "goodput": 10.016666666666667,
+        "latency": {
+          "med": 3.484247,
+          "p(95)": 6.285641,
+          "p(99)": 31.433787,
+          "avg": 4.395702103161392
+        },
+        "timeouts": 0,
+        "unexpected": 0,
+        "auction_ok": 601,
+        "login_ok": 901,
+        "busy": 0,
+        "limited": 0,
+        "node_a": 289,
+        "node_b": 312,
+        "recovered": 17,
+        "dropped_iterations": 0
+      },
+      {
+        "label": "direct-4",
+        "rate": 15,
+        "seconds": 60,
+        "exit": 0,
+        "goodput": 10.016666666666667,
+        "latency": {
+          "avg": 4.190947831946753,
+          "med": 3.510705,
+          "p(95)": 8.85652,
+          "p(99)": 14.706746
+        },
+        "timeouts": 0,
+        "unexpected": 0,
+        "auction_ok": 601,
+        "login_ok": 901,
+        "busy": 0,
+        "limited": 0,
+        "node_a": 301,
+        "node_b": 300,
+        "recovered": 16,
+        "dropped_iterations": 0
+      }
+    ],
+    "cacheIncompleteResources": {
+      "seconds": 60,
+      "rate": 15,
+      "latency": {
+        "p(99)": 41.63173167,
+        "avg": 6.118811169999997,
+        "med": 4.918852,
+        "p(95)": 10.520302399999977
+      },
+      "auction_ok": 600,
+      "login_ok": 901,
+      "limited": 0,
+      "busy": 0,
+      "unexpected": 0,
+      "timeouts": 0,
+      "unexpected_4xx": 0,
+      "unexpected_5xx": 0,
+      "recovered": 17,
+      "node_a": 296,
+      "node_b": 304,
+      "dropped_iterations": 0,
+      "goodput": 10
+    }
+  }
+}

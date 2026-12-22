@@ -2,25 +2,20 @@ package example.kronyka.presentation.controller
 
 import example.kronyka.domain.model.AuctionStatus
 import example.kronyka.domain.model.AuctionType
-import example.kronyka.domain.model.VickreyAuction
-import example.kronyka.domain.service.AuctionService
+import example.kronyka.application.AuctionReads
 import example.kronyka.domain.service.AuctionUseCases
-import example.kronyka.domain.service.DutchAuctionService
-import example.kronyka.domain.service.VickreyAuctionService
 import example.kronyka.presentation.dto.*
 import org.springframework.web.bind.annotation.RestController
 import kotlin.uuid.Uuid
 
 /**
- * Reads call the domain services directly. Every write goes through [AuctionUseCases], which runs it as
+ * Reads use [AuctionReads]. Every write goes through [AuctionUseCases], which runs it as
  * one transaction and announces the change after commit (ADR-003); the controller opens no transaction.
  */
 @RestController
 class AuctionController(
     private val auctionUseCases: AuctionUseCases,
-    private val auctionService: AuctionService,
-    private val vickreyAuctionService: VickreyAuctionService,
-    private val dutchAuctionService: DutchAuctionService
+    private val reads: AuctionReads
 ) : AuctionApi {
 
     override fun getAuctions(
@@ -29,7 +24,7 @@ class AuctionController(
         page: Int,
         size: Int
     ): ApiResponse<AuctionPageResponse> {
-        val auctions = auctionService.getAuctions(type, status, page, size)
+        val auctions = reads.page(type, status, page, size)
         return ApiResponse.success(
             AuctionPageResponse(total = auctions.total, items = auctions.items.map { it.toDetailResponse() })
         )
@@ -52,10 +47,7 @@ class AuctionController(
     }
 
     override fun getAuction(id: Uuid): ApiResponse<AuctionDetailResponse> {
-        val auction = auctionService.getAuction(id)
-        val totalCommitments = if (auction is VickreyAuction) {
-            vickreyAuctionService.getCommitmentCount(id)
-        } else null
+        val (auction, totalCommitments) = reads.detail(id)
 
         return ApiResponse.success(auction.toDetailResponse(totalCommitments))
     }
@@ -127,7 +119,7 @@ class AuctionController(
     }
 
     override fun getDutchPrice(id: Uuid): ApiResponse<DutchPriceResponse> {
-        val price = dutchAuctionService.getCurrentPrice(id)
+        val price = reads.price(id)
 
         return ApiResponse.success(
             DutchPriceResponse(

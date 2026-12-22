@@ -6,7 +6,29 @@ For the coursework comparison, select a Kaggle CPU notebook and record its actua
 allocation. Record resource limits and the budget shared by the app, database, load
 generator, and monitoring. Give each later architecture the same aggregate budget.
 
-## Run on Kaggle without Docker
+## Final V0 to V3 comparison on Kaggle
+
+Follow the [Phase 7 instructions](03-scalability/KAGGLE.md) to reproduce
+protocol 3. Core, Scale and Login ran in separate CPU sessions with the same
+input bundle, four vCPUs and 30 GiB each. Compare versions within a session.
+Reset the same fixtures per workload and rotate version order over three rounds.
+
+* V0 covers smoke and anonymous reads. V1, V2 Single, V2 Dual, V3 Direct,
+  V3 Cache and V3 Final share the main read and scaling comparisons. Direct
+  disables all three features. Measure cold and warm prices separately.
+* V3 Limiter and V3 Bulkhead each add one control to Cache for login tests.
+  Keep single-source login separate from distributed login. The latter uses
+  four accounts and 20 configured source addresses alongside 10 price reads/s.
+* Anonymous read-heavy traffic uses 20 loopback addresses. Authenticated client
+  workloads use distinct seeded identities. Count completed operations per work
+  second and compute latency from accepted work responses.
+
+Report the median and range only for comparisons with three eligible rounds
+per version. Keep failed warm-ups, threshold failures, dropped iterations and
+incomplete checks in the [evidence](03-scalability/kaggle-phase7-2026-12-19/RESULTS.md).
+Label incomplete groups as diagnostic and separate overload from normal traffic.
+
+## Original V0 and V1 Kaggle run without Docker
 
 Create an x86-64 CPU notebook, enable internet, and attach the Git bundle for the
 Phase 1 branch as a private dataset. Paste this into a notebook cell.
@@ -149,7 +171,8 @@ work, measure completed business operations against those started and report the
 difference. HTTP counts include prerequisite, setup, and verification traffic.
 Only successful checked results count as completed business work. Break out expected
 conflicts, unexpected 4xx, 429, 5xx, timeouts, missing prerequisites, and dropped
-iterations. HTTP 429 is also included in unexpected 4xx.
+iterations. Mixed and write workloads count 429 as unexpected. The protocol 3
+login workload counts it as expected. Avoid double-counting these responses.
 
 ```sh
 python3 src/test/k6/profile/summary.py "$OUTPUT_DIR"/v0-read-* "$OUTPUT_DIR"/v1-read-* > endpoint-latency.csv
@@ -177,6 +200,4 @@ jfr view allocation-by-site "$OUTPUT_DIR/auth.jfr"
 Review app CPU saturation, heap, allocations, GC, BCrypt stacks, connection
 pool active/idle/pending/timeouts, and database query counts and execution times.
 Keep run manifests, raw k6 data, summaries, PostgreSQL statistics and the exact
-command line used to launch each application. Keep V0 → V1 → V2-single → V2-dual →
-V3-cache → V3-final as the full comparison. Track cold and warm cache separately
-when that stage introduces caching.
+command line used to launch each application.

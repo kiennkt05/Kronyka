@@ -1,5 +1,8 @@
 package example.kronyka.presentation.advice
 
+import example.kronyka.application.AuthCapacityExhausted
+import example.kronyka.application.DetailReadBusy
+import example.kronyka.application.PriceReadBusy
 import example.kronyka.domain.model.AuctionCancellationException
 import example.kronyka.domain.model.AuctionException
 import example.kronyka.domain.model.AuctionNotFoundException
@@ -27,6 +30,24 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
+    @ExceptionHandler(AuthCapacityExhausted::class)
+    fun handleAuthCapacityExhausted(): ResponseEntity<ApiResponse<Unit>> {
+        val code = ErrorCode.AUTH_CAPACITY_EXHAUSTED
+        return ResponseEntity.status(code.httpStatus).body(ApiResponse.error<Unit>(code, code.message))
+    }
+
+    @ExceptionHandler(PriceReadBusy::class)
+    fun handlePriceReadBusy(): ResponseEntity<ApiResponse<Unit>> {
+        val code = ErrorCode.PRICE_READ_BUSY
+        return ResponseEntity.status(code.httpStatus).body(ApiResponse.error<Unit>(code, code.message))
+    }
+
+
+    @ExceptionHandler(DetailReadBusy::class)
+    fun handleDetailReadBusy(): ResponseEntity<ApiResponse<Unit>> {
+        val code = ErrorCode.DETAIL_READ_BUSY
+        return ResponseEntity.status(code.httpStatus).body(ApiResponse.error<Unit>(code, code.message))
+    }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException::class)
     fun handleTypeMismatch(ex: MethodArgumentTypeMismatchException): ResponseEntity<ApiResponse<Unit>> {

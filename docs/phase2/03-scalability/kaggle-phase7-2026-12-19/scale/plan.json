@@ -1,0 +1,68 @@
+{
+  "v1": [
+    "mixed-vus-20",
+    "mixed-vus-100",
+    "mixed-vus-500",
+    "mixed-vus-1000",
+    "mixed-spike",
+    "mixed-arrival",
+    "write-heavy-vus-100",
+    "dutch-race",
+    "vickrey-backlog"
+  ],
+  "v2-single": [
+    "mixed-vus-20",
+    "mixed-vus-100",
+    "mixed-vus-500",
+    "mixed-vus-1000",
+    "mixed-spike",
+    "mixed-arrival",
+    "write-heavy-vus-100",
+    "dutch-race",
+    "vickrey-backlog"
+  ],
+  "v2-dual": [
+    "mixed-vus-20",
+    "mixed-vus-100",
+    "mixed-vus-500",
+    "mixed-vus-1000",
+    "mixed-spike",
+    "mixed-arrival",
+    "write-heavy-vus-100",
+    "dutch-race",
+    "vickrey-backlog"
+  ],
+  "v3-direct": [
+    "mixed-vus-20",
+    "mixed-vus-100",
+    "mixed-vus-500",
+    "mixed-vus-1000",
+    "mixed-spike",
+    "mixed-arrival",
+    "write-heavy-vus-100",
+    "dutch-race",
+    "vickrey-backlog"
+  ],
+  "v3-cache": [
+    "mixed-vus-20",
+    "mixed-vus-100",
+    "mixed-vus-500",
+    "mixed-vus-1000",
+    "mixed-spike",
+    "mixed-arrival",
+    "write-heavy-vus-100",
+    "dutch-race",
+    "vickrey-backlog"
+  ],
+  "v3-final": [
+    "mixed-vus-20",
+    "mixed-vus-100",
+    "mixed-vus-500",
+    "mixed-vus-1000",
+    "mixed-spike",
+    "mixed-arrival",
+    "write-heavy-vus-100",
+    "dutch-race",
+    "vickrey-backlog"
+  ]
+}

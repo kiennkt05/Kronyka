@@ -1,0 +1,1982 @@
+[
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "healthy",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.006633190000229661
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.020254189999832306
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.017473750000135624
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.017770940999980667
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.013804411999899457
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.014582471999801783
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.013708680000036111
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.012338392000401655
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.011728043999937654
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.21348531800003911
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.2135679349999009
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.2142423290001716
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.2136011120001058
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.1138163729997359
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.11420868499999415
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.11214654699961102
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.10923659200034308
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "resumed",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.00554671200006851
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.012908490999961941
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.011361747000137257
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.016156690000116214
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.016566064000016922
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.009519311000076414
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.012620251000043936
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.011746850999770686
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.010916207000263967
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.017196053999668948
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01881918199978827
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.019707263999862334
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.014509836999877734
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.014037246000043524
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.009085568999580573
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.014529720000155066
+  },
+  {
+    "round": 1,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.010503924999738956
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "healthy",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.005256463000023359
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8158979290001298
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8214578340002845
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8150083250002353
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8208184290001554
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.4176427010002044
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8141347069999938
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.4179944309998973
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.41740023000011206
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "resumed",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.007181071000104566
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.010995819000072515
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.012060255000051257
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.009788937999928748
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.01208020799958831
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.011186190999978862
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.01131561599959241
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.010120759000074031
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.004404454999985319
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.014290019000327447
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.018526345000282163
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.015389960999982577
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01574319600013041
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.015480894000120315
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.017167259999951057
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.011231067000153416
+  },
+  {
+    "round": 1,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.014149120000183757
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "healthy",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.005008815999644867
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.015714936000222224
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.015531534000729152
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.012713049999547366
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.011786579000727215
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.0100550570004998
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.010864031999517465
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.009841600000072503
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.009100723000301514
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.21321216900014406
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.21299295500011795
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.21262050200039084
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.2115209590001541
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.11430422800003726
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.11371668199990381
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.11310710399993695
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.11234890899959282
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "resumed",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.005505628999344481
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01140242000019498
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.013357580999581842
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.015312504999201337
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.013735579999774927
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.011734367000826751
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01106028999947739
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.011192852000021958
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.009730505000334233
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.007841397999982291
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.00843059699946025
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.011779588999161206
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.009793240999897534
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.010793260999889753
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.005648635999932594
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.00888804300029733
+  },
+  {
+    "round": 2,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.007571543000267411
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "healthy",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.0046743200000491925
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8212697890003255
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.819518643000265
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8193288800002847
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8202343149996523
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8186896659999547
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.41432625299967185
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.4160278780000226
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.4130606340004306
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "resumed",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.006477564999840979
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.010877409000386251
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.006976257000133046
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.008364899999833142
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.009863414000392368
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.007402336000268406
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.0097750270006145
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.006736356999681448
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.006494184999610297
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01173106199985341
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.010936212000160594
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.009338368000499031
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.010231967999970948
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.010101855000357318
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.007606423000652285
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.008759730000747368
+  },
+  {
+    "round": 2,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.008367393999833439
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "healthy",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.005029873999774281
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01798836299985851
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01703227699999843
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.014883861000271281
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.014889320000293083
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.012025838999761618
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.010660855999958585
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.012329496999882394
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "expired",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01208528299957834
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.21645898899987515
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.21328197000002547
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.21466446599970368
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.21175479700013966
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.21306684899991524
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.1140030119995572
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.11341325800003688
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "timeout",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.11239714299972547
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "resumed",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.008086341999842261
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01685670500046399
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01709034400028031
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.013945729000624851
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.014830234000328346
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.016123042999424797
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.014736411999365373
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.014481199999863748
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "disconnected",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.012372883000352886
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01248960500015528
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.013702661000024818
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.009547487999952864
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.010280309999870951
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.010468710999703035
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.00928614600070432
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.006505377999928896
+  },
+  {
+    "round": 3,
+    "role": "cache",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.007152152999879036
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "healthy",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.004914180000014312
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8232861989999947
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8193016590003026
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8187744509996264
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.8204874519997247
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.4133771799997703
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.41285492299994075
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.4195274959993185
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "timeout",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.41902709900023183
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "resumed",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.0066588629997568205
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.00625749899973016
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.01227408100021421
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.012739699000121618
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.01057583399961004
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.00849645100061025
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.0118346469998869
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.008661351000228024
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "disconnected",
+    "result": [
+      503,
+      1011,
+      null
+    ],
+    "seconds": 0.012155285000517324
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.015384031999928993
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.011530193999533367
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.010037850000117032
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.007921572000668675
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01006103500003519
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.01125117500032502
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.009637002000090433
+  },
+  {
+    "round": 3,
+    "role": "admission",
+    "phase": "recovered",
+    "result": [
+      200,
+      1000,
+      2000
+    ],
+    "seconds": 0.007262447000357497
+  }
+]

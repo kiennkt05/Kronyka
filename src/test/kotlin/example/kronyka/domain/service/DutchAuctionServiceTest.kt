@@ -1,43 +1,32 @@
 package example.kronyka.domain.service
 
-import example.kronyka.domain.model.DutchPurchaseConflictException
 import example.kronyka.domain.model.AuctionStatus
 import example.kronyka.domain.model.DutchAuction
+import example.kronyka.domain.model.DutchPurchaseConflictException
 import example.kronyka.domain.model.InvalidAuctionStateException
 import example.kronyka.domain.repository.FakeAuctionRepository
-import kotlin.test.Test
-import kotlin.test.BeforeTest
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-class DutchAuctionServiceTest {
+class DutchAuctionServiceTest : FunSpec({
+    val sellerId = Uuid.random()
+    val buyerA = Uuid.random()
+    val buyerB = Uuid.random()
+    val startTime = Instant.parse("2026-10-27T10:00:00Z")
+    val endTime = startTime + 2.hours
 
-    private lateinit var repository: FakeAuctionRepository
-    private lateinit var service: DutchAuctionService
-
-    private val sellerId = Uuid.random()
-    private val buyerA = Uuid.random()
-    private val buyerB = Uuid.random()
-
-    private val startTime =
-        Instant.parse("2026-10-27T10:00:00Z")
-
-    @BeforeTest
-    fun setup() {
-        repository = FakeAuctionRepository()
-        service = DutchAuctionService(
-            auctionRepository = repository,
-            priceCalculator = DutchPriceCalculator()
-        )
-    }
-
-    private fun createAuction(): DutchAuction {
-        return service.createDutchAuction(
+    class Fixture(purchaseTime: Instant = startTime) {
+        val repository = FakeAuctionRepository()
+        val service = DutchAuctionService(repository, DutchPriceCalculator(), object : Clock {
+            override fun now() = purchaseTime
+        })
+        val auction = service.createDutchAuction(
             sellerId = sellerId,
             title = "Dutch Auction Test",
             startPrice = 10_000_000L,
@@ -45,142 +34,92 @@ class DutchAuctionServiceTest {
             stepDecrement = 500_000L,
             stepIntervalSeconds = 60L,
             startTime = startTime,
-            endTime = startTime + 2.hours
+            endTime = endTime,
         )
     }
 
-    @Test
-    fun `create auction saves correct initial data`() {
-        val auction = createAuction()
-
-        assertEquals(AuctionStatus.ACTIVE, auction.status)
-        assertEquals(0L, auction.version)
-        assertNull(auction.winnerId)
-        assertNull(auction.finalPrice)
-
-        val saved = repository.findById(auction.id)
-        assertNotNull(saved)
-        assertEquals(auction.id, saved.id)
-    }
-
-    @Test
-    fun `get current price decreases correctly`() {
-        val auction = createAuction()
-
-        val price = service.getCurrentPrice(
-            auctionId = auction.id,
-            now = startTime + kotlin.time.Duration.parse("180s")
-        )
-
-        assertEquals(8_500_000L, price)
-    }
-
-    @Test
-    fun `buy now saves correct final price`() {
-        val auction = createAuction()
-
-        val result = service.buyNow(
-            auctionId = auction.id,
-            buyerId = buyerA,
-            now = startTime + kotlin.time.Duration.parse("180s")
-        )
-
-        assertEquals(8_500_000L, result.finalPrice)
-        assertEquals(AuctionStatus.SOLD, result.status)
-        assertEquals(buyerA, result.winnerId)
-        assertEquals(1L, result.version)
-
-        val saved = repository.findById(auction.id) as DutchAuction
-        assertEquals(8_500_000L, saved.finalPrice)
-    }
-
-    @Test
-    fun `buy at exact step boundary uses new price`() {
-        val auction = createAuction()
-
-        val result = service.buyNow(
-            auctionId = auction.id,
-            buyerId = buyerA,
-            now = startTime + kotlin.time.Duration.parse("60s")
-        )
-
-        assertEquals(9_500_000L, result.finalPrice)
-        assertEquals(AuctionStatus.SOLD, result.status)
-    }
-
-    @Test
-    fun `second buyer cannot purchase sold auction`() {
-        val auction = createAuction()
-        val now = startTime + kotlin.time.Duration.parse("120s")
-
-        service.buyNow(auction.id, buyerA, now)
-
-        assertFailsWith<DutchPurchaseConflictException> {
-            service.buyNow(auction.id, buyerB, now)
-        }
-
-        val saved = repository.findById(auction.id) as DutchAuction
-
-        assertEquals(buyerA, saved.winnerId)
-        assertEquals(9_000_000L, saved.finalPrice)
-        assertEquals(1L, saved.version)
-    }
-
-    @Test
-    fun `seller cannot buy own auction`() {
-        val auction = createAuction()
-
-        assertFailsWith<InvalidAuctionStateException> {
-            service.buyNow(
-                auction.id,
-                sellerId,
-                startTime + kotlin.time.Duration.parse("60s")
-            )
+    test("create auction saves correct initial data") {
+        with(Fixture()) {
+            auction.status shouldBe AuctionStatus.ACTIVE
+            auction.version shouldBe 0L
+            auction.winnerId shouldBe null
+            auction.finalPrice shouldBe null
+            repository.findById(auction.id) shouldBe auction
         }
     }
 
-    @Test
-    fun `cannot buy before auction starts`() {
-        val auction = createAuction()
-
-        assertFailsWith<InvalidAuctionStateException> {
-            service.buyNow(
-                auction.id,
-                buyerA,
-                startTime - kotlin.time.Duration.parse("1s")
-            )
+    test("get current price decreases correctly") {
+        with(Fixture()) {
+            service.getCurrentPrice(auction.id, startTime + 180.seconds) shouldBe 8_500_000L
         }
     }
 
-    @Test
-    fun `cannot buy after auction expires`() {
-        val auction = createAuction()
-
-        assertFailsWith<InvalidAuctionStateException> {
-            service.buyNow(
-                auction.id,
-                buyerA,
-                startTime + 3.hours
-            )
+    test("buy now saves correct final price") {
+        with(Fixture(startTime + 180.seconds)) {
+            val result = service.buyNow(auction.id, buyerA)
+            result.finalPrice shouldBe 8_500_000L
+            result.status shouldBe AuctionStatus.SOLD
+            result.winnerId shouldBe buyerA
+            result.version shouldBe 1L
+            repository.findById(auction.id) shouldBe result
         }
     }
 
-    @Test
-    fun `cannot buy cancelled auction`() {
-        val auction = createAuction()
-
-        repository.tryCancelDutchAuction(
-            auctionId = auction.id,
-            sellerId = sellerId,
-            expectedVersion = 0L
-        )
-
-        assertFailsWith<InvalidAuctionStateException> {
-            service.buyNow(
-                auction.id,
-                buyerA,
-                startTime + kotlin.time.Duration.parse("60s")
-            )
+    test("buy at exact step boundary uses new price") {
+        with(Fixture(startTime + 60.seconds)) {
+            val result = service.buyNow(auction.id, buyerA)
+            result.finalPrice shouldBe 9_500_000L
+            result.status shouldBe AuctionStatus.SOLD
         }
     }
-}
+
+    test("second buyer cannot purchase sold auction") {
+        with(Fixture(startTime + 120.seconds)) {
+            service.buyNow(auction.id, buyerA)
+            shouldThrow<DutchPurchaseConflictException> { service.buyNow(auction.id, buyerB) }
+
+            val saved = repository.findById(auction.id) as DutchAuction
+            saved.winnerId shouldBe buyerA
+            saved.finalPrice shouldBe 9_000_000L
+            saved.version shouldBe 1L
+        }
+    }
+
+    test("seller cannot buy own auction") {
+        with(Fixture(startTime + 60.seconds)) {
+            shouldThrow<InvalidAuctionStateException> { service.buyNow(auction.id, sellerId) }
+        }
+    }
+
+    test("cannot buy before auction starts") {
+        with(Fixture(startTime - 1.seconds)) {
+            shouldThrow<InvalidAuctionStateException> { service.buyNow(auction.id, buyerA) }
+        }
+    }
+
+    test("can buy exactly at the start") {
+        with(Fixture(startTime)) {
+            service.buyNow(auction.id, buyerA).finalPrice shouldBe auction.startPrice
+        }
+    }
+
+    test("cannot buy exactly at the deadline") {
+        with(Fixture(endTime)) {
+            shouldThrow<InvalidAuctionStateException> { service.buyNow(auction.id, buyerA) }
+            repository.findById(auction.id) shouldBe auction
+        }
+    }
+
+    test("cannot buy after auction expires") {
+        with(Fixture(startTime + 3.hours)) {
+            shouldThrow<InvalidAuctionStateException> { service.buyNow(auction.id, buyerA) }
+        }
+    }
+
+    test("cannot buy cancelled auction") {
+        with(Fixture(startTime + 60.seconds)) {
+            repository.tryCancelDutchAuction(auction.id, sellerId, expectedVersion = 0L) shouldBe true
+            shouldThrow<InvalidAuctionStateException> { service.buyNow(auction.id, buyerA) }
+        }
+    }
+})

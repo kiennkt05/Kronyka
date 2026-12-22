@@ -10,6 +10,7 @@ scalar = "0.6.80"
 kotlinxSerialization = "1.12.0"
 
 [libraries]
+jedis = { module = "redis.clients:jedis" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 springmockk = { module = "com.ninja-squad:springmockk", version.ref = "springmockk" }
 exposed-core = { module = "org.jetbrains.exposed:exposed-core", version.ref = "exposed" }

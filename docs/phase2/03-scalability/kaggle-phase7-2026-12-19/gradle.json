@@ -1,0 +1,16 @@
+{
+  "off": {
+    "tests": 358,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "postgres": 89
+  },
+  "on": {
+    "tests": 358,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "postgres": 89
+  }
+}

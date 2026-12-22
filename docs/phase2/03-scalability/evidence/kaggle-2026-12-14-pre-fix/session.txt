@@ -1,0 +1,26 @@
+Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz
+nginx version: nginx/1.30.0
+suite=full
+rounds=3
+versions=v0 v1 v2-single v2-dual v3-direct v3-cache v3-limiter v3-bulkhead v3-final
+started_at=2026-12-14T04:38:32Z
+expected_runs=246
+nproc=4
+single_jvm=-Xms256m -Xmx1024m
+single_pool=10
+dual_jvm=-XX:+UseG1GC -Xms128m -Xmx512m
+dual_pool=5
+settlement_workers=one per JVM
+redis=Redis server v=7.4.2 sha=00000000:1 malloc=libc bits=64 build=23fc37026e449fee
+warmup_seconds=30
+duration=60s
+tz=UTC
+v0_commit=12b4314157a22f0b18f1a0931a61eac363e23cce
+v1_commit=64f0d0a42ec5cb4cb5c8d50adf305a744498acb9
+v2_commit=a7175bbda1fedeca4cb808a0523914b87ff08b8a
+v3_commit=164342b758ff819475ca5479a4b872e177dd258c
+cpu_limit=400000 100000
+memory_limit=32212254720
+failed_runs=0
+finished_at=2026-12-14T11:02:41Z
+script_exit_code=0

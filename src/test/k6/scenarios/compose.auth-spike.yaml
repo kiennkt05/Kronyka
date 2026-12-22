@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    cpus: 1
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: benchmark
+      POSTGRES_PASSWORD: ${BENCH_DB_PASSWORD:?}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d benchmark"]
+      interval: 2s
+      timeout: 2s
+      retries: 45
+  app:
+    image: eclipse-temurin:25-jre
+    cpus: 2
+    mem_limit: 1g
+    command: ["java", "-jar", "/app.jar"]
+    ports: ["127.0.0.1::8080"]
+    volumes:
+      - "${BENCH_JAR:?}:/app.jar:ro"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/benchmark
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${BENCH_DB_PASSWORD}
+      JWT_SECRET: ${BENCH_JWT_SECRET:?}
+      JAVA_TOOL_OPTIONS: ${BENCH_JVM:-}
+      KRONYKA_CACHE_DUTCHPRICE_ENABLED: "false"
+      KRONYKA_AUCTION_SETTLEMENT_ENABLED: "false"
+      KRONYKA_AUTH_BCRYPTBULKHEAD_ENABLED: ${BULKHEAD:?}
+      KRONYKA_AUTH_BCRYPTBULKHEAD_MAXCONCURRENT: "2"
+      KRONYKA_AUTH_BCRYPTBULKHEAD_WAITTIMEOUT: 100ms
+      SPRING_EXPOSED_SHOWSQL: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  k6:
+    image: grafana/k6:1.4.2
+    cpus: 1
+    mem_limit: 512m
+    volumes:
+      - "./auth-spike-auction.js:/scenario.js:ro"
+      - "${BENCH_OUTPUT:?}:/output"
+    environment:
+      BASE_URL: http://app:8080/api
+      FIXTURE_PASSWORD: ${FIXTURE_PASSWORD:?}
+      FIXTURE_USERS: ${FIXTURE_USERS:-}
+      FIXTURE_IDS: ${FIXTURE_IDS:-}
+      PROFILE: ${PROFILE:-smoke}
+      SPIKE_RPS: ${BENCH_SPIKE:-}
+      PRE_VUS: ${BENCH_PRE_VUS:-}
+      RESULT_PATH: /output/${RUN_ID:-smoke}.json

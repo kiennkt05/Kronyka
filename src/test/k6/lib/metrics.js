@@ -1,5 +1,5 @@
 import http from 'k6/http';
-import { check } from 'k6';
+import { check, sleep } from 'k6';
 import { Counter, Rate, Trend } from 'k6/metrics';
 import { base, timeout } from './config.js';
 
@@ -7,7 +7,11 @@ export const endpoints = [
   'auth_register', 'auth_login', 'auth_me', 'auction_list', 'vickrey_create', 'auction_detail',
   'vickrey_commit', 'vickrey_reveal', 'auction_cancel', 'dutch_create', 'dutch_price', 'dutch_buy',
 ];
+const verification = new Counter('verification_failed');
+const controlled = new Counter('controlled_refusal');
 const latency = new Trend('endpoint_latency', true);
+const accepted = __ENV.C06 === '1' ? new Trend('accepted_latency', true) : null;
+const rejected = __ENV.C06 === '1' ? new Counter('rejection_codes') : null;
 const requests = new Counter('api_requests');
 const expected4xx = new Counter('expected_4xx');
 const clientErrors = new Counter('unexpected_4xx');
@@ -51,9 +55,18 @@ export function verify(spec, response, status, resultCheck, expected = {}) {
   const success = response.status === status && code?.code === 1000 && Boolean(resultCheck(code.result));
   const rejection = response.status >= 400 && response.status < 500 &&
     Object.prototype.hasOwnProperty.call(expected, response.status) && code?.code === expected[response.status];
-  const failed = !success && !rejection;
+  const busy = response.status === 503 && code?.code === 1009 && expected[503] === 1009;
+  const limited = response.status === 429 && code?.code === 1010 &&
+    /^\d+$/.test(response.headers['Retry-After']) && Number(response.headers['Retry-After']) >= 1;
+  const failed = !success && !rejection && !busy;
+  if (tags.phase === 'verify') verification.add(Number(!success), tags);
+  if (busy || (limited && __ENV.LIMITER === 'true')) controlled.add(1, tags);
   requests.add(1, tags);
   latency.add(response.timings.duration, tags);
+  if (success && accepted) accepted.add(response.timings.duration, tags);
+  if (!success && rejected) {
+    rejected.add(1, { ...tags, status: String(response.status), code: String(code?.code || 'unknown') });
+  }
   expected4xx.add(Number(rejection), tags);
   clientErrors.add(Number(failed && response.status >= 400 && response.status < 500), tags);
   serverErrors.add(Number(response.status >= 500), tags);
@@ -61,6 +74,8 @@ export function verify(spec, response, status, resultCheck, expected = {}) {
   timeouts.add(Number(response.error_code === 1050), tags);
   failures.add(failed, tags);
   check(response, { [`${tags.endpoint} has the expected status, code and result`]: () => !failed }, tags);
+  // Model a cooperative client without retrying a write or hiding its result.
+  if (limited && __ENV.CLIENT_MODE === 'distinct' && __ENV.LOAD_MODEL !== 'arrival') sleep(Number(response.headers['Retry-After']));
   return { success, rejection, result: code?.result };
 }
 

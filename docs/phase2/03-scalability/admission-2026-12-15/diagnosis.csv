@@ -1,0 +1,5 @@
+mode,http,unavailable,borrow_timeout,socket_timeout,connect,other,price_busy,limited,accepted,timeouts,dropped,eval_calls,ping_calls,eval_us,eval_failed,eval_rejected,periods,throttled,cpu_apps,cpu_admission,cpu_k6,gateway_502,gateway_504,admitted,admission_pct
+default,87052,50449,50444,5,0,0,6,7364,1596,0,0,9194,9198,130.85,0,0,633,509,102.57,1.9,90.48,27391,23,1825,84.592
+repeat,117194,55391,55391,0,0,0,5,11523,1407,0,0,13142,13142,91.65,0,0,626,442,85.02,1.88,96.65,48634,27,1619,80.824
+pool32,94794,38238,38226,12,0,0,3,54502,1798,0,0,56566,56570,64.44,0,0,657,611,119.89,6.3,91.37,0,1,2053,40.338
+cpu8retry,286164,160777,160777,0,0,0,8,86818,1596,0,0,88659,88659,38.15,0,0,621,461,137.38,7.17,210.18,36693,35,1841,64.456

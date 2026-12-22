@@ -1,4 +1,5 @@
 server:
+  forward-headers-strategy: none
   port: ${SERVER_PORT:8080}
 
 spring:
@@ -17,7 +18,7 @@ spring:
     show-sql: false
 
 jwt:
-  secret: ${JWT_SECRET:kronyka-default-super-secret-hmac-sha256-key-32-chars-minimum!}
+  secret: ${JWT_SECRET}
   expiration: ${JWT_EXPIRATION:86400}
 
 kronyka:

@@ -1,0 +1,130 @@
+{
+  "jarSha256": "fbbf894fdc15a3f554b1d2f8e7ff42be601283b7465c8ca01d0df40927d9660d",
+  "project": "v3-2007655216",
+  "image": "sha256:47e7004e4c375b72679f4cb4d7184a1237367921b8efec6111b507cfae9b8fba",
+  "migration": "CREATE TABLE\nCREATE TABLE\nCREATE TABLE\nCREATE INDEX\nCREATE INDEX\n001_baseline: applied\nCREATE INDEX\n002_auction_pagination: applied",
+  "repeatMigration": "001_baseline: schema present, skipped\n002_auction_pagination: index present, skipped",
+  "run": {
+    "seconds": 60,
+    "rate": 60,
+    "latency": {
+      "p(95)": 35.266745,
+      "p(99)": 37.245144,
+      "max": 45.259745,
+      "avg": 9.096207073211316,
+      "med": 3.152085
+    },
+    "login_elapsed_ms": 60141,
+    "auction_ok": 601,
+    "login_ok": 1671,
+    "limited": 0,
+    "busy": 1929,
+    "unexpected": 0,
+    "timeouts": 0,
+    "unexpected_4xx": 0,
+    "unexpected_5xx": 0,
+    "warm_login_ok": 61,
+    "recovered": 17,
+    "node_a": 321,
+    "node_b": 280,
+    "dropped_iterations": 0,
+    "goodput": 10.016666666666667,
+    "diagnostics": [],
+    "label": "saturation",
+    "exit": 0,
+    "auctionSelects": 986,
+    "resources": {
+      "app": {
+        "cores": 0.6197,
+        "endBytes": 307298304
+      },
+      "app-2": {
+        "cores": 0.6223,
+        "endBytes": 309452800
+      },
+      "nginx": {
+        "cores": 0.0233,
+        "endBytes": 34422784
+      },
+      "postgres": {
+        "cores": 0.0292,
+        "endBytes": 130322432
+      },
+      "redis": {
+        "cores": 0.016,
+        "endBytes": 9601024
+      },
+      "admission-redis": {
+        "cores": 0.0159,
+        "endBytes": 9773056
+      }
+    },
+    "observations": {
+      "hikaricp.connections.active.VALUE": 1.0,
+      "hikaricp.connections.pending.VALUE": 0.0,
+      "process.cpu.usage.VALUE": 1.0,
+      "jvm.memory.used.VALUE": 171962544.0,
+      "kronyka.auth.bcrypt.active.VALUE": 1.0,
+      "kronyka.auth.bcrypt.waiting.VALUE": 5.0,
+      "kronyka.auth.bcrypt.wait.MAX": 0.146571836,
+      "kronyka.auth.bcrypt.execution.MAX": 0.252800686,
+      "kronyka.settlement.backlog.VALUE": 0.0,
+      "kronyka.settlement.lag.MAX": 0.0,
+      "waitingLocks": 0
+    },
+    "counters": [
+      {
+        "hikaricp.connections.timeout": {
+          "COUNT": 0.0
+        },
+        "kronyka.auth.bcrypt.wait": {
+          "COUNT": 1836.0,
+          "TOTAL_TIME": 159.55603435700002
+        },
+        "kronyka.auth.bcrypt.execution": {
+          "COUNT": 872.0,
+          "TOTAL_TIME": 61.92678444399999
+        },
+        "kronyka.auth.bcrypt.rejected": {
+          "COUNT": 964.0
+        },
+        "kronyka.settlement.lag": {
+          "COUNT": 0.0,
+          "TOTAL_TIME": 0.0
+        },
+        "kronyka.auction.change.publish.failures": {
+          "COUNT": 0.0
+        },
+        "kronyka.dutch.price.cache?tag=event:db_load": {
+          "COUNT": 380.0
+        }
+      },
+      {
+        "hikaricp.connections.timeout": {
+          "COUNT": 0.0
+        },
+        "kronyka.auth.bcrypt.wait": {
+          "COUNT": 1842.0,
+          "TOTAL_TIME": 159.246767255
+        },
+        "kronyka.auth.bcrypt.execution": {
+          "COUNT": 877.0,
+          "TOTAL_TIME": 62.496085906000005
+        },
+        "kronyka.auth.bcrypt.rejected": {
+          "COUNT": 965.0
+        },
+        "kronyka.settlement.lag": {
+          "COUNT": 0.0,
+          "TOTAL_TIME": 0.0
+        },
+        "kronyka.auction.change.publish.failures": {
+          "COUNT": 0.0
+        },
+        "kronyka.dutch.price.cache?tag=event:db_load": {
+          "COUNT": 342.0
+        }
+      }
+    ]
+  }
+}

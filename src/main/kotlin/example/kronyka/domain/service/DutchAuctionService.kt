@@ -1,19 +1,20 @@
 package example.kronyka.domain.service
 
-import example.kronyka.domain.model.DutchPurchaseConflictException
 import example.kronyka.domain.model.AuctionNotFoundException
+import example.kronyka.domain.model.AuctionStatus
+import example.kronyka.domain.model.AuctionType
 import example.kronyka.domain.model.DutchAuction
+import example.kronyka.domain.model.DutchPurchaseConflictException
 import example.kronyka.domain.model.InvalidAuctionStateException
 import example.kronyka.domain.repository.AuctionRepository
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
-import example.kronyka.domain.model.AuctionStatus
-import example.kronyka.domain.model.AuctionType
 
 class DutchAuctionService(
     private val auctionRepository: AuctionRepository,
-    private val priceCalculator: DutchPriceCalculator
+    private val priceCalculator: DutchPriceCalculator,
+    private val deadlineClock: Clock = Clock.System,
 ) {
 
     fun getCurrentPrice(
@@ -85,19 +86,22 @@ class DutchAuctionService(
         return auction
     }
 
-    fun buyNow(
-        auctionId: Uuid,
-        buyerId: Uuid,
-        now: Instant = Clock.System.now()
-    ): DutchAuction {
-        val auction = getDutchAuction(auctionId)
-
-        if (auction.status == AuctionStatus.SOLD) {
+    fun buyNow(auctionId: Uuid, buyerId: Uuid): DutchAuction {
+        val snapshot = getDutchAuction(auctionId)
+        if (snapshot.status == AuctionStatus.SOLD) {
             throw DutchPurchaseConflictException(
                 "Dutch auction has already been sold"
             )
         }
 
+        // Retain the original version so a concurrent purchase or cancellation remains a conflict.
+        val auction = auctionRepository.findByIdForUpdate(auctionId) as? DutchAuction
+        if (auction == null || auction.version != snapshot.version) {
+            throw DutchPurchaseConflictException()
+        }
+
+        // A lock wait can cross both a price step and the deadline. Judge both at the same instant.
+        val now = deadlineClock.now()
         auction.ensureCanBuy(now, buyerId)
 
         val currentPrice = priceCalculator.calculatePrice(
@@ -112,7 +116,7 @@ class DutchAuctionService(
         val success = auctionRepository.tryCompleteDutchPurchase(
             auctionId = auction.id,
             buyerId = buyerId,
-            expectedVersion = auction.version,
+            expectedVersion = snapshot.version,
             finalPrice = currentPrice,
             now = now
         )
@@ -124,7 +128,7 @@ class DutchAuctionService(
         return getDutchAuction(auctionId)
     }
 
-    private fun getDutchAuction(auctionId: Uuid): DutchAuction {
+    fun getDutchAuction(auctionId: Uuid): DutchAuction {
         val auction = auctionRepository.findById(auctionId)
             ?: throw AuctionNotFoundException()
 

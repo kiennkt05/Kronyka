@@ -1,0 +1,17 @@
+group,run,case,completed,checks_passed,checks_failed,summary_sha256
+after-mixed,r1,dutch-race,1,21,0,2c686ca4565da274970aa8b234d0320c6eed3472e831280b8c1b7c5fb821887c
+after-mixed,r1,vickrey-backlog,5,67,0,42fc0a9645f3639d032a0e37e237b94fe37008443eb3b059a75c62d79772552f
+after-mixed,r2,dutch-race,1,21,0,da3e060d31758d0dfede595445dce7e1b49604657ad81114f955b3c150e50568
+after-mixed,r2,vickrey-backlog,5,67,0,376293c7b92214443b00c6c0e41635593e2a3e87bb24fc525cd6099803281f17
+after-mixed,r3,dutch-race,1,21,0,6907aca7caa145f727ca020cd11d0ee5ba32981498cd8d2fa3a7208bf5217c3b
+after-mixed,r3,vickrey-backlog,5,67,0,2ad347f94dd4e95cf460bdc36e76344e3c2d310c1de2b57779f47dac04e5d186
+after-mixed,r4,dutch-race,1,21,0,69ee1158e84b9982a08f2504fcec88d9d79b46d05072035da3112039746e0900
+after-mixed,r4,vickrey-backlog,5,68,0,7b84f7db73660ca5b9b0c7f34303b7f711154e5f259d63095e76c1f2691547cb
+before-mixed,r1,dutch-race,1,21,0,2d0069fd711d9d4cfb390164b5d7dec13f1c6f2d64f884cdbf25fb91cf6ae16f
+before-mixed,r1,vickrey-backlog,5,69,0,5ffcca2b9488bf6706dd076d7b3921029ac5003de3f272ab474c21317ac83bec
+before-mixed,r2,dutch-race,1,21,0,5249c560f2710793bbb9031b60769bb582cbf1aa6367c9f0b61f2f3678b960c6
+before-mixed,r2,vickrey-backlog,5,67,0,d449d99c777f2d0bd8e354083e76044ed8f05aa33ca6d87313cf1c699f386258
+before-mixed,r3,dutch-race,1,21,0,c2ddd4eb5a1c2676e3a6dbf4b4fa54502e2d25858938f922fd9bb4e15bfcc378
+before-mixed,r3,vickrey-backlog,5,68,0,11e3962bfbb8db447f124ea5701e755250fdd0befe8bc5e6f5526697597ae35c
+before-mixed,r4,dutch-race,1,21,0,3826a4912d73e428e262f67d386c0c9769d4ba04eb97a51e1eb3aea0fe22715e
+before-mixed,r4,vickrey-backlog,5,68,0,79fe337290b682f0294bea8b1d4c287d0968b993f9d2e7a499ff8e2698517f2d

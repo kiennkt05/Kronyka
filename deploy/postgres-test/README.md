@@ -13,11 +13,11 @@ so `./gradlew test` on its own still runs only the fast H2 suite.
 ## Run
 
 ```bash
-# 1. Start the disposable database (tmpfs, port 55432 on localhost only)
+# 1. Start disposable PostgreSQL and Redis (ports 55432 and 56379 on loopback)
 docker compose -f deploy/postgres-test/compose.yaml up -d --wait
 
 # 2. Run the suite
-KRONYKA_PG_TEST_URL=jdbc:postgresql://localhost:55432/kronyka_test \
+C02_REDIS_PORT=56379 KRONYKA_PG_TEST_URL=jdbc:postgresql://localhost:55432/kronyka_test \
   ./gradlew test --tests 'example.kronyka.integration.postgres.*'
 
 # 3. Optional: write an evidence file from the reports
@@ -32,8 +32,10 @@ On Windows PowerShell:
 ```powershell
 docker compose -f deploy/postgres-test/compose.yaml up -d --wait
 $env:KRONYKA_PG_TEST_URL = 'jdbc:postgresql://localhost:55432/kronyka_test'
+$env:C02_REDIS_PORT = '56379'
 .\gradlew.bat test --tests 'example.kronyka.integration.postgres.*'
 Remove-Item Env:KRONYKA_PG_TEST_URL
+Remove-Item Env:C02_REDIS_PORT
 docker compose -f deploy/postgres-test/compose.yaml down
 ```
 
@@ -45,7 +47,8 @@ contention test, default `100`; set `1000` for the large B05 case), `KRONYKA_PG_
 ## CI
 
 The `postgres-race-suite` job in `.github/workflows/ci.yml` runs the same suite on every push and pull
-request, against a PostgreSQL service container with the image pinned above. It writes the
+request with PostgreSQL and Redis 7.4.2. Set `C02_REDIS_PORT` for the committed cache tests locally
+as well. If overriding the port, export it before starting Compose. The job writes the
 `collect_evidence.py` summary to the job summary and fails if any run is skipped, so a suite that silently
 did not run cannot pass.
 

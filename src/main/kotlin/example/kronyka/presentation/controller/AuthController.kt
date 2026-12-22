@@ -74,6 +74,11 @@ class AuthController(
                         ]
                     )
                 ]
+            ),
+            SwaggerApiResponse(
+                responseCode = "503",
+                description = "BCrypt capacity exhausted (1009)",
+                content = [Content(mediaType = "application/json", schema = Schema(implementation = ApiResponse::class))]
             )
         ]
     )
@@ -140,6 +145,11 @@ class AuthController(
                         ]
                     )
                 ]
+            ),
+            SwaggerApiResponse(
+                responseCode = "503",
+                description = "BCrypt capacity exhausted (1009)",
+                content = [Content(mediaType = "application/json", schema = Schema(implementation = ApiResponse::class))]
             )
         ]
     )

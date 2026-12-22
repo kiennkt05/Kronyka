@@ -1,3 +1,6 @@
 spring:
   exposed:
     show-sql: true
+
+jwt:
+  secret: ${random.value}${random.value}

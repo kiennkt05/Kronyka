@@ -105,7 +105,11 @@ class RaceFixtures(
         return bid
     }
 
-    fun dutchAuction(sellerId: Uuid): DutchAuction {
+    fun dutchAuction(
+        sellerId: Uuid,
+        startTime: Instant = Clock.System.now() - 5.minutes,
+        endTime: Instant = Clock.System.now() + 1.hours,
+    ): DutchAuction {
         val now = Clock.System.now()
         val auction = DutchAuction(
             id = Uuid.generateV7(),
@@ -113,8 +117,8 @@ class RaceFixtures(
             title = "Race test Dutch auction",
             type = AuctionType.DUTCH,
             status = AuctionStatus.ACTIVE,
-            startTime = now - 5.minutes,
-            endTime = now + 1.hours,
+            startTime = startTime,
+            endTime = endTime,
             version = 0L,
             createdAt = now,
             startPrice = 1_000_000L,

@@ -27,11 +27,11 @@ import kotlin.uuid.Uuid
 )
 @AutoConfigureMockMvc(addFilters = true)
 @Import(SecurityConfig::class, JwtTokenProvider::class, JwtSecurityTest.JwtSecurityProbe::class)
-@TestPropertySource(properties = ["jwt.secret=test-jwt-secret-for-security-tests-32-chars!"])
+@TestPropertySource(properties = ["jwt.secret=" + JwtSecurityTest.TEST_SECRET])
 class JwtSecurityTest {
 
     companion object {
-        private const val TEST_SECRET = "test-jwt-secret-for-security-tests-32-chars!"
+        const val TEST_SECRET = "d7b7c148f4aa510bb28e90909d1bbed51a92af08aa3ee77d25845458e8b900de"
     }
 
     @Autowired
@@ -83,6 +83,25 @@ class JwtSecurityTest {
         protectedRequests.forEach { request ->
             assertUnauthenticated(mockMvc.perform(request).andReturn())
         }
+    }
+
+    @Test
+    fun `a matching signature cannot override an invalid algorithm or subject`() {
+        fun encode(value: String) = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(value.toByteArray())
+        fun signed(alg: String, subject: String): String {
+            val header = encode("""{"alg":"$alg","typ":"JWT"}""")
+            val claims = encode("""{"sub":"$subject","exp":${Clock.System.now().epochSeconds + 600}}""")
+            val mac = javax.crypto.Mac.getInstance("HmacSHA256")
+            mac.init(javax.crypto.spec.SecretKeySpec(TEST_SECRET.toByteArray(), mac.algorithm))
+            val signature = java.util.Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(mac.doFinal("$header.$claims".toByteArray()))
+            return "$header.$claims.$signature"
+        }
+        val id = user().id.toString()
+        jwtTokenProvider.validateToken(signed("HS256", id)) shouldBe true
+        jwtTokenProvider.validateToken(signed("none", id)) shouldBe false
+        jwtTokenProvider.validateToken(signed("HS512", id)) shouldBe false
+        jwtTokenProvider.validateToken(signed("HS256", "not-a-uuid")) shouldBe false
     }
 
     @Test

@@ -76,8 +76,8 @@ sequenceDiagram
     autonumber
     actor BuyerA as Buyer A (First)
     actor BuyerB as Buyer B (Slightly late)
-    participant Controller as Presentation (DutchController)
-    participant Engine as Domain (DutchAuctionEngine)
+    participant Controller as Presentation (AuctionController)
+    participant Engine as Domain (DutchAuctionService)
     participant Repo as Infrastructure (ExposedAuctionRepository)
     participant DB as PostgreSQL
 
@@ -85,22 +85,26 @@ sequenceDiagram
     BuyerB->>Controller: POST /api/auctions/{id}/buy-dutch
 
     Controller->>Engine: buyNow(auctionId, buyerA)
-    Engine->>Engine: Calculate current price in memory
-    Engine->>Repo: atomicPurchase(auctionId, buyerA, price, expectedVersion)
-    Repo->>DB: UPDATE auctions SET status='SOLD', winner_id=A, version=v+1 WHERE version=v
-    DB-->>Repo: 1 row affected
-    Repo-->>Engine: Success
-    Engine-->>Controller: PurchaseResult
-    Controller-->>BuyerA: 200 OK (Bought!)
-
+    Engine->>Repo: Read original version v for A
     Controller->>Engine: buyNow(auctionId, buyerB)
-    Engine->>Engine: Calculate current price in memory
-    Engine->>Repo: atomicPurchase(auctionId, buyerB, price, expectedVersion)
-    Repo->>DB: UPDATE auctions SET status='SOLD', winner_id=B, version=v+1 WHERE version=v
-    DB-->>Repo: 0 rows affected (version already incremented)
-    Repo-->>Engine: 0 rows affected
-    Engine-->>Controller: Throw ConcurrencyConflictException
-    Controller-->>BuyerB: 409 Conflict (Already sold)
+    Engine->>Repo: Read original version v for B
+    Engine->>Repo: Lock the auction row for A
+    Repo->>DB: SELECT ... FOR UPDATE
+    DB-->>Repo: Version v
+    Repo-->>Engine: Locked auction
+    Engine->>DB: Read clock_timestamp() via DatabaseClock
+    Engine->>Engine: Check active window and calculate price at that instant
+    Note over Engine,DB: At or after end_time, return 400 without writing a sale
+    Engine->>Repo: tryCompleteDutchPurchase(id, A, v, price, now)
+    Repo->>DB: Conditional UPDATE with version v and active window
+    DB-->>Repo: 1 row affected, version v+1
+    Repo-->>Engine: Success
+    Engine-->>Controller: Sold auction
+    Controller-->>BuyerA: 200 OK after commit
+    Engine->>Repo: Acquire the row lock for B
+    Repo-->>Engine: Version v+1
+    Engine-->>Controller: DutchPurchaseConflictException
+    Controller-->>BuyerB: 409 Conflict
 ```
 
 ---

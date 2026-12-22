@@ -1,0 +1,108 @@
+{
+  "jarSha256": "8434a452923d661ae995b47bf20c5d95fb00914183b681b5f1096dac51a57bec",
+  "project": "v3-af2c24c6fd",
+  "image": "sha256:a2c6a3ca8590b9b2b9210139d9c5982023727c01284d67cf30f9c05f6f6a0ca2",
+  "migration": "CREATE TABLE\nCREATE TABLE\nCREATE TABLE\nCREATE INDEX\nCREATE INDEX\n001_baseline: applied\nCREATE INDEX\n002_auction_pagination: applied",
+  "repeatMigration": "001_baseline: schema present, skipped\n002_auction_pagination: index present, skipped",
+  "directRace": {
+    "sold": 1,
+    "conflicts": 47,
+    "perNode": [
+      23,
+      25
+    ],
+    "terminalWrites": 1
+  },
+  "cache": {
+    "coldSelects": 1,
+    "ttl": 596,
+    "hits": 81.0,
+    "hotSelects": 0,
+    "concurrentColdReads": 40,
+    "concurrentLoads": 2.0
+  },
+  "lifecycle": {
+    "committed": {
+      "AUCTION_CREATED": 1.0,
+      "AUCTION_CANCELLED": 1.0,
+      "DUTCH_PURCHASED": 1.0,
+      "BID_COMMITTED": 2.0,
+      "BID_REVEALED": 1.0,
+      "VICKREY_SETTLED": 1.0
+    },
+    "wrongReveal": 400,
+    "conflict": 409,
+    "reservePaid": 50000,
+    "settlementObservedAfterSeconds": 2.173,
+    "confirmedByPostgres": true
+  },
+  "cacheRace": {
+    "sold": 1,
+    "conflicts": 47,
+    "perNode": [
+      22,
+      26
+    ],
+    "terminalWrites": 1
+  },
+  "cacheOutage": {
+    "batchSeconds": {
+      "pause": 0.439,
+      "stop": 0.288
+    },
+    "recoverySeconds": 0.964,
+    "readSuccess": 48,
+    "committedDespitePublishFailure": 1.0,
+    "fallbackLoads": 27.0,
+    "poolTimeouts": [
+      0.0,
+      0.0
+    ]
+  },
+  "admission": {
+    "anonymous": {
+      "ok": 38,
+      "limited": 52,
+      "peers": [
+        43,
+        47
+      ],
+      "seconds": 0.582
+    },
+    "user": {
+      "ok": 88,
+      "limited": 72,
+      "peers": [
+        77,
+        83
+      ],
+      "seconds": 0.965
+    },
+    "outageCode": 1011,
+    "recoverySeconds": 0.613
+  },
+  "writer": {
+    "conflicts": 13,
+    "limited": 25,
+    "seconds": 0.278
+  },
+  "stopped-app": {
+    "survivalSeconds": 11.521,
+    "http": {
+      "200": 127
+    },
+    "recoverySeconds": 18.472,
+    "settlementObservedAfterSeconds": 4.283,
+    "poolTimeouts": 0.0
+  },
+  "stopped-app-2": {
+    "survivalSeconds": 11.711,
+    "http": {
+      "200": 125
+    },
+    "recoverySeconds": 21.439,
+    "settlementObservedAfterSeconds": 4.234,
+    "poolTimeouts": 0.0
+  },
+  "terminalTransitions": 8
+}

@@ -1,0 +1,23 @@
+# Only for the isolated local suite. Never apply to a persistent database.
+services:
+  postgres:
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+    cpus: 1
+    mem_limit: 512m
+  nginx:
+    ports: !override ["127.0.0.1::80"]
+  k6:
+    image: grafana/k6:1.4.2
+    profiles: ["test"]
+    cpus: 1
+    mem_limit: 512m
+    volumes:
+      - ./deploy/v3:/scripts:ro
+      - ${V3_OUT:?}:/output
+    environment:
+      FIXTURE_PASSWORD: ${V3_PASSWORD:?}
+      IDS: ${V3_IDS:-}
+      CASE: ${V3_CASE:-smoke}
+      DURATION: ${V3_DURATION:-5}
+      WARMUP: ${V3_WARMUP:-2}

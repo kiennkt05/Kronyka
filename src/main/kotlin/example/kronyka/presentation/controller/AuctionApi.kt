@@ -173,6 +173,11 @@ interface AuctionApi {
                         ]
                     )
                 ]
+            ),
+            SwaggerApiResponse(
+                responseCode = "503",
+                description = "Auction detail read capacity exhausted (2014)",
+                content = [Content(mediaType = "application/json", schema = Schema(implementation = ApiResponse::class))]
             )
         ]
     )
@@ -540,6 +545,11 @@ interface AuctionApi {
     @ApiResponses(
         value = [
             SwaggerApiResponse(
+                responseCode = "503",
+                description = "Price read capacity exhausted during cache loading",
+                content = [Content(mediaType = "application/json", schema = Schema(implementation = ApiResponse::class))]
+            ),
+            SwaggerApiResponse(
                 responseCode = "200",
                 description = "Successfully retrieved current Dutch auction price",
                 content = [Content(mediaType = "application/json", schema = Schema(implementation = DutchPriceResponse::class))]
@@ -594,7 +604,9 @@ interface AuctionApi {
 
     @Operation(
         summary = "[Dutch Engine] Buy a Dutch auction at current price",
-        description = "Executes an immediate purchase of an active Dutch auction at its calculated current price, locking the sale via optimistic versioning. Returns HTTP 409 Conflict if another buyer wins the purchase first.",
+        description = "The database time after acquiring the auction row lock determines both eligibility and price. " +
+            "A purchase processed at or after the deadline returns HTTP 400. An already sold auction or a version " +
+            "conflict with a concurrent purchase or cancellation returns HTTP 409.",
         security = [SecurityRequirement(name = "BearerAuth")]
     )
     @ApiResponses(

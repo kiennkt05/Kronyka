@@ -1,0 +1,887 @@
+C06 full protocol 3
+Per-run diagnostics include failed runs. Goodput = validated responses / scheduled seconds.
+Work, prerequisite, verify, setup and recovery are separate. No rate for single iterations.
+
+ r1-v2-dual-distributed-15 OK {"api_requests": 1522.0, "business_completed": 1502.0, "business_started": 1502.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [94.817, 96.469, 97.625] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [101.966, 115.721, 130.439] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [6.445, 11.143, 17.437] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 376100 CPU seconds 55.4
+  app-b sampled max KiB 378952 CPU seconds 53.77
+  nginx sampled max KiB 29580 CPU seconds 0.58
+  monitor sampled max KiB 31264 CPU seconds 0.74
+  postgres sampled max KiB 296484 CPU seconds 1.26
+  cgroup sampled max KiB 3888544 CPU seconds n/a
+  k6 sampled max KiB 85784 CPU seconds 4.86
+
+ r1-v2-dual-distributed-20 OK {"api_requests": 1823.0, "business_completed": 1802.0, "business_started": 1802.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [93.749, 99.381, 99.818] other {}
+  work auth_login accepted=1201/1201 ok/s 20.017 accepted p50/p95/p99 ms [101.463, 119.608, 156.887] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.884, 9.423, 13.807] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 395556 CPU seconds 67.56
+  app-b sampled max KiB 383176 CPU seconds 68.3
+  nginx sampled max KiB 29580 CPU seconds 0.62
+  monitor sampled max KiB 31496 CPU seconds 0.77
+  postgres sampled max KiB 298096 CPU seconds 1.34
+  cgroup sampled max KiB 3925408 CPU seconds n/a
+  k6 sampled max KiB 96464 CPU seconds 5.23
+
+ r1-v2-dual-distributed-40 EXCLUDED dropped iterations, incomplete login or auction schedule, exit=99, dropped_iterations=694, unexpected_failures=262 {"api_requests": 2328.0, "business_completed": 2046.0, "business_started": 2308.0, "dropped_iterations": 694.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 262.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 262.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [94.263, 104.014, 105.289] other {}
+  work auth_login accepted=1779/2009 ok/s 29.65 accepted p50/p95/p99 ms [4693.952, 8614.934, 9834.935] other {'0/unknown': 230}
+  work dutch_price accepted=267/299 ok/s 4.45 accepted p50/p95/p99 ms [3348.852, 6101.328, 9901.162] other {'0/unknown': 32}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 404132 CPU seconds 124.91
+  app-b sampled max KiB 405064 CPU seconds 125.36
+  nginx sampled max KiB 30604 CPU seconds 0.91
+  monitor sampled max KiB 30800 CPU seconds 0.5
+  postgres sampled max KiB 340352 CPU seconds 1.64
+  cgroup sampled max KiB 4009052 CPU seconds n/a
+  k6 sampled max KiB 135996 CPU seconds 6.55
+
+ r1-v3-direct-distributed-15 OK {"api_requests": 1522.0, "business_completed": 1501.0, "business_started": 1501.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [98.375, 108.967, 110.379] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [103.486, 121.149, 142.785] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [6.394, 12.574, 19.564] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 389252 CPU seconds 58.56
+  app-b sampled max KiB 381096 CPU seconds 57.5
+  nginx sampled max KiB 30048 CPU seconds 0.61
+  monitor sampled max KiB 31416 CPU seconds 1.38
+  postgres sampled max KiB 316300 CPU seconds 1.3
+  cgroup sampled max KiB 3949104 CPU seconds n/a
+  k6 sampled max KiB 83136 CPU seconds 5.31
+
+ r1-v3-direct-distributed-20 OK {"api_requests": 1822.0, "business_completed": 1801.0, "business_started": 1801.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [96.48, 100.68, 107.383] other {}
+  work auth_login accepted=1200/1200 ok/s 20.0 accepted p50/p95/p99 ms [103.034, 121.99, 138.549] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [5.098, 9.702, 12.416] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 390788 CPU seconds 68.58
+  app-b sampled max KiB 387496 CPU seconds 68.98
+  nginx sampled max KiB 30048 CPU seconds 0.63
+  monitor sampled max KiB 31252 CPU seconds 1.37
+  postgres sampled max KiB 321680 CPU seconds 1.41
+  cgroup sampled max KiB 3971952 CPU seconds n/a
+  k6 sampled max KiB 96196 CPU seconds 5.37
+
+ r1-v3-direct-distributed-40 EXCLUDED dropped iterations, incomplete login or auction schedule, exit=99, dropped_iterations=725, unexpected_failures=270 {"api_requests": 2296.0, "business_completed": 2006.0, "business_started": 2276.0, "dropped_iterations": 725.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 270.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 270.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [94.026, 99.918, 100.395] other {}
+  work auth_login accepted=1745/1984 ok/s 29.083 accepted p50/p95/p99 ms [4973.241, 8053.161, 9891.639] other {'0/unknown': 239}
+  work dutch_price accepted=261/292 ok/s 4.35 accepted p50/p95/p99 ms [3067.278, 8514.48, 9789.46] other {'0/unknown': 31}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 413444 CPU seconds 124.84
+  app-b sampled max KiB 409128 CPU seconds 126.12
+  nginx sampled max KiB 31072 CPU seconds 0.95
+  monitor sampled max KiB 30788 CPU seconds 0.53
+  postgres sampled max KiB 348988 CPU seconds 1.64
+  cgroup sampled max KiB 4061104 CPU seconds n/a
+  k6 sampled max KiB 133104 CPU seconds 6.88
+
+ r1-v3-cache-distributed-15 OK {"api_requests": 1522.0, "business_completed": 1501.0, "business_started": 1501.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [97.038, 106.232, 106.314] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [104.201, 121.957, 156.639] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [5.125, 10.703, 16.204] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6000 CPU seconds 0.24
+  app-a sampled max KiB 383456 CPU seconds 58.25
+  app-b sampled max KiB 387012 CPU seconds 60.53
+  nginx sampled max KiB 29408 CPU seconds 0.59
+  monitor sampled max KiB 31516 CPU seconds 1.53
+  postgres sampled max KiB 315252 CPU seconds 1.02
+  cgroup sampled max KiB 3957328 CPU seconds n/a
+  k6 sampled max KiB 86064 CPU seconds 5.11
+
+ r1-v3-cache-distributed-20 OK {"api_requests": 1823.0, "business_completed": 1802.0, "business_started": 1802.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [94.87, 101.79, 101.986] other {}
+  work auth_login accepted=1201/1201 ok/s 20.017 accepted p50/p95/p99 ms [101.27, 119.679, 136.401] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.046, 8.561, 11.614] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6000 CPU seconds 0.23
+  app-a sampled max KiB 390240 CPU seconds 68.12
+  app-b sampled max KiB 390340 CPU seconds 67.33
+  nginx sampled max KiB 29408 CPU seconds 0.69
+  monitor sampled max KiB 31340 CPU seconds 1.47
+  postgres sampled max KiB 317680 CPU seconds 1.17
+  cgroup sampled max KiB 3979924 CPU seconds n/a
+  k6 sampled max KiB 95776 CPU seconds 4.96
+
+ r1-v3-cache-distributed-40 EXCLUDED dropped iterations, incomplete login or auction schedule, exit=99, dropped_iterations=386, unexpected_failures=215 {"api_requests": 2637.0, "business_completed": 2401.0, "business_started": 2616.0, "dropped_iterations": 386.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 215.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 215.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [94.429, 99.27, 108.178] other {}
+  work auth_login accepted=1800/2015 ok/s 30.0 accepted p50/p95/p99 ms [4386.605, 9250.496, 9866.147] other {'0/unknown': 215}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [428.684, 1104.195, 1496.631] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6128 CPU seconds 0.21
+  app-a sampled max KiB 410720 CPU seconds 126.94
+  app-b sampled max KiB 408388 CPU seconds 125.07
+  nginx sampled max KiB 30304 CPU seconds 1.05
+  monitor sampled max KiB 30664 CPU seconds 0.49
+  postgres sampled max KiB 346652 CPU seconds 1.5
+  cgroup sampled max KiB 4068564 CPU seconds n/a
+  k6 sampled max KiB 138968 CPU seconds 7.14
+
+ r1-v3-limiter-distributed-15 OK {"api_requests": 1523.0, "business_completed": 1502.0, "business_started": 1502.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1523.0, 'limited': 0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1522.0, 'sent': 1523.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [97.946, 105.69, 110.529] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [104.686, 125.313, 157.407] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [6.265, 12.91, 19.648] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 5996 CPU seconds 0.22
+  admission sampled max KiB 6264 CPU seconds 0.66
+  app-a sampled max KiB 400544 CPU seconds 59.44
+  app-b sampled max KiB 395080 CPU seconds 59.06
+  nginx sampled max KiB 30052 CPU seconds 0.63
+  monitor sampled max KiB 31204 CPU seconds 1.76
+  postgres sampled max KiB 306300 CPU seconds 1.08
+  cgroup sampled max KiB 3989172 CPU seconds n/a
+  k6 sampled max KiB 85660 CPU seconds 5.22
+
+ r1-v3-limiter-distributed-20 OK {"api_requests": 1823.0, "business_completed": 1530.0, "business_started": 1802.0, "controlled_refusal": 272.0, "expected_4xx": 272.0, "rate_limited": 272.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1551.0, 'limited': 272.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1703.0, 'sent': 1823.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [95.194, 101.579, 105.69] other {}
+  work auth_login accepted=929/1201 ok/s 15.483 accepted p50/p95/p99 ms [100.209, 114.396, 131.391] other {'429/1010': 272}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.922, 8.648, 12.974] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 5996 CPU seconds 0.21
+  admission sampled max KiB 6392 CPU seconds 0.62
+  app-a sampled max KiB 412448 CPU seconds 53.31
+  app-b sampled max KiB 408776 CPU seconds 55.96
+  nginx sampled max KiB 30052 CPU seconds 0.62
+  monitor sampled max KiB 31460 CPU seconds 1.59
+  postgres sampled max KiB 315688 CPU seconds 1.01
+  cgroup sampled max KiB 4026980 CPU seconds n/a
+  k6 sampled max KiB 96056 CPU seconds 5.47
+
+ r1-v3-limiter-distributed-40 OK {"api_requests": 3021.0, "business_completed": 1529.0, "business_started": 3000.0, "controlled_refusal": 1471.0, "expected_4xx": 1471.0, "rate_limited": 1471.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1550.0, 'limited': 1471.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 2937.0, 'sent': 3021.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [94.865, 100.297, 105.988] other {}
+  work auth_login accepted=929/2400 ok/s 15.483 accepted p50/p95/p99 ms [102.833, 264.75, 724.328] other {'429/1010': 1471}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [4.639, 12.219, 185.557] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 5996 CPU seconds 0.22
+  admission sampled max KiB 6392 CPU seconds 1.01
+  app-a sampled max KiB 426400 CPU seconds 58.75
+  app-b sampled max KiB 415944 CPU seconds 58.81
+  nginx sampled max KiB 30052 CPU seconds 1.01
+  monitor sampled max KiB 31340 CPU seconds 1.62
+  postgres sampled max KiB 339092 CPU seconds 1.04
+  cgroup sampled max KiB 4093952 CPU seconds n/a
+  k6 sampled max KiB 136524 CPU seconds 8.61
+
+ r1-v3-bulkhead-distributed-15 OK {"api_requests": 1521.0, "business_completed": 1501.0, "business_started": 1501.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [95.865, 105.802, 107.057] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [102.409, 118.926, 136.93] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [4.821, 9.557, 14.428] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6044 CPU seconds 0.22
+  app-a sampled max KiB 384372 CPU seconds 58.46
+  app-b sampled max KiB 387060 CPU seconds 57.29
+  nginx sampled max KiB 29276 CPU seconds 0.59
+  monitor sampled max KiB 31332 CPU seconds 1.52
+  postgres sampled max KiB 310872 CPU seconds 1.0
+  cgroup sampled max KiB 3966804 CPU seconds n/a
+  k6 sampled max KiB 86100 CPU seconds 5.06
+
+ r1-v3-bulkhead-distributed-20 OK {"api_requests": 1822.0, "business_completed": 1801.0, "business_started": 1801.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [95.519, 101.922, 102.147] other {}
+  work auth_login accepted=1201/1201 ok/s 20.017 accepted p50/p95/p99 ms [101.459, 120.81, 156.047] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [3.743, 7.825, 11.139] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6044 CPU seconds 0.21
+  app-a sampled max KiB 387444 CPU seconds 67.95
+  app-b sampled max KiB 398580 CPU seconds 69.77
+  nginx sampled max KiB 29276 CPU seconds 0.62
+  monitor sampled max KiB 31576 CPU seconds 1.52
+  postgres sampled max KiB 315184 CPU seconds 1.11
+  cgroup sampled max KiB 3993924 CPU seconds n/a
+  k6 sampled max KiB 97000 CPU seconds 5.25
+
+ r1-v3-bulkhead-distributed-40 OK {"api_requests": 3022.0, "business_completed": 2369.0, "business_started": 3001.0, "controlled_refusal": 632.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 632.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [93.578, 103.248, 105.622] other {}
+  work auth_login accepted=1769/2401 ok/s 29.483 accepted p50/p95/p99 ms [211.337, 272.679, 326.651] other {'503/1009': 632}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [5.961, 11.981, 15.624] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6044 CPU seconds 0.22
+  app-a sampled max KiB 398964 CPU seconds 113.78
+  app-b sampled max KiB 403572 CPU seconds 115.04
+  nginx sampled max KiB 29276 CPU seconds 1.11
+  monitor sampled max KiB 31592 CPU seconds 1.6
+  postgres sampled max KiB 317028 CPU seconds 1.56
+  cgroup sampled max KiB 4055688 CPU seconds n/a
+  k6 sampled max KiB 138800 CPU seconds 7.91
+
+ r1-v3-final-distributed-15 OK {"api_requests": 1523.0, "business_completed": 1502.0, "business_started": 1502.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1523.0, 'limited': 0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1463.0, 'sent': 1523.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [97.144, 106.105, 110.323] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [104.634, 124.622, 162.03] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [6.311, 12.887, 20.88] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6316 CPU seconds 0.21
+  admission sampled max KiB 6184 CPU seconds 0.61
+  app-a sampled max KiB 417692 CPU seconds 59.14
+  app-b sampled max KiB 396196 CPU seconds 61.02
+  nginx sampled max KiB 29316 CPU seconds 0.6
+  monitor sampled max KiB 31500 CPU seconds 1.83
+  postgres sampled max KiB 311092 CPU seconds 1.0
+  cgroup sampled max KiB 4016820 CPU seconds n/a
+  k6 sampled max KiB 85868 CPU seconds 5.01
+
+ r1-v3-final-distributed-20 OK {"api_requests": 1822.0, "business_completed": 1530.0, "business_started": 1801.0, "controlled_refusal": 271.0, "expected_4xx": 271.0, "rate_limited": 271.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1551.0, 'limited': 271.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1707.0, 'sent': 1822.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [96.32, 104.88, 105.534] other {}
+  work auth_login accepted=929/1200 ok/s 15.483 accepted p50/p95/p99 ms [102.208, 120.849, 138.19] other {'429/1010': 271}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.989, 9.31, 16.433] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6316 CPU seconds 0.23
+  admission sampled max KiB 6440 CPU seconds 0.66
+  app-a sampled max KiB 428060 CPU seconds 56.99
+  app-b sampled max KiB 411428 CPU seconds 55.54
+  nginx sampled max KiB 29316 CPU seconds 0.64
+  monitor sampled max KiB 31432 CPU seconds 1.76
+  postgres sampled max KiB 312184 CPU seconds 1.08
+  cgroup sampled max KiB 4054432 CPU seconds n/a
+  k6 sampled max KiB 96152 CPU seconds 5.59
+
+ r1-v3-final-distributed-40 OK {"api_requests": 3021.0, "business_completed": 1517.0, "business_started": 3001.0, "controlled_refusal": 1484.0, "expected_4xx": 1471.0, "rate_limited": 1471.0, "request_timeouts": 0.0, "server_errors": 13.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1550.0, 'limited': 1471.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 2949.0, 'sent': 3021.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [96.535, 110.478, 112.833] other {}
+  work auth_login accepted=916/2400 ok/s 15.267 accepted p50/p95/p99 ms [104.78, 139.025, 246.769] other {'429/1010': 1471, '503/1009': 13}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.807, 9.702, 14.29] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6316 CPU seconds 0.21
+  admission sampled max KiB 6440 CPU seconds 1.06
+  app-a sampled max KiB 429852 CPU seconds 60.07
+  app-b sampled max KiB 412836 CPU seconds 60.22
+  nginx sampled max KiB 29316 CPU seconds 1.05
+  monitor sampled max KiB 31556 CPU seconds 1.8
+  postgres sampled max KiB 329488 CPU seconds 1.04
+  cgroup sampled max KiB 4103740 CPU seconds n/a
+  k6 sampled max KiB 139404 CPU seconds 8.97
+
+ r2-v3-direct-distributed-15 OK {"api_requests": 1522.0, "business_completed": 1502.0, "business_started": 1502.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [94.942, 98.602, 100.822] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [103.166, 119.146, 134.073] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [6.537, 12.608, 17.422] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 388196 CPU seconds 58.67
+  app-b sampled max KiB 385148 CPU seconds 58.16
+  nginx sampled max KiB 29192 CPU seconds 0.59
+  monitor sampled max KiB 31180 CPU seconds 1.36
+  postgres sampled max KiB 316000 CPU seconds 1.29
+  cgroup sampled max KiB 3976204 CPU seconds n/a
+  k6 sampled max KiB 85336 CPU seconds 5.0
+
+ r2-v3-direct-distributed-20 OK {"api_requests": 1822.0, "business_completed": 1802.0, "business_started": 1802.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [93.523, 100.12, 101.817] other {}
+  work auth_login accepted=1201/1201 ok/s 20.017 accepted p50/p95/p99 ms [100.712, 119.003, 132.893] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.491, 9.376, 12.883] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 389988 CPU seconds 67.29
+  app-b sampled max KiB 387580 CPU seconds 67.29
+  nginx sampled max KiB 29192 CPU seconds 0.67
+  monitor sampled max KiB 31220 CPU seconds 1.27
+  postgres sampled max KiB 320336 CPU seconds 1.37
+  cgroup sampled max KiB 3992976 CPU seconds n/a
+  k6 sampled max KiB 96288 CPU seconds 5.47
+
+ r2-v3-direct-distributed-40 EXCLUDED dropped iterations, incomplete login or auction schedule, exit=99, dropped_iterations=655, unexpected_failures=122 {"api_requests": 2367.0, "business_completed": 2224.0, "business_started": 2346.0, "dropped_iterations": 655.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 122.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 122.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [93.153, 96.96, 97.871] other {}
+  work auth_login accepted=1931/2044 ok/s 32.183 accepted p50/p95/p99 ms [4758.671, 9417.407, 9828.385] other {'0/unknown': 113}
+  work dutch_price accepted=293/302 ok/s 4.883 accepted p50/p95/p99 ms [4279.634, 9528.487, 9815.49] other {'0/unknown': 9}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 401380 CPU seconds 125.51
+  app-b sampled max KiB 407676 CPU seconds 125.99
+  nginx sampled max KiB 30728 CPU seconds 0.89
+  monitor sampled max KiB 30964 CPU seconds 0.49
+  postgres sampled max KiB 348848 CPU seconds 1.54
+  cgroup sampled max KiB 4067876 CPU seconds n/a
+  k6 sampled max KiB 131868 CPU seconds 6.41
+
+ r2-v3-cache-distributed-15 OK {"api_requests": 1521.0, "business_completed": 1500.0, "business_started": 1500.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [96.138, 105.346, 105.901] other {}
+  work auth_login accepted=900/900 ok/s 15.0 accepted p50/p95/p99 ms [102.783, 119.172, 143.672] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [4.99, 10.531, 14.875] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6276 CPU seconds 0.24
+  app-a sampled max KiB 386448 CPU seconds 56.96
+  app-b sampled max KiB 393676 CPU seconds 57.96
+  nginx sampled max KiB 30080 CPU seconds 0.61
+  monitor sampled max KiB 31352 CPU seconds 1.44
+  postgres sampled max KiB 329172 CPU seconds 1.07
+  cgroup sampled max KiB 3989288 CPU seconds n/a
+  k6 sampled max KiB 86184 CPU seconds 5.09
+
+ r2-v3-cache-distributed-20 OK {"api_requests": 1821.0, "business_completed": 1801.0, "business_started": 1801.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [94.249, 101.872, 103.733] other {}
+  work auth_login accepted=1200/1200 ok/s 20.0 accepted p50/p95/p99 ms [101.679, 118.402, 132.731] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [3.934, 8.482, 16.74] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6276 CPU seconds 0.22
+  app-a sampled max KiB 391952 CPU seconds 68.16
+  app-b sampled max KiB 400204 CPU seconds 67.14
+  nginx sampled max KiB 30080 CPU seconds 0.65
+  monitor sampled max KiB 31380 CPU seconds 1.4
+  postgres sampled max KiB 317392 CPU seconds 1.13
+  cgroup sampled max KiB 4013224 CPU seconds n/a
+  k6 sampled max KiB 96628 CPU seconds 5.27
+
+ r2-v3-cache-distributed-40 EXCLUDED dropped iterations, incomplete login or auction schedule, exit=99, dropped_iterations=376, unexpected_failures=248 {"api_requests": 2647.0, "business_completed": 2378.0, "business_started": 2626.0, "dropped_iterations": 376.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 248.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 248.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [95.06, 102.516, 102.593] other {}
+  work auth_login accepted=1777/2025 ok/s 29.617 accepted p50/p95/p99 ms [3617.749, 8445.678, 9828.152] other {'0/unknown': 248}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [461.964, 1149.847, 1600.574] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6276 CPU seconds 0.21
+  app-a sampled max KiB 413712 CPU seconds 127.33
+  app-b sampled max KiB 419404 CPU seconds 126.6
+  nginx sampled max KiB 31104 CPU seconds 0.99
+  monitor sampled max KiB 30968 CPU seconds 0.52
+  postgres sampled max KiB 347976 CPU seconds 1.43
+  cgroup sampled max KiB 4103664 CPU seconds n/a
+  k6 sampled max KiB 138800 CPU seconds 6.94
+
+ r2-v3-limiter-distributed-15 OK {"api_requests": 1522.0, "business_completed": 1502.0, "business_started": 1502.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1522.0, 'limited': 0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1463.0, 'sent': 1522.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [96.518, 106.639, 106.641] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [104.239, 125.121, 151.617] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [6.441, 13.357, 19.292] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6252 CPU seconds 0.2
+  admission sampled max KiB 6340 CPU seconds 0.58
+  app-a sampled max KiB 392316 CPU seconds 57.95
+  app-b sampled max KiB 400120 CPU seconds 61.03
+  nginx sampled max KiB 29604 CPU seconds 0.56
+  monitor sampled max KiB 31652 CPU seconds 1.67
+  postgres sampled max KiB 316920 CPU seconds 1.02
+  cgroup sampled max KiB 4007740 CPU seconds n/a
+  k6 sampled max KiB 85616 CPU seconds 4.85
+
+ r2-v3-limiter-distributed-20 OK {"api_requests": 1823.0, "business_completed": 1530.0, "business_started": 1802.0, "controlled_refusal": 272.0, "expected_4xx": 272.0, "rate_limited": 272.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1551.0, 'limited': 272.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1683.0, 'sent': 1823.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [95.145, 105.695, 112.361] other {}
+  work auth_login accepted=929/1201 ok/s 15.483 accepted p50/p95/p99 ms [100.04, 114.626, 132.09] other {'429/1010': 272}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.81, 8.507, 13.197] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6252 CPU seconds 0.21
+  admission sampled max KiB 6340 CPU seconds 0.63
+  app-a sampled max KiB 396924 CPU seconds 54.69
+  app-b sampled max KiB 408824 CPU seconds 54.0
+  nginx sampled max KiB 29604 CPU seconds 0.66
+  monitor sampled max KiB 31420 CPU seconds 1.57
+  postgres sampled max KiB 317240 CPU seconds 1.06
+  cgroup sampled max KiB 4031740 CPU seconds n/a
+  k6 sampled max KiB 94128 CPU seconds 5.43
+
+ r2-v3-limiter-distributed-40 OK {"api_requests": 3023.0, "business_completed": 1530.0, "business_started": 3002.0, "controlled_refusal": 1472.0, "expected_4xx": 1472.0, "rate_limited": 1472.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1551.0, 'limited': 1472.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 2922.0, 'sent': 3023.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [94.327, 97.896, 98.206] other {}
+  work auth_login accepted=929/2401 ok/s 15.483 accepted p50/p95/p99 ms [103.057, 250.318, 554.875] other {'429/1010': 1472}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.494, 10.298, 239.125] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6252 CPU seconds 0.21
+  admission sampled max KiB 6468 CPU seconds 0.99
+  app-a sampled max KiB 407292 CPU seconds 58.15
+  app-b sampled max KiB 425208 CPU seconds 59.73
+  nginx sampled max KiB 29604 CPU seconds 1.02
+  monitor sampled max KiB 31708 CPU seconds 1.57
+  postgres sampled max KiB 330064 CPU seconds 1.04
+  cgroup sampled max KiB 4106680 CPU seconds n/a
+  k6 sampled max KiB 139084 CPU seconds 8.69
+
+ r2-v3-bulkhead-distributed-15 OK {"api_requests": 1522.0, "business_completed": 1502.0, "business_started": 1502.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [96.531, 100.914, 106.33] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [104.031, 126.902, 180.446] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [5.023, 10.815, 15.357] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 5848 CPU seconds 0.23
+  app-a sampled max KiB 383232 CPU seconds 59.25
+  app-b sampled max KiB 406800 CPU seconds 61.19
+  nginx sampled max KiB 30532 CPU seconds 0.58
+  monitor sampled max KiB 31432 CPU seconds 1.62
+  postgres sampled max KiB 318008 CPU seconds 1.0
+  cgroup sampled max KiB 4008108 CPU seconds n/a
+  k6 sampled max KiB 85832 CPU seconds 4.94
+
+ r2-v3-bulkhead-distributed-20 OK {"api_requests": 1821.0, "business_completed": 1801.0, "business_started": 1801.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [96.458, 103.604, 107.307] other {}
+  work auth_login accepted=1201/1201 ok/s 20.017 accepted p50/p95/p99 ms [102.682, 122.89, 194.443] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [3.848, 8.644, 11.776] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 5848 CPU seconds 0.22
+  app-a sampled max KiB 394496 CPU seconds 70.75
+  app-b sampled max KiB 417796 CPU seconds 68.19
+  nginx sampled max KiB 30532 CPU seconds 0.64
+  monitor sampled max KiB 31484 CPU seconds 1.5
+  postgres sampled max KiB 318676 CPU seconds 1.17
+  cgroup sampled max KiB 4041228 CPU seconds n/a
+  k6 sampled max KiB 95720 CPU seconds 5.3
+
+ r2-v3-bulkhead-distributed-40 OK {"api_requests": 3022.0, "business_completed": 2315.0, "business_started": 3002.0, "controlled_refusal": 687.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 687.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [95.425, 99.715, 103.166] other {}
+  work auth_login accepted=1714/2401 ok/s 28.567 accepted p50/p95/p99 ms [213.714, 277.648, 327.297] other {'503/1009': 687}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [5.79, 11.612, 17.208] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 5848 CPU seconds 0.22
+  app-a sampled max KiB 398208 CPU seconds 113.67
+  app-b sampled max KiB 420100 CPU seconds 115.28
+  nginx sampled max KiB 30532 CPU seconds 1.13
+  monitor sampled max KiB 31188 CPU seconds 1.69
+  postgres sampled max KiB 318836 CPU seconds 1.61
+  cgroup sampled max KiB 4092084 CPU seconds n/a
+  k6 sampled max KiB 137296 CPU seconds 7.97
+
+ r2-v3-final-distributed-15 OK {"api_requests": 1521.0, "business_completed": 1500.0, "business_started": 1500.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1521.0, 'limited': 0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1518.0, 'sent': 1521.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [96.776, 101.591, 114.061] other {}
+  work auth_login accepted=900/900 ok/s 15.0 accepted p50/p95/p99 ms [105.642, 128.23, 155.593] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [6.459, 13.871, 17.83] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6180 CPU seconds 0.21
+  admission sampled max KiB 6520 CPU seconds 0.66
+  app-a sampled max KiB 392036 CPU seconds 61.04
+  app-b sampled max KiB 395108 CPU seconds 59.91
+  nginx sampled max KiB 29452 CPU seconds 0.63
+  monitor sampled max KiB 31608 CPU seconds 1.88
+  postgres sampled max KiB 311088 CPU seconds 1.05
+  cgroup sampled max KiB 4010120 CPU seconds n/a
+  k6 sampled max KiB 85196 CPU seconds 5.2
+
+ r2-v3-final-distributed-20 OK {"api_requests": 1823.0, "business_completed": 1530.0, "business_started": 1802.0, "controlled_refusal": 272.0, "expected_4xx": 272.0, "rate_limited": 272.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1551.0, 'limited': 272.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1703.0, 'sent': 1823.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [95.214, 105.282, 105.66] other {}
+  work auth_login accepted=929/1201 ok/s 15.483 accepted p50/p95/p99 ms [100.83, 118.225, 131.433] other {'429/1010': 272}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.867, 9.278, 13.266] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6308 CPU seconds 0.21
+  admission sampled max KiB 6520 CPU seconds 0.65
+  app-a sampled max KiB 416740 CPU seconds 56.62
+  app-b sampled max KiB 409956 CPU seconds 55.37
+  nginx sampled max KiB 29452 CPU seconds 0.63
+  monitor sampled max KiB 31364 CPU seconds 1.66
+  postgres sampled max KiB 312644 CPU seconds 1.03
+  cgroup sampled max KiB 4062436 CPU seconds n/a
+  k6 sampled max KiB 96144 CPU seconds 5.51
+
+ r2-v3-final-distributed-40 OK {"api_requests": 3022.0, "business_completed": 1517.0, "business_started": 3002.0, "controlled_refusal": 1485.0, "expected_4xx": 1472.0, "rate_limited": 1472.0, "request_timeouts": 0.0, "server_errors": 13.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1550.0, 'limited': 1472.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 3022.0, 'sent': 3022.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [96.528, 108.137, 109.276] other {}
+  work auth_login accepted=916/2401 ok/s 15.267 accepted p50/p95/p99 ms [103.685, 134.965, 255.682] other {'429/1010': 1472, '503/1009': 13}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [3.953, 8.652, 12.48] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6308 CPU seconds 0.22
+  admission sampled max KiB 6520 CPU seconds 1.12
+  app-a sampled max KiB 419172 CPU seconds 58.56
+  app-b sampled max KiB 412388 CPU seconds 59.65
+  nginx sampled max KiB 29452 CPU seconds 1.05
+  monitor sampled max KiB 31504 CPU seconds 1.68
+  postgres sampled max KiB 312968 CPU seconds 1.0
+  cgroup sampled max KiB 4112972 CPU seconds n/a
+  k6 sampled max KiB 138284 CPU seconds 9.18
+
+ r2-v2-dual-distributed-15 OK {"api_requests": 1521.0, "business_completed": 1500.0, "business_started": 1500.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [93.884, 100.566, 100.666] other {}
+  work auth_login accepted=900/900 ok/s 15.0 accepted p50/p95/p99 ms [101.839, 115.412, 128.162] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [6.425, 11.307, 16.054] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 377584 CPU seconds 55.48
+  app-b sampled max KiB 380452 CPU seconds 54.88
+  nginx sampled max KiB 29584 CPU seconds 0.58
+  monitor sampled max KiB 31636 CPU seconds 0.75
+  postgres sampled max KiB 326160 CPU seconds 1.31
+  cgroup sampled max KiB 3982676 CPU seconds n/a
+  k6 sampled max KiB 85700 CPU seconds 5.05
+
+ r2-v2-dual-distributed-20 OK {"api_requests": 1821.0, "business_completed": 1801.0, "business_started": 1801.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [95.871, 104.372, 104.76] other {}
+  work auth_login accepted=1200/1200 ok/s 20.0 accepted p50/p95/p99 ms [101.469, 116.805, 138.537] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [5.06, 9.671, 14.339] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 381552 CPU seconds 68.25
+  app-b sampled max KiB 382756 CPU seconds 67.05
+  nginx sampled max KiB 29584 CPU seconds 0.66
+  monitor sampled max KiB 31356 CPU seconds 0.76
+  postgres sampled max KiB 340016 CPU seconds 1.39
+  cgroup sampled max KiB 4001388 CPU seconds n/a
+  k6 sampled max KiB 95880 CPU seconds 5.19
+
+ r2-v2-dual-distributed-40 EXCLUDED dropped iterations, incomplete login or auction schedule, exit=99, dropped_iterations=656, unexpected_failures=241 {"api_requests": 2367.0, "business_completed": 2105.0, "business_started": 2346.0, "dropped_iterations": 656.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 241.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 241.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [93.13, 97.88, 100.647] other {}
+  work auth_login accepted=1825/2040 ok/s 30.417 accepted p50/p95/p99 ms [4429.748, 8834.986, 9816.399] other {'0/unknown': 215}
+  work dutch_price accepted=280/306 ok/s 4.667 accepted p50/p95/p99 ms [3014.223, 8717.547, 9821.68] other {'0/unknown': 26}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 403056 CPU seconds 127.05
+  app-b sampled max KiB 399524 CPU seconds 125.48
+  nginx sampled max KiB 30736 CPU seconds 0.9
+  monitor sampled max KiB 30880 CPU seconds 0.37
+  postgres sampled max KiB 351288 CPU seconds 1.56
+  cgroup sampled max KiB 4082752 CPU seconds n/a
+  k6 sampled max KiB 132372 CPU seconds 6.33
+
+ r3-v3-cache-distributed-15 OK {"api_requests": 1520.0, "business_completed": 1500.0, "business_started": 1500.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [96.762, 103.863, 104.241] other {}
+  work auth_login accepted=900/900 ok/s 15.0 accepted p50/p95/p99 ms [103.233, 124.259, 154.535] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [5.195, 10.737, 15.728] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6068 CPU seconds 0.23
+  app-a sampled max KiB 380104 CPU seconds 59.5
+  app-b sampled max KiB 375784 CPU seconds 57.42
+  nginx sampled max KiB 30016 CPU seconds 0.59
+  monitor sampled max KiB 31408 CPU seconds 1.51
+  postgres sampled max KiB 316568 CPU seconds 1.05
+  cgroup sampled max KiB 3985236 CPU seconds n/a
+  k6 sampled max KiB 85220 CPU seconds 5.06
+
+ r3-v3-cache-distributed-20 OK {"api_requests": 1823.0, "business_completed": 1802.0, "business_started": 1802.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [94.103, 100.646, 102.591] other {}
+  work auth_login accepted=1201/1201 ok/s 20.017 accepted p50/p95/p99 ms [100.681, 119.049, 134.875] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [3.748, 8.13, 11.308] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6068 CPU seconds 0.23
+  app-a sampled max KiB 384712 CPU seconds 68.03
+  app-b sampled max KiB 381800 CPU seconds 67.21
+  nginx sampled max KiB 30016 CPU seconds 0.63
+  monitor sampled max KiB 31572 CPU seconds 1.38
+  postgres sampled max KiB 317052 CPU seconds 1.15
+  cgroup sampled max KiB 4008344 CPU seconds n/a
+  k6 sampled max KiB 95956 CPU seconds 5.21
+
+ r3-v3-cache-distributed-40 EXCLUDED dropped iterations, incomplete login or auction schedule, exit=99, dropped_iterations=361, unexpected_failures=247 {"api_requests": 2662.0, "business_completed": 2394.0, "business_started": 2641.0, "dropped_iterations": 361.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 247.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 247.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [93.322, 97.906, 98.052] other {}
+  work auth_login accepted=1793/2040 ok/s 29.883 accepted p50/p95/p99 ms [3385.395, 7000.206, 9819.423] other {'0/1000': 1, '0/unknown': 246}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [405.232, 1115.615, 1409.118] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6068 CPU seconds 0.22
+  app-a sampled max KiB 402376 CPU seconds 125.8
+  app-b sampled max KiB 400360 CPU seconds 126.9
+  nginx sampled max KiB 30912 CPU seconds 1.01
+  monitor sampled max KiB 30936 CPU seconds 0.51
+  postgres sampled max KiB 345148 CPU seconds 1.44
+  cgroup sampled max KiB 4087924 CPU seconds n/a
+  k6 sampled max KiB 133380 CPU seconds 7.07
+
+ r3-v3-limiter-distributed-15 OK {"api_requests": 1522.0, "business_completed": 1501.0, "business_started": 1501.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1522.0, 'limited': 0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1522.0, 'sent': 1522.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [97.653, 104.81, 105.786] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [104.316, 121.705, 138.721] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [6.338, 13.368, 18.576] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6120 CPU seconds 0.22
+  admission sampled max KiB 6324 CPU seconds 0.64
+  app-a sampled max KiB 407524 CPU seconds 59.17
+  app-b sampled max KiB 413316 CPU seconds 59.84
+  nginx sampled max KiB 29460 CPU seconds 0.58
+  monitor sampled max KiB 31428 CPU seconds 1.65
+  postgres sampled max KiB 315496 CPU seconds 1.02
+  cgroup sampled max KiB 4056320 CPU seconds n/a
+  k6 sampled max KiB 85756 CPU seconds 5.05
+
+ r3-v3-limiter-distributed-20 OK {"api_requests": 1823.0, "business_completed": 1531.0, "business_started": 1802.0, "controlled_refusal": 271.0, "expected_4xx": 271.0, "rate_limited": 271.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1552.0, 'limited': 271.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1708.0, 'sent': 1823.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [96.138, 99.236, 99.546] other {}
+  work auth_login accepted=930/1201 ok/s 15.5 accepted p50/p95/p99 ms [100.559, 114.499, 141.396] other {'429/1010': 271}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.84, 8.328, 11.634] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6120 CPU seconds 0.2
+  admission sampled max KiB 6452 CPU seconds 0.63
+  app-a sampled max KiB 410084 CPU seconds 55.06
+  app-b sampled max KiB 419204 CPU seconds 53.66
+  nginx sampled max KiB 29460 CPU seconds 0.63
+  monitor sampled max KiB 31424 CPU seconds 1.55
+  postgres sampled max KiB 317316 CPU seconds 1.05
+  cgroup sampled max KiB 4077368 CPU seconds n/a
+  k6 sampled max KiB 96176 CPU seconds 5.51
+
+ r3-v3-limiter-distributed-40 OK {"api_requests": 3020.0, "business_completed": 1529.0, "business_started": 3000.0, "controlled_refusal": 1471.0, "expected_4xx": 1471.0, "rate_limited": 1471.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1549.0, 'limited': 1471.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 2994.0, 'sent': 3020.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [95.409, 104.062, 109.275] other {}
+  work auth_login accepted=929/2400 ok/s 15.483 accepted p50/p95/p99 ms [102.956, 361.362, 820.613] other {'429/1010': 1471}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [3.999, 11.012, 305.429] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6120 CPU seconds 0.22
+  admission sampled max KiB 6580 CPU seconds 1.09
+  app-a sampled max KiB 420060 CPU seconds 59.07
+  app-b sampled max KiB 429316 CPU seconds 58.3
+  nginx sampled max KiB 29460 CPU seconds 1.04
+  monitor sampled max KiB 31324 CPU seconds 1.52
+  postgres sampled max KiB 349028 CPU seconds 0.99
+  cgroup sampled max KiB 4145032 CPU seconds n/a
+  k6 sampled max KiB 139228 CPU seconds 9.12
+
+ r3-v3-bulkhead-distributed-15 OK {"api_requests": 1522.0, "business_completed": 1501.0, "business_started": 1501.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [100.765, 116.365, 124.154] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [104.849, 126.725, 154.875] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [5.124, 11.22, 15.828] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6056 CPU seconds 0.24
+  app-a sampled max KiB 377280 CPU seconds 58.42
+  app-b sampled max KiB 379652 CPU seconds 61.57
+  nginx sampled max KiB 29064 CPU seconds 0.61
+  monitor sampled max KiB 31432 CPU seconds 1.71
+  postgres sampled max KiB 315844 CPU seconds 1.02
+  cgroup sampled max KiB 3994668 CPU seconds n/a
+  k6 sampled max KiB 85532 CPU seconds 5.17
+
+ r3-v3-bulkhead-distributed-20 OK {"api_requests": 1822.0, "business_completed": 1802.0, "business_started": 1802.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [96.219, 100.729, 102.194] other {}
+  work auth_login accepted=1201/1201 ok/s 20.017 accepted p50/p95/p99 ms [104.433, 122.638, 135.682] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.168, 8.413, 10.742] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6056 CPU seconds 0.23
+  app-a sampled max KiB 388160 CPU seconds 69.92
+  app-b sampled max KiB 398212 CPU seconds 70.18
+  nginx sampled max KiB 29064 CPU seconds 0.68
+  monitor sampled max KiB 31420 CPU seconds 1.63
+  postgres sampled max KiB 317636 CPU seconds 1.19
+  cgroup sampled max KiB 4033160 CPU seconds n/a
+  k6 sampled max KiB 93628 CPU seconds 5.41
+
+ r3-v3-bulkhead-distributed-40 OK {"api_requests": 3021.0, "business_completed": 2322.0, "business_started": 3000.0, "controlled_refusal": 678.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 678.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [97.284, 101.294, 110.187] other {}
+  work auth_login accepted=1722/2400 ok/s 28.7 accepted p50/p95/p99 ms [212.189, 284.143, 326.062] other {'503/1009': 678}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [6.103, 12.152, 16.419] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6056 CPU seconds 0.23
+  app-a sampled max KiB 391744 CPU seconds 115.35
+  app-b sampled max KiB 403332 CPU seconds 113.72
+  nginx sampled max KiB 29064 CPU seconds 1.16
+  monitor sampled max KiB 31364 CPU seconds 1.71
+  postgres sampled max KiB 319172 CPU seconds 1.62
+  cgroup sampled max KiB 4090912 CPU seconds n/a
+  k6 sampled max KiB 139328 CPU seconds 7.94
+
+ r3-v3-final-distributed-15 OK {"api_requests": 1522.0, "business_completed": 1502.0, "business_started": 1502.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1522.0, 'limited': 0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1471.0, 'sent': 1522.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [96.592, 100.869, 102.606] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [104.694, 127.039, 158.089] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [6.652, 13.595, 20.628] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6120 CPU seconds 0.21
+  admission sampled max KiB 6304 CPU seconds 0.6
+  app-a sampled max KiB 406328 CPU seconds 60.76
+  app-b sampled max KiB 390744 CPU seconds 59.75
+  nginx sampled max KiB 30232 CPU seconds 0.6
+  monitor sampled max KiB 31312 CPU seconds 1.78
+  postgres sampled max KiB 318064 CPU seconds 1.05
+  cgroup sampled max KiB 4041352 CPU seconds n/a
+  k6 sampled max KiB 85428 CPU seconds 5.03
+
+ r3-v3-final-distributed-20 OK {"api_requests": 1821.0, "business_completed": 1529.0, "business_started": 1800.0, "controlled_refusal": 271.0, "expected_4xx": 271.0, "rate_limited": 271.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1550.0, 'limited': 271.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 1820.0, 'sent': 1821.0}
+  cache event deltas {'hit': 596.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [95.499, 99.816, 125.478] other {}
+  work auth_login accepted=929/1200 ok/s 15.483 accepted p50/p95/p99 ms [100.163, 116.072, 137.562] other {'429/1010': 271}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [4.104, 8.436, 13.432] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6120 CPU seconds 0.23
+  admission sampled max KiB 6304 CPU seconds 0.73
+  app-a sampled max KiB 420664 CPU seconds 56.07
+  app-b sampled max KiB 413528 CPU seconds 55.13
+  nginx sampled max KiB 30232 CPU seconds 0.66
+  monitor sampled max KiB 31260 CPU seconds 1.68
+  postgres sampled max KiB 319392 CPU seconds 1.04
+  cgroup sampled max KiB 4087716 CPU seconds n/a
+  k6 sampled max KiB 93212 CPU seconds 5.62
+
+ r3-v3-final-distributed-40 OK {"api_requests": 3023.0, "business_completed": 1517.0, "business_started": 3002.0, "controlled_refusal": 1485.0, "expected_4xx": 1472.0, "rate_limited": 1472.0, "request_timeouts": 0.0, "server_errors": 13.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  admission deltas {'allowed': 1551.0, 'limited': 1472.0, 'unavailable': 0, 'borrow': 0, 'socket_timeout': 0, 'connect': 0, 'pipeline': 0, 'command': 0, 'deadline': 0, 'queue_full': 0, 'closed': 0, 'interrupted': 0, 'batches': 2943.0, 'sent': 3023.0}
+  cache event deltas {'hit': 597.0, 'miss': 8.0, 'db_load': 4.0, 'fallback_db_load': 0, 'rejected': 0, 'coalesced': 0, 'wait_timeout': 0, 'wait_fallback': 0, 'read_error': 0, 'write_error': 0, 'redis_timeout': 0, 'redis_connect': 0, 'db_query': 4.0, 'batch_join': 0, 'flight_limit': 0, 'waiter_limit': 0, 'db_queue_full': 0, 'db_wait_timeout': 0, 'batch_timeout': 0, 'interrupted': 0}
+  sampled price gauge maxima {'9092/kronyka.dutch.price.db.active': 0.0, '9092/kronyka.dutch.price.db.waiting': 0.0, '9092/kronyka.dutch.price.flights': 0.0, '9093/kronyka.dutch.price.db.active': 0.0, '9093/kronyka.dutch.price.db.waiting': 0.0, '9093/kronyka.dutch.price.flights': 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [97.629, 104.651, 105.833] other {}
+  work auth_login accepted=916/2401 ok/s 15.267 accepted p50/p95/p99 ms [106.236, 145.288, 242.304] other {'429/1010': 1472, '503/1009': 13}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [5.077, 9.448, 12.693] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  cache sampled max KiB 6120 CPU seconds 0.23
+  admission sampled max KiB 6304 CPU seconds 1.07
+  app-a sampled max KiB 422072 CPU seconds 60.36
+  app-b sampled max KiB 416344 CPU seconds 60.22
+  nginx sampled max KiB 30232 CPU seconds 1.05
+  monitor sampled max KiB 31428 CPU seconds 1.91
+  postgres sampled max KiB 319668 CPU seconds 1.11
+  cgroup sampled max KiB 4140852 CPU seconds n/a
+  k6 sampled max KiB 138780 CPU seconds 8.78
+
+ r3-v2-dual-distributed-15 OK {"api_requests": 1521.0, "business_completed": 1501.0, "business_started": 1501.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [95.336, 99.083, 100.747] other {}
+  work auth_login accepted=901/901 ok/s 15.017 accepted p50/p95/p99 ms [102.139, 114.637, 121.742] other {}
+  work dutch_price accepted=600/600 ok/s 10.0 accepted p50/p95/p99 ms [6.524, 11.899, 17.05] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 382940 CPU seconds 54.73
+  app-b sampled max KiB 379604 CPU seconds 54.75
+  nginx sampled max KiB 29504 CPU seconds 0.61
+  monitor sampled max KiB 31412 CPU seconds 0.76
+  postgres sampled max KiB 319576 CPU seconds 1.27
+  cgroup sampled max KiB 4006668 CPU seconds n/a
+  k6 sampled max KiB 85796 CPU seconds 5.04
+
+ r3-v2-dual-distributed-20 OK {"api_requests": 1823.0, "business_completed": 1802.0, "business_started": 1802.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [96.434, 110.165, 110.653] other {}
+  work auth_login accepted=1201/1201 ok/s 20.017 accepted p50/p95/p99 ms [101.55, 120.623, 133.916] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [4.938, 9.694, 13.234] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 384220 CPU seconds 68.41
+  app-b sampled max KiB 381908 CPU seconds 68.16
+  nginx sampled max KiB 29504 CPU seconds 0.67
+  monitor sampled max KiB 31616 CPU seconds 0.81
+  postgres sampled max KiB 320536 CPU seconds 1.4
+  cgroup sampled max KiB 4023572 CPU seconds n/a
+  k6 sampled max KiB 97144 CPU seconds 5.36
+
+ r3-v2-dual-distributed-40 EXCLUDED dropped iterations, incomplete login or auction schedule, exit=99, dropped_iterations=669, unexpected_failures=262 {"api_requests": 2354.0, "business_completed": 2071.0, "business_started": 2333.0, "dropped_iterations": 669.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 262.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 262.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [94.807, 103.411, 105.67] other {}
+  work auth_login accepted=1793/2026 ok/s 29.883 accepted p50/p95/p99 ms [4514.026, 8917.81, 9858.64] other {'0/unknown': 233}
+  work dutch_price accepted=278/307 ok/s 4.633 accepted p50/p95/p99 ms [2771.179, 7961.77, 9440.563] other {'0/unknown': 29}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 403420 CPU seconds 126.22
+  app-b sampled max KiB 400084 CPU seconds 125.61
+  nginx sampled max KiB 30656 CPU seconds 0.94
+  monitor sampled max KiB 30736 CPU seconds 0.42
+  postgres sampled max KiB 350472 CPU seconds 1.53
+  cgroup sampled max KiB 4108364 CPU seconds n/a
+  k6 sampled max KiB 137168 CPU seconds 6.7
+
+ r3-v3-direct-distributed-15 OK {"api_requests": 1522.0, "business_completed": 1501.0, "business_started": 1501.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=21/21 ok/s 2.1 accepted p50/p95/p99 ms [95.233, 101.681, 103.045] other {}
+  work auth_login accepted=900/900 ok/s 15.0 accepted p50/p95/p99 ms [102.829, 118.56, 150.349] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [6.224, 12.139, 20.354] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 381984 CPU seconds 60.03
+  app-b sampled max KiB 378108 CPU seconds 55.92
+  nginx sampled max KiB 29160 CPU seconds 0.59
+  monitor sampled max KiB 31616 CPU seconds 1.33
+  postgres sampled max KiB 320492 CPU seconds 1.27
+  cgroup sampled max KiB 4008276 CPU seconds n/a
+  k6 sampled max KiB 85796 CPU seconds 5.04
+
+ r3-v3-direct-distributed-20 OK {"api_requests": 1822.0, "business_completed": 1802.0, "business_started": 1802.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 0.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 0.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [95.764, 102.342, 104.984] other {}
+  work auth_login accepted=1201/1201 ok/s 20.017 accepted p50/p95/p99 ms [104.079, 122.56, 135.652] other {}
+  work dutch_price accepted=601/601 ok/s 10.017 accepted p50/p95/p99 ms [5.133, 10.381, 13.229] other {}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 383648 CPU seconds 69.5
+  app-b sampled max KiB 379900 CPU seconds 69.37
+  nginx sampled max KiB 29160 CPU seconds 0.63
+  monitor sampled max KiB 31324 CPU seconds 1.32
+  postgres sampled max KiB 320352 CPU seconds 1.42
+  cgroup sampled max KiB 4023784 CPU seconds n/a
+  k6 sampled max KiB 95808 CPU seconds 5.36
+
+ r3-v3-direct-distributed-40 EXCLUDED dropped iterations, incomplete login or auction schedule, exit=99, dropped_iterations=685, unexpected_failures=189 {"api_requests": 2336.0, "business_completed": 2127.0, "business_started": 2316.0, "dropped_iterations": 685.0, "expected_4xx": 0.0, "rate_limited": 0.0, "request_timeouts": 189.0, "server_errors": 0.0, "unexpected_4xx": 0.0, "unexpected_failures": 189.0}
+  recovery auth_login accepted=20/20 ok/s 2.0 accepted p50/p95/p99 ms [93.921, 99.746, 103.196] other {}
+  work auth_login accepted=1858/2027 ok/s 30.967 accepted p50/p95/p99 ms [4810.607, 9309.49, 9912.102] other {'0/unknown': 169}
+  work dutch_price accepted=269/289 ok/s 4.483 accepted p50/p95/p99 ms [4272.724, 9552.433, 9956.657] other {'0/unknown': 20}
+  deadlocks 0 rollbacks 0 max lock waiters 0
+  app-a sampled max KiB 402080 CPU seconds 125.94
+  app-b sampled max KiB 399740 CPU seconds 125.73
+  nginx sampled max KiB 30312 CPU seconds 0.91
+  monitor sampled max KiB 30692 CPU seconds 0.51
+  postgres sampled max KiB 351712 CPU seconds 1.51
+  cgroup sampled max KiB 4106052 CPU seconds n/a
+  k6 sampled max KiB 132896 CPU seconds 6.56
+
+Work only, median [min-max] across complete valid rounds. Quick is diagnostic only.
+distributed-15 v2-dual auth_login valid=3/3 ok/s 15.017 [15.000-15.017] p50/p95/p99 ms 101.966 [101.839-102.139] 115.412 [114.637-115.721] 128.162 [121.742-130.439]
+distributed-15 v2-dual dutch_price valid=3/3 ok/s 10.000 [10.000-10.017] p50/p95/p99 ms 6.445 [6.425-6.524] 11.307 [11.143-11.899] 17.050 [16.054-17.437]
+distributed-15 v3-bulkhead auth_login valid=3/3 ok/s 15.017 [15.017-15.017] p50/p95/p99 ms 104.031 [102.409-104.849] 126.725 [118.926-126.902] 154.875 [136.930-180.446]
+distributed-15 v3-bulkhead dutch_price valid=3/3 ok/s 10.000 [10.000-10.017] p50/p95/p99 ms 5.023 [4.821-5.124] 10.815 [9.557-11.220] 15.357 [14.428-15.828]
+distributed-15 v3-cache auth_login valid=3/3 ok/s 15.000 [15.000-15.017] p50/p95/p99 ms 103.233 [102.783-104.201] 121.957 [119.172-124.259] 154.535 [143.672-156.639]
+distributed-15 v3-cache dutch_price valid=3/3 ok/s 10.000 [10.000-10.000] p50/p95/p99 ms 5.125 [4.990-5.195] 10.703 [10.531-10.737] 15.728 [14.875-16.204]
+distributed-15 v3-direct auth_login valid=3/3 ok/s 15.017 [15.000-15.017] p50/p95/p99 ms 103.166 [102.829-103.486] 119.146 [118.560-121.149] 142.785 [134.073-150.349]
+distributed-15 v3-direct dutch_price valid=3/3 ok/s 10.017 [10.000-10.017] p50/p95/p99 ms 6.394 [6.224-6.537] 12.574 [12.139-12.608] 19.564 [17.422-20.354]
+distributed-15 v3-final auth_login valid=3/3 ok/s 15.017 [15.000-15.017] p50/p95/p99 ms 104.694 [104.634-105.642] 127.039 [124.622-128.230] 158.089 [155.593-162.030]
+distributed-15 v3-final dutch_price valid=3/3 ok/s 10.017 [10.000-10.017] p50/p95/p99 ms 6.459 [6.311-6.652] 13.595 [12.887-13.871] 20.628 [17.830-20.880]
+distributed-15 v3-limiter auth_login valid=3/3 ok/s 15.017 [15.017-15.017] p50/p95/p99 ms 104.316 [104.239-104.686] 125.121 [121.705-125.313] 151.617 [138.721-157.407]
+distributed-15 v3-limiter dutch_price valid=3/3 ok/s 10.017 [10.000-10.017] p50/p95/p99 ms 6.338 [6.265-6.441] 13.357 [12.910-13.368] 19.292 [18.576-19.648]
+distributed-20 v2-dual auth_login valid=3/3 ok/s 20.017 [20.000-20.017] p50/p95/p99 ms 101.469 [101.463-101.550] 119.608 [116.805-120.623] 138.537 [133.916-156.887]
+distributed-20 v2-dual dutch_price valid=3/3 ok/s 10.017 [10.017-10.017] p50/p95/p99 ms 4.938 [4.884-5.060] 9.671 [9.423-9.694] 13.807 [13.234-14.339]
+distributed-20 v3-bulkhead auth_login valid=3/3 ok/s 20.017 [20.017-20.017] p50/p95/p99 ms 102.682 [101.459-104.433] 122.638 [120.810-122.890] 156.047 [135.682-194.443]
+distributed-20 v3-bulkhead dutch_price valid=3/3 ok/s 10.000 [10.000-10.017] p50/p95/p99 ms 3.848 [3.743-4.168] 8.413 [7.825-8.644] 11.139 [10.742-11.776]
+distributed-20 v3-cache auth_login valid=3/3 ok/s 20.017 [20.000-20.017] p50/p95/p99 ms 101.270 [100.681-101.679] 119.049 [118.402-119.679] 134.875 [132.731-136.401]
+distributed-20 v3-cache dutch_price valid=3/3 ok/s 10.017 [10.017-10.017] p50/p95/p99 ms 3.934 [3.748-4.046] 8.482 [8.130-8.561] 11.614 [11.308-16.740]
+distributed-20 v3-direct auth_login valid=3/3 ok/s 20.017 [20.000-20.017] p50/p95/p99 ms 103.034 [100.712-104.079] 121.990 [119.003-122.560] 135.652 [132.893-138.549]
+distributed-20 v3-direct dutch_price valid=3/3 ok/s 10.017 [10.017-10.017] p50/p95/p99 ms 5.098 [4.491-5.133] 9.702 [9.376-10.381] 12.883 [12.416-13.229]
+distributed-20 v3-final auth_login valid=3/3 ok/s 15.483 [15.483-15.483] p50/p95/p99 ms 100.830 [100.163-102.208] 118.225 [116.072-120.849] 137.562 [131.433-138.190]
+distributed-20 v3-final dutch_price valid=3/3 ok/s 10.017 [10.000-10.017] p50/p95/p99 ms 4.867 [4.104-4.989] 9.278 [8.436-9.310] 13.432 [13.266-16.433]
+distributed-20 v3-limiter auth_login valid=3/3 ok/s 15.483 [15.483-15.500] p50/p95/p99 ms 100.209 [100.040-100.559] 114.499 [114.396-114.626] 132.090 [131.391-141.396]
+distributed-20 v3-limiter dutch_price valid=3/3 ok/s 10.017 [10.017-10.017] p50/p95/p99 ms 4.840 [4.810-4.922] 8.507 [8.328-8.648] 12.974 [11.634-13.197]
+distributed-40 v2-dual auth_login valid=0/3 insufficient valid rounds
+distributed-40 v2-dual dutch_price valid=0/3 insufficient valid rounds
+distributed-40 v3-bulkhead auth_login valid=3/3 ok/s 28.700 [28.567-29.483] p50/p95/p99 ms 212.189 [211.337-213.714] 277.648 [272.679-284.143] 326.651 [326.062-327.297]
+distributed-40 v3-bulkhead dutch_price valid=3/3 ok/s 10.000 [10.000-10.017] p50/p95/p99 ms 5.961 [5.790-6.103] 11.981 [11.612-12.152] 16.419 [15.624-17.208]
+distributed-40 v3-cache auth_login valid=0/3 insufficient valid rounds
+distributed-40 v3-cache dutch_price valid=0/3 insufficient valid rounds
+distributed-40 v3-direct auth_login valid=0/3 insufficient valid rounds
+distributed-40 v3-direct dutch_price valid=0/3 insufficient valid rounds
+distributed-40 v3-final auth_login valid=3/3 ok/s 15.267 [15.267-15.267] p50/p95/p99 ms 104.780 [103.685-106.236] 139.025 [134.965-145.288] 246.769 [242.304-255.682]
+distributed-40 v3-final dutch_price valid=3/3 ok/s 10.017 [10.017-10.017] p50/p95/p99 ms 4.807 [3.953-5.077] 9.448 [8.652-9.702] 12.693 [12.480-14.290]
+distributed-40 v3-limiter auth_login valid=3/3 ok/s 15.483 [15.483-15.483] p50/p95/p99 ms 102.956 [102.833-103.057] 264.750 [250.318-361.362] 724.328 [554.875-820.613]
+distributed-40 v3-limiter dutch_price valid=3/3 ok/s 10.000 [10.000-10.017] p50/p95/p99 ms 4.494 [3.999-4.639] 11.012 [10.298-12.219] 239.125 [185.557-305.429]

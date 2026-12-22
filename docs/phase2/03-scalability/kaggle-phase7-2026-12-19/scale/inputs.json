@@ -1,0 +1,57 @@
+{
+  "jars": {
+    "v0": {
+      "commit": "12b4314157a22f0b18f1a0931a61eac363e23cce",
+      "sha256": "46906e7a98775f0597080ff8d6909989ba3fd434daeb624a59ddfb1e932a2307"
+    },
+    "v1": {
+      "commit": "64f0d0a42ec5cb4cb5c8d50adf305a744498acb9",
+      "sha256": "63cd45325c122c449385ab544f0d425e9714d4774b3aff614effbecb86b27bd1"
+    },
+    "v2": {
+      "commit": "a7175bbda1fedeca4cb808a0523914b87ff08b8a",
+      "sha256": "0371f68c8458276a3f35a9a00a11750b00a527c49819a925e6d082110353eaf5"
+    },
+    "v3": {
+      "commit": "f4053720beefd4d6bd39ed3c9261ec115217c5a4",
+      "sha256": "99edbc6c1f06a9f5468dd75787fc963a7e041ee2ad8abc66c15faf0c2beb7747"
+    }
+  },
+  "files": {
+    "deploy/v3/phase5.env": "7a4d0feaee77250fec70e5c96182c61ae13b9499f5a58eef716ba14addf949ad",
+    "src/test/k6/run_kaggle_v3.sh": "0d7434932455a49c425b8882e0972737dd9e811fd773919113e945ec2b4a08eb",
+    "src/test/k6/run_test.sh": "b99b4f9a4d0d1454c91c478032510b8470d5825b0e3a8b110ad771ec200e5607",
+    "src/test/k6/seed/reset.sql": "9d58edb9fcb19f3bd8e71948bb4ef03bb497b1030280b5254b819357f61375b0",
+    "src/test/k6/seed/benchmark-db.sh": "95298e8776f38ed40b963b975f2f6eed124f688e077d1da8082d5e5fae6feeb9",
+    "src/test/k6/profile/kaggle_tools.sh": "4b7e6aed5fa19632e6a4402485ed2927e25239b03531d6b39bfbc73221777d78",
+    "src/test/k6/profile/kaggle_v3.py": "5da2588cb3d930466953b37ce70d4651c849adf43c75662ce317161818e698c1",
+    "src/test/k6/profile/summary.py": "a9a9412ab6c9e7b645e291d8b430853b96c3812f9b345c3bcd5d9c681b9748cf",
+    "src/test/k6/profile/compare_versions.py": "9e9355bc628c2cb9c0c04f8321ba79bd7b123d228f3d92449fbe6fc4d7052501",
+    "src/test/k6/profile/c06_report.py": "71f7cb75433349ccb8c70f5f0e4052d58b4813ce15c6ce2f7f26e388ca478b55",
+    "src/test/k6/profile/check_c06.py": "92c803447517f0c9ca55c01de7eb4457c718077aa3e467cae57b17cbdf7e7eaf",
+    "src/test/k6/profile/calibration.py": "8489f4d1d5b479195b9e020e45bd9fab7c06fc1f6308828d9ba31173361ec41d",
+    "src/test/k6/profile/calibration_report.py": "ab6b76ec3a802a0a0644cfc0085c1172d116603fddebdb1da4e689cf05a2deaa",
+    "src/test/k6/lib/auctions.js": "16fe918a8818c9ee63009495badc7ac5c59094da68ddee9aad69c6b0ac10866f",
+    "src/test/k6/lib/auth.js": "f93cdfbdb1137ca25be1ec31947a1f7eb5f52487735205cc4eaa02ed46f2a50d",
+    "src/test/k6/lib/clients.js": "76f469cca212626278cdf37835fe5ef38581ffb284d79214412731e8b7fe11d2",
+    "src/test/k6/lib/config.js": "9751974c0dad51e4b4d5d25f786bb8f8cf5cfd3127bf30d0eb8eba0b777af153",
+    "src/test/k6/lib/lifecycle.js": "2591b5a18b444c50c0c6adbeb82f6691ddab2d8c79f9be55b8b597f005a627a1",
+    "src/test/k6/lib/metrics.js": "a8f0e28a6a2a75273056967840c8d4e135b472872ee679f27a36ad65dd9036ec",
+    "src/test/k6/lib/workload.js": "60a8915b545f6fa6e81252a87fd7e84d0ae542bd14db16fda8ea907003fda61a",
+    "src/test/k6/scenarios/auth-spike-auction.js": "9403832e44a7d55055ee2af7fa5c442136b9464873c524e805c2acdb26e2bf13",
+    "src/test/k6/scenarios/auth.js": "531501b10e1b56d33f1b081f79940c4837d660c8850569f4c6346c564debd8b5",
+    "src/test/k6/scenarios/dutch-price.js": "c9d9460017678c642ffd6fbcd47323cf7b6073b7616064b630f31cc07a5e94f9",
+    "src/test/k6/scenarios/dutch-race.js": "4328f5f92b47a0a6fd90dcc5a878f101524d0ffc979675ba416b8f78cae55223",
+    "src/test/k6/scenarios/login-spike.js": "9a94809543a890cf1f689e87810070bca17ec0094c0cbc53b915b89792af8518",
+    "src/test/k6/scenarios/mixed.js": "d8c3dc1aa38f501105316a5b8447c966f3e51ad335af48a249dd0b983198932b",
+    "src/test/k6/scenarios/read-heavy.js": "98a7d6b2fd3e23113fa0270b11614e7d22e1e392f2252741add37cdb5ab6026c",
+    "src/test/k6/scenarios/resilience.js": "21b96c07b1051f40183dfaae025f273f4abe3da08771d98f0ac592fc028838a4",
+    "src/test/k6/scenarios/smoke.js": "455e12aa09da6967d4e016d4ff81435509f1275cd0c2b7aa155eff5c265173c8",
+    "src/test/k6/scenarios/vickrey-lifecycle.js": "841931cfab0f3afe3e04543927e98aca34fd656a622166620cfa5ccb5b8692a5",
+    "src/test/k6/scenarios/write-heavy.js": "0980e99fd3fd22a718a12776ac51d566c550e7465bd579ca2481eafa2d5d4003",
+    "db/migrations/001_baseline.sql": "42a1dc7aad67199852e6854c9416f4f276eb90afbf610adee64b551d53b97b86",
+    "db/migrations/002_auction_pagination.sql": "6d7a7c0eab0949f2d4642b9cbe505d06134bd842c2a348bd656ddd7ba7ebb32b",
+    "db/rollback/002_auction_pagination.sql": "22839f6592d4e5e2426c8ef4878d0eb73465a190d59cdb74d0cd76d5719221c7",
+    "deploy/v3/nginx.conf": "87952301a32c8d88b0c08b16b7c424f89b30722a9e126d5cefdee7f8a95d3c60"
+  }
+}

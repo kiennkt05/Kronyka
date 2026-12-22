@@ -1,0 +1,238 @@
+{
+  "jarSha256": "fbbf894fdc15a3f554b1d2f8e7ff42be601283b7465c8ca01d0df40927d9660d",
+  "project": "v3-8d81e365b4",
+  "image": "sha256:47e7004e4c375b72679f4cb4d7184a1237367921b8efec6111b507cfae9b8fba",
+  "migration": "CREATE TABLE\nCREATE TABLE\nCREATE TABLE\nCREATE INDEX\nCREATE INDEX\n001_baseline: applied\nCREATE INDEX\n002_auction_pagination: applied",
+  "repeatMigration": "001_baseline: schema present, skipped\n002_auction_pagination: index present, skipped",
+  "directRace": {
+    "sold": 1,
+    "conflicts": 47,
+    "perNode": [
+      24,
+      24
+    ],
+    "terminalWrites": 1
+  },
+  "cache": {
+    "coldSelects": 1,
+    "ttl": 585,
+    "hits": 81.0,
+    "hotSelects": 0,
+    "concurrentColdReads": 40,
+    "concurrentLoads": 2.0
+  },
+  "lifecycle": {
+    "committed": {
+      "AUCTION_CREATED": 1.0,
+      "AUCTION_CANCELLED": 1.0,
+      "DUTCH_PURCHASED": 1.0,
+      "BID_COMMITTED": 2.0,
+      "BID_REVEALED": 1.0,
+      "VICKREY_SETTLED": 1.0
+    },
+    "wrongReveal": 400,
+    "conflict": 409,
+    "reservePaid": 50000,
+    "settlementObservedAfterSeconds": 0.852,
+    "confirmedByPostgres": true
+  },
+  "cacheRace": {
+    "sold": 1,
+    "conflicts": 47,
+    "perNode": [
+      21,
+      27
+    ],
+    "terminalWrites": 1
+  },
+  "cacheOutage": {
+    "batchSeconds": {
+      "pause": 0.358,
+      "stop": 0.286
+    },
+    "recoverySeconds": 1.016,
+    "readSuccess": 48,
+    "committedDespitePublishFailure": 1.0,
+    "fallbackLoads": 21.0,
+    "poolTimeouts": [
+      0.0,
+      0.0
+    ]
+  },
+  "expectedFailedProbe": {
+    "exit": 99,
+    "failures": 67,
+    "details": [
+      {
+        "code": "1011",
+        "endpoint": "price",
+        "replica": "node_b",
+        "scenario": "warmReads",
+        "status": "503",
+        "count": 8
+      },
+      {
+        "code": "1011",
+        "endpoint": "login",
+        "replica": "node_a",
+        "scenario": "warmLogin",
+        "status": "503",
+        "count": 2
+      },
+      {
+        "code": "1011",
+        "endpoint": "price",
+        "replica": "node_a",
+        "scenario": "warmReads",
+        "status": "503",
+        "count": 8
+      },
+      {
+        "code": "1011",
+        "endpoint": "login",
+        "replica": "node_b",
+        "scenario": "warmLogin",
+        "status": "503",
+        "count": 3
+      },
+      {
+        "code": "1011",
+        "endpoint": "detail",
+        "replica": "node_b",
+        "scenario": "warmReads",
+        "status": "503",
+        "count": 2
+      },
+      {
+        "code": "1011",
+        "endpoint": "list",
+        "replica": "node_a",
+        "scenario": "warmReads",
+        "status": "503",
+        "count": 2
+      },
+      {
+        "code": "1011",
+        "endpoint": "price",
+        "replica": "node_a",
+        "scenario": "reads",
+        "status": "503",
+        "count": 9
+      },
+      {
+        "code": "1011",
+        "endpoint": "login",
+        "replica": "node_a",
+        "scenario": "logins",
+        "status": "503",
+        "count": 3
+      },
+      {
+        "code": "1011",
+        "endpoint": "price",
+        "replica": "node_b",
+        "scenario": "reads",
+        "status": "503",
+        "count": 8
+      },
+      {
+        "code": "1011",
+        "endpoint": "login",
+        "replica": "node_b",
+        "scenario": "logins",
+        "status": "503",
+        "count": 2
+      },
+      {
+        "code": "1011",
+        "endpoint": "detail",
+        "replica": "node_a",
+        "scenario": "reads",
+        "status": "503",
+        "count": 2
+      },
+      {
+        "code": "1011",
+        "endpoint": "list",
+        "replica": "node_b",
+        "scenario": "reads",
+        "status": "503",
+        "count": 2
+      },
+      {
+        "code": "1011",
+        "endpoint": "login",
+        "replica": "node_b",
+        "scenario": "recovery",
+        "status": "503",
+        "count": 8
+      },
+      {
+        "code": "1011",
+        "endpoint": "login",
+        "replica": "node_a",
+        "scenario": "recovery",
+        "status": "503",
+        "count": 8
+      }
+    ]
+  },
+  "admission": {
+    "anonymous": {
+      "ok": 40,
+      "limited": 50,
+      "peers": [
+        41,
+        49
+      ],
+      "seconds": 0.757
+    },
+    "user": {
+      "ok": 87,
+      "limited": 73,
+      "peers": [
+        75,
+        85
+      ],
+      "seconds": 0.962
+    },
+    "outageCode": 1011,
+    "recoverySeconds": 0.593
+  },
+  "writer": {
+    "conflicts": 13,
+    "limited": 25,
+    "seconds": 0.198
+  },
+  "automaticRestart": {
+    "redis": {
+      "processChanged": true,
+      "seconds": 2.234,
+      "price": 100000
+    },
+    "admission-redis": {
+      "processChanged": true,
+      "seconds": 1.01,
+      "price": 100000
+    }
+  },
+  "stopped-app": {
+    "survivalSeconds": 11.283,
+    "http": {
+      "200": 118
+    },
+    "recoverySeconds": 16.803,
+    "settlementObservedAfterSeconds": 3.984,
+    "poolTimeouts": 0.0
+  },
+  "stopped-app-2": {
+    "survivalSeconds": 25.452,
+    "http": {
+      "200": 112
+    },
+    "recoverySeconds": 15.788,
+    "settlementObservedAfterSeconds": 17.032,
+    "poolTimeouts": 0.0
+  },
+  "terminalTransitions": 8
+}

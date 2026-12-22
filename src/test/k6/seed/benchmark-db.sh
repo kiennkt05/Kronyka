@@ -116,12 +116,14 @@ case ${1:-} in
     verify
     dataset=${DATASET_SIZE:-1000}
     fixtures=${FIXTURE_VUS:-${MAX_VUS:-${VUS:-20}}}
-    if ! [[ $dataset =~ ^[1-9][0-9]{0,6}$ && $fixtures =~ ^(0|[1-9][0-9]{0,4})$ ]] ||
-       ((dataset > 1000000 || fixtures > 10000)); then
+    if ! [[ $dataset =~ ^[1-9][0-9]{0,6}$ && $fixtures =~ ^(0|[1-9][0-9]{0,5})$ ]] ||
+       ((dataset > 1000000 || fixtures > 200000)); then
       echo 'Invalid DATASET_SIZE or FIXTURE_VUS' >&2
       exit 2
     fi
-    sql -v dataset_size="$dataset" -v fixture_vus="$fixtures" < "$here/reset.sql"
+    actors=${BENCHMARK_ACTORS:-0}
+    [[ $actors =~ ^(0|[1-9][0-9]{0,3})$ ]] || { echo 'Invalid BENCHMARK_ACTORS' >&2; exit 2; }
+    sql -v actor_count="$actors" -v dataset_size="$dataset" -v fixture_vus="$fixtures" < "$here/reset.sql"
     sql -c 'SELECT pg_stat_statements_reset();'
     ;;
   upgrade)
